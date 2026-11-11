@@ -44,7 +44,24 @@ namespace BeatLeader.Replayer {
                 noteData = data;
                 return index;
             }
-            Plugin.Log.Error("[Replayer] Failed to acquire NoteData with id: " + noteEvent.noteId);
+
+            // Cut order can differ for simultaneous notes, so the cursor is only a search hint.
+            if (startIndex > 0) {
+                var prefixEnd = System.Math.Min(startIndex, _generatedNoteDatas.Count);
+                for (var i = 0; i < prefixEnd; i++) {
+                    var data = _generatedNoteDatas[i];
+                    var timeDoesMatch = Mathf.Abs(noteEvent.spawnTime - data.time) < 1e-3;
+                    if (!timeDoesMatch || !noteComparator.Compare(noteEvent, data)) continue;
+
+                    noteData = data;
+                    if (!_cursorRecoveryLogged) {
+                        _cursorRecoveryLogged = true;
+                        Plugin.Log.Debug($"[Replayer] Recovered NoteData with id: {noteEvent.noteId}; spawnTime: {noteEvent.spawnTime:R}; index: {i}; search cursor: {startIndex}");
+                    }
+                    return 0;
+                }
+            }
+            Plugin.Log.Error($"[Replayer] Failed to acquire NoteData with id: {noteEvent.noteId}; spawnTime: {noteEvent.spawnTime:R}; search cursor: {startIndex}; beatmap notes: {_generatedNoteDatas.Count}");
             Plugin.Log.Warn("[Replayer] The replay seems to be broken!");
 
             noteData = null;
@@ -56,6 +73,7 @@ namespace BeatLeader.Replayer {
         #region Setup
 
         private bool _isInitialized;
+        private bool _cursorRecoveryLogged;
 
         public void Initialize() {
             if (_isInitialized) return;
