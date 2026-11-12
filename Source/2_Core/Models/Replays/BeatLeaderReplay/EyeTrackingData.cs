@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using UVector3 = UnityEngine.Vector3;
 
@@ -99,6 +100,7 @@ namespace BeatLeader.Models.Replay {
         GazeFromOpenXR = 1 << 3
     }
 
+    [StructLayout(LayoutKind.Sequential)]
     public struct EyeTrackingSample {
         public float time;
         public EyeTrackingSampleFlags flags;

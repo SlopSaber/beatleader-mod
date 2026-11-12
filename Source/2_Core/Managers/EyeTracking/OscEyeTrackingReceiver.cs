@@ -22,6 +22,7 @@ namespace BeatLeader.EyeTracking {
 
         #region Values
 
+        [StructLayout(LayoutKind.Sequential)]
         public readonly struct Snapshot {
             public readonly int sequence;
             public readonly Vector3? gaze;
@@ -36,6 +37,7 @@ namespace BeatLeader.EyeTracking {
             }
         }
 
+        [StructLayout(LayoutKind.Sequential)]
         private struct TimedValue<T> where T : struct {
             public T value;
             public long timestamp;

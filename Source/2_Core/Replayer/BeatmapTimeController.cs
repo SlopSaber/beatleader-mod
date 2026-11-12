@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Collections;
 using IPA.Utilities;
 using UnityEngine;
 using Zenject;
 using BeatLeader.Interop;
 using BeatLeader.Utils;
 using BeatLeader.Models;
-using BeatLeader.Interop;
 using System.Reflection;
 using System.Linq;
 using JetBrains.Annotations;
