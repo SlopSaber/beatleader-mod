@@ -37,7 +37,10 @@ namespace BeatLeader.Replayer.Tweaking
         }
         public override void Dispose()
         {
-            _customEventSystem?.gameObject.TryDestroy();
+            if (_customEventSystem != null) {
+                _customEventSystem.gameObject.TryDestroy();
+            }
+            _customEventSystem = null;
             if (_baseEventSystem != null && _baseEventSystem.ToString() != "unknown") {
                 EventSystem.current = _baseEventSystem;
             }
