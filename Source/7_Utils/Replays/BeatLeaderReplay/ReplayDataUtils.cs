@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
@@ -189,20 +189,20 @@ namespace BeatLeader.Utils {
             // Pre 1.40 replays has no V3 combination scoring
             if (legacyScoring) {
                 switch (noteData.scoringType) {
-                    case NoteData.ScoringType.ArcHeadArcTail:
-                        scoringPart = ((int)NoteData.ScoringType.ArcTail + 2) * 10000;
+                    case Legato.Gameplay.NativeScoring.ArcHeadArcTail:
+                        scoringPart = ((int)Legato.Gameplay.NativeScoring.ArcTail + 2) * 10000;
                         break;
-                    case NoteData.ScoringType.ChainHeadArcTail:
-                        scoringPart = ((int)NoteData.ScoringType.ChainHead + 2) * 10000;
+                    case Legato.Gameplay.NativeScoring.ChainHeadArcTail:
+                        scoringPart = ((int)Legato.Gameplay.NativeScoring.ChainHead + 2) * 10000;
                         break;
-                    case NoteData.ScoringType.ChainLinkArcHead:
-                        scoringPart = ((int)NoteData.ScoringType.ChainLink + 2) * 10000;
+                    case Legato.Gameplay.NativeScoring.ChainLinkArcHead:
+                        scoringPart = ((int)Legato.Gameplay.NativeScoring.ChainLink + 2) * 10000;
                         break;
-                    case NoteData.ScoringType.ChainHeadArcHead:
-                        scoringPart = ((int)NoteData.ScoringType.ArcHead + 2) * 10000;
+                    case Legato.Gameplay.NativeScoring.ChainHeadArcHead:
+                        scoringPart = ((int)Legato.Gameplay.NativeScoring.ArcHead + 2) * 10000;
                         break;
-                    case NoteData.ScoringType.ChainHeadArcHeadArcTail:
-                        scoringPart = ((int)NoteData.ScoringType.ArcTail + 2) * 10000;
+                    case Legato.Gameplay.NativeScoring.ChainHeadArcHeadArcTail:
+                        scoringPart = ((int)Legato.Gameplay.NativeScoring.ArcTail + 2) * 10000;
                         break;
                     default:
                         break;
@@ -212,12 +212,12 @@ namespace BeatLeader.Utils {
             // Notes that are both chain and arc head have undefined scoring type priority
             // Bools are reused for compactness
             if (altScoring) {
-                if (noteData.scoringType == NoteData.ScoringType.ChainHeadArcHead) {
-                    scoringPart = ((int)NoteData.ScoringType.ChainHead + 2) * 10000;
+                if (noteData.scoringType == Legato.Gameplay.NativeScoring.ChainHeadArcHead) {
+                    scoringPart = ((int)Legato.Gameplay.NativeScoring.ChainHead + 2) * 10000;
                 }
 
-                if (noteData.scoringType == NoteData.ScoringType.ChainHeadArcHeadArcTail) {
-                    scoringPart = ((int)NoteData.ScoringType.ArcHead + 2) * 10000;
+                if (noteData.scoringType == Legato.Gameplay.NativeScoring.ChainHeadArcHeadArcTail) {
+                    scoringPart = ((int)Legato.Gameplay.NativeScoring.ArcHead + 2) * 10000;
                 }
             }
 

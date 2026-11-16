@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Utils;
 using IPA.Utilities;
 using System;
@@ -67,7 +67,7 @@ namespace BeatLeader.Replayer {
         }
         
         private void HandleLevelFailed() {
-            if (_gameplayManagerInitData.continueGameplayWith0Energy) return;
+            if (Legato.Gameplay.NativeGameState.ContinueWithZeroEnergy(_gameplayManagerInitData)) return;
             HandleLevelFinished();
         }
 

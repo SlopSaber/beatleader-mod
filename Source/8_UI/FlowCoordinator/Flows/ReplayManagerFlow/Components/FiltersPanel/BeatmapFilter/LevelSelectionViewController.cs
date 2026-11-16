@@ -94,10 +94,10 @@ namespace BeatLeader.UI.Hub {
         #region LevelNavigationController
 
         private SelectLevelCategoryViewController.LevelCategory _lastSelectedLevelCategory = SelectLevelCategoryViewController.LevelCategory.None;
-        private BeatmapLevelPack? _lastSelectedBeatmapLevelPack;
+        private NativeSongPack? _lastSelectedBeatmapLevelPack;
 
         private SelectLevelCategoryViewController.LevelCategory _originalLevelCategory;
-        private BeatmapLevelPack? _originalBeatmapLevelPack;
+        private NativeSongPack? _originalBeatmapLevelPack;
         private BeatmapLevel? _originalBeatmapLevel;
         private BeatmapDifficultyMask _originalAllowedBeatmapDifficultyMask;
         private bool _originalHidePacksIfOneOrNone;
@@ -105,7 +105,7 @@ namespace BeatLeader.UI.Hub {
         private void PatchLevelNavigationController() {
             //saving initial values
             _originalLevelCategory = _levelSelectionNavigationController.selectedLevelCategory;
-            _originalBeatmapLevel = _levelCollectionNavigationController.beatmapLevel;
+            _originalBeatmapLevel = Legato.UI.SelectionNavigation.Level(_levelSelectionNavigationController);
             _originalAllowedBeatmapDifficultyMask = _levelSelectionNavigationController._allowedBeatmapDifficultyMask;
             _originalHidePacksIfOneOrNone = _levelSelectionNavigationController._hidePacksIfOneOrNone;
             _originalBeatmapLevelPack = _levelSelectionNavigationController.selectedBeatmapLevelPack;
@@ -255,8 +255,8 @@ namespace BeatLeader.UI.Hub {
 
         private void HandleActionButtonPressed() {
             var level = new BeatmapLevelWithKey(
-                _levelCollectionNavigationController.beatmapLevel,
-                _levelCollectionNavigationController.beatmapKey
+                Legato.UI.SelectionNavigation.Level(_levelSelectionNavigationController),
+                Legato.UI.SelectionNavigation.Key(_levelSelectionNavigationController)
             );
             BeatmapSelectedEvent?.Invoke(level);
         }

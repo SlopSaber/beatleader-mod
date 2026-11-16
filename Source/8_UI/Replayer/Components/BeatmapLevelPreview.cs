@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Reactive;
 using Reactive.BeatSaber.Components;
 using Reactive.Components;
@@ -96,7 +96,7 @@ namespace BeatLeader.UI.Replayer {
         }
 
         private async void LoadAndAssignImage(BeatmapLevel level) {
-            _songPreviewImage.Sprite = await level.previewMediaData.GetCoverSpriteAsync();
+            _songPreviewImage.Sprite = await Legato.Beatmaps.LevelCover.Load(level);
         }
 
         #endregion

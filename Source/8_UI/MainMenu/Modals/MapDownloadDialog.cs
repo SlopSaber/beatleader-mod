@@ -67,11 +67,11 @@ namespace BeatLeader.UI.MainMenu {
         private static void OpenMap(BeatmapLevel? map, MapDownloadDialog? dialog) {
             if (map == null) return;
 
-            var key = map.GetBeatmapKeys().First();
-            var x = new LevelSelectionFlowCoordinator.State(
+            var key = Legato.Beatmaps.NativeLevelAccess.LoadedKeys(map).First();
+            var x = Legato.UI.NativeLevelSelection.State(
                 SelectLevelCategoryViewController.LevelCategory.All,
                 SongCore.Loader.CustomLevelsPack,
-                in key,
+                key,
                 map
             );
 

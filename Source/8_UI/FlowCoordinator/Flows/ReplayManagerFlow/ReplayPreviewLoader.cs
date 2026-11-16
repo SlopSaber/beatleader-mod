@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BeatLeader.Models;
 using HarmonyLib;
 using Zenject;
@@ -20,8 +20,8 @@ namespace BeatLeader.UI.Hub {
             var hash = header.ReplayInfo.SongHash;
             if (_currentPreviewedLevelId == hash) return;
             //attempting to load
-            var level = _beatmapLevelsModel.GetBeatmapLevel(hash);
-            level ??= _beatmapLevelsModel.GetBeatmapLevel(CustomLevelLoader.kCustomLevelPrefixId + hash);
+            var level = Legato.Beatmaps.NativeLevelAccess.Preview(_beatmapLevelsModel, hash);
+            level ??= Legato.Beatmaps.NativeLevelAccess.Preview(_beatmapLevelsModel, CustomLevelLoader.kCustomLevelPrefixId + hash);
             //returning if failed
             if (level == null) return;
             _currentPreviewedLevelId = hash;

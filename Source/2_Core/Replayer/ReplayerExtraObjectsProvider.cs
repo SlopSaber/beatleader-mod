@@ -1,4 +1,4 @@
-﻿using BeatLeader.Utils;
+using BeatLeader.Utils;
 using UnityEngine;
 using Zenject;
 using System;
@@ -59,9 +59,8 @@ namespace BeatLeader.Replayer {
             ReplayerCenterAdjust = new GameObject("CenterAdjust").transform;
             ReplayerCenterAdjust.SetParent(ReplayerCore, false);
 
-            var settingsModel = _mainSystemInit._settingsManager.settings;
-            _posOffset = settingsModel.room.center;
-            _rotOffset = Quaternion.Euler(0, settingsModel.room.rotation, 0);
+            _posOffset = Legato.Settings.NativeGameSettings.RoomCenter(_mainSystemInit);
+            _rotOffset = Quaternion.Euler(0, Legato.Settings.NativeGameSettings.RoomRotation(_mainSystemInit), 0);
         }
 
         private void Start() {

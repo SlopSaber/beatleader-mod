@@ -30,7 +30,11 @@ namespace BeatLeader {
     internal class NJSPatch
     {
         [UsedImplicitly]
-        internal static void Prefix(ref float noteJumpMovementSpeed
+        internal static void Prefix(
+#if BEAT_SABER_1_29_0
+            [HarmonyArgument("startNoteJumpMovementSpeed")]
+#endif
+            ref float noteJumpMovementSpeed
 #if !BEAT_SABER_1_29_0
 , ref float minRelativeNoteJumpSpeed
 #endif

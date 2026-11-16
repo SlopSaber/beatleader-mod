@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BeatLeader.API;
 using BeatLeader.Manager;
 using BeatLeader.Models;
@@ -78,7 +78,7 @@ namespace BeatLeader.DataManager {
 
             try {
                 var mainSystemInit = Resources.FindObjectsOfTypeAll<MainSystemInit>()[0];
-                enableFakeBloom = mainSystemInit._settingsManager.settings.quality.mainEffect == BeatSaber.Settings.QualitySettings.MainEffectOption.Off;
+                enableFakeBloom = Legato.Settings.NativeGameSettings.MainEffectsDisabled(mainSystemInit);
             } catch (Exception) {
                 enableFakeBloom = false;
             }
@@ -181,7 +181,7 @@ namespace BeatLeader.DataManager {
         }
 
         public void OnLeaderboardSet(BeatmapKey beatmapKey) {
-            var level = _beatmapLevelsModel.GetBeatmapLevel(Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey));
+            var level = Legato.Beatmaps.NativeLevelAccess.Preview(_beatmapLevelsModel, Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey));
             if (level == null) return;
 
             Plugin.Log.Debug($"OnLeaderboardSet: {Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey)}, diff: {beatmapKey.difficulty}");

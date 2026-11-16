@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using UnityEngine;
 using Zenject;
@@ -111,7 +111,7 @@ namespace BeatLeader {
         private SaberTrail _saberTrail = null!;
 
         private void SetupTrail(Color color) {
-#if BEAT_SABER_1453
+#if BEAT_SABER_1453 && !BEAT_SABER_1_29_0
             _saberTrail.Setup(color, _movementData, node == UnityEngine.XR.XRNode.LeftHand ? SaberType.SaberA : SaberType.SaberB);
 #else
             _saberTrail.Setup(color, _movementData);
@@ -121,7 +121,7 @@ namespace BeatLeader {
         private void UpdateMovementData() {
             var bottomPos = transform.position;
             var topPos = transform.forward + bottomPos;
-            _movementData.AddNewData(topPos, bottomPos, TimeHelper.GetShaderTimeValue());
+            _movementData.AddNewData(topPos, bottomPos, Legato.Rendering.NativeGameVisuals.ShaderTime);
         }
 
         private static SaberTrailRenderer? TrailRendererPrefab {

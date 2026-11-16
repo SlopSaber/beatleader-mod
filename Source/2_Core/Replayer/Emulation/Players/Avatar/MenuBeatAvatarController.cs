@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 #if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
 #endif
@@ -61,7 +61,7 @@ namespace BeatLeader.Replayer.Emulation {
             
             if (animated) {
                 if (_hideCoroutine != null) {
-                    _tweenController._sharedCoroutineStarter.StopCoroutine(_hideCoroutine);
+                    Legato.Avatars.AvatarCoroutines.Stop(_tweenController, _hideCoroutine);
                 }
                 
                 _tweenController.PresentAvatar();
@@ -69,7 +69,7 @@ namespace BeatLeader.Replayer.Emulation {
         }
 
         public void Hide() {
-            _hideCoroutine = _tweenController._sharedCoroutineStarter.StartCoroutine(DisappearAnimationWrapper());
+            _hideCoroutine = Legato.Avatars.AvatarCoroutines.Start(_tweenController, DisappearAnimationWrapper());
         }
 
         private IEnumerator DisappearAnimationWrapper() {

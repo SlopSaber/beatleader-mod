@@ -1,0 +1,1 @@
+global using Legato.Beatmaps;

@@ -1,4 +1,4 @@
-﻿using BeatLeader.API;
+using BeatLeader.API;
 using BeatLeader.Interop;
 using BeatLeader.Models;
 using BeatLeader.Utils;
@@ -14,10 +14,10 @@ namespace BeatLeader.UI.MainMenu {
     internal class EventDetailsDialog : AbstractReeModal<PlatformEvent> {
         #region Components
 
-        [UIObject("loading-container"), UsedImplicitly] 
+        [UIObject("loading-container"), UsedImplicitly]
         private GameObject _loadingContainer = null!;
 
-        [UIObject("event-container"), UsedImplicitly] 
+        [UIObject("event-container"), UsedImplicitly]
         private GameObject _eventContainer = null!;
 
         [UIComponent("event-description"), UsedImplicitly]
@@ -63,11 +63,11 @@ namespace BeatLeader.UI.MainMenu {
 
                     var playlist = PlaylistsLibInterop.TryFindPlaylist(filename);
                     if (playlist != null) {
-                        BeatmapKey beatmapKey = new BeatmapKey();
-                        var x = new LevelSelectionFlowCoordinator.State(
-                            SelectLevelCategoryViewController.LevelCategory.CustomSongs, 
-                            playlist, 
-                            in beatmapKey, 
+                        BeatmapKey beatmapKey = default;
+                        var x = Legato.UI.NativeLevelSelection.State(
+                            SelectLevelCategoryViewController.LevelCategory.CustomSongs,
+                            playlist,
+                            beatmapKey,
                             null);
                         FindObjectOfType<SoloFreePlayFlowCoordinator>().Setup(x);
                         Close();

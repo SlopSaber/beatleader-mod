@@ -397,16 +397,12 @@ namespace BeatLeader.Replayer {
             var beatmapLevel = await GetBeatmapLevelByHashAsync(hash, token);
             if (beatmapLevel == null) return default;
 
-#if BEAT_SABER_1453
             var characteristic = Legato.Beatmaps.BeatmapLevelCharacteristics.GetBeatSaber(beatmapLevel)
-#else
-            var characteristic = beatmapLevel.GetCharacteristics()
-#endif
                 .FirstOrDefault(x => x.SerializedName() == mode);
             if (token.IsCancellationRequested) return default;
 
-            var beatmapKey = beatmapLevel.GetBeatmapKeys()
-                .FirstOrDefault(k => k.characteristic == characteristic && k.difficulty == cdifficulty);
+            var beatmapKey = Legato.Beatmaps.NativeLevelAccess.LoadedKeys(beatmapLevel)
+                .FirstOrDefault(k => Legato.Beatmaps.NativeKeyValues.Characteristic(k) == characteristic && k.difficulty == cdifficulty);
             if (beatmapKey == null || token.IsCancellationRequested) return default;
 
             _cachedBeatmap = new(beatmapLevel, beatmapKey);
@@ -416,22 +412,7 @@ namespace BeatLeader.Replayer {
         }
 
         public async Task<BeatmapLevel?> GetBeatmapLevelByHashAsync(string hash, CancellationToken token) {
-            if (hash.Length == 40) {
-                var fixedHash = _levelsModel._allLoadedBeatmapLevelsRepository._idToBeatmapLevel.Keys.FirstOrDefault(k => k.StartsWith(hash));
-
-                if (fixedHash != null) {
-                    hash = fixedHash;
-                }
-            }
-
-            if (await _levelsModel.CheckBeatmapLevelDataExistsAsync(hash, BeatmapLevelDataVersion.Original, token)) {
-                return _levelsModel.GetBeatmapLevel(hash);
-            }
-            if (await _levelsModel.CheckBeatmapLevelDataExistsAsync(CustomLevelLoader.kCustomLevelPrefixId + hash, BeatmapLevelDataVersion.Original, token)) {
-                return _levelsModel.GetBeatmapLevel(CustomLevelLoader.kCustomLevelPrefixId + hash);
-            }
-
-            return null;
+            return await Legato.Beatmaps.NativeLevelLookup.ByIdOrHash(_levelsModel, hash, token);
         }
 
         #endregion

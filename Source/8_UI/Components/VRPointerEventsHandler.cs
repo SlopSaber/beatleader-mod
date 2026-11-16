@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using VRUIControls;
 
@@ -33,8 +33,13 @@ namespace BeatLeader.UI {
         #region Handling
 
         private void Update() {
-            var controller = _pointer.lastSelectedVrController;
-            var controllerAnchor = controller._viewAnchorTransform;
+            var controller =
+#if BEAT_SABER_1_29_0
+                _pointer.vrController;
+#else
+                _pointer.lastSelectedVrController;
+#endif
+            var controllerAnchor = Legato.Unity.ControllerInput.ViewAnchor(controller);
             
             var hovered = Physics.Raycast(
                 controllerAnchor.position,

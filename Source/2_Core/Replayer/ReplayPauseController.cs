@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Utils;
 using System;
 using System.Reflection;
@@ -62,7 +62,7 @@ namespace BeatLeader.Replayer {
             if (forcePause) SetPauseState(true);
 
             _gamePause.Pause();
-            _pauseController._paused = PauseController.PauseState.Paused;
+            Legato.Gameplay.NativeGameState.SetPaused(_pauseController, true);
             _saberManager.disableSabers = false;
             _songTimeSyncController.Pause();
 
@@ -75,9 +75,9 @@ namespace BeatLeader.Replayer {
             if (LockUnpause) return;
             if (forceResume) SetPauseState(false);
 
-            _pauseController._paused = PauseController.PauseState.Resuming;
+            Legato.Gameplay.NativeGameState.SetPaused(_pauseController, false, resuming: true);
             _gamePause.WillResume();
-            _pauseController._paused = PauseController.PauseState.Playing;
+            Legato.Gameplay.NativeGameState.SetPaused(_pauseController, false);
             _gamePause.Resume();
             _songTimeSyncController.Resume();
 

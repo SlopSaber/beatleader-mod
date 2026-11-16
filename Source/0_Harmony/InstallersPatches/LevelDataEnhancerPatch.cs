@@ -8,6 +8,18 @@ namespace BeatLeader
     [HarmonyPatch(typeof(StandardLevelScenesTransitionSetupDataSO), "Init")]
 
     class LevelDataEnhancerPatch {
+#if BEAT_SABER_1_29_0
+        static void Postfix(StandardLevelScenesTransitionSetupDataSO __instance, ColorScheme overrideColorScheme) {
+            var scene = __instance.gameplayCoreSceneSetupData;
+            MapEnhancer.beatmapKey = scene.difficultyBeatmap;
+            MapEnhancer.beatmapLevel = scene.difficultyBeatmap.level;
+            MapEnhancer.gameplayModifiers = scene.gameplayModifiers;
+            MapEnhancer.playerSpecificSettings = scene.playerSpecificSettings;
+            MapEnhancer.practiceSettings = scene.practiceSettings;
+            MapEnhancer.environmentName = scene.environmentInfo.environmentName;
+            MapEnhancer.colorScheme = overrideColorScheme;
+        }
+#else
         public static void Postfix(
         ref BeatmapKey beatmapKey,
         BeatmapLevel beatmapLevel,
@@ -43,5 +55,6 @@ namespace BeatLeader
             MapEnhancer.environmentName = environmentName;
             MapEnhancer.colorScheme = playerOverrideColorScheme;
         }
+#endif
     }
 }

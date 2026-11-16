@@ -50,11 +50,7 @@ namespace BeatLeader.UI.Hub {
             var currentCharacteristic = Enum.GetValues(typeof(BeatmapCharacteristic))
                 .Cast<BeatmapCharacteristic>()
                 .FirstOrDefault(x => x.SerializedName() == characteristic.serializedName);
-#if BEAT_SABER_1453
-            var sets = _beatmapLevel?.GetDifficulties(GameplayType.BeatSaber, currentCharacteristic).ToArray();
-#else
-            var sets = _beatmapLevel?.GetDifficulties(currentCharacteristic).ToArray();
-#endif
+            var sets = _beatmapLevel == null ? null : Legato.Beatmaps.NativeLevelAccess.Difficulties(_beatmapLevel, currentCharacteristic).ToArray();
             _difficultyPanel.SetData(sets);
         }
 

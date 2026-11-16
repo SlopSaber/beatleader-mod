@@ -77,7 +77,7 @@ namespace BeatLeader {
         private void Start() {
             _summary = new DanceDreadSummary();
             LastSummary = _summary;
-            _basePitch = _audioManager?._musicPitch ?? 1f;
+            _basePitch = Legato.Audio.NativeAudio.MusicPitch(_audioManager);
             _energyCounter.gameEnergyDidReach0Event += HandleEnergyDidReach0;
             ScoreUtil.ReplayUploadStartedEvent += HandleUploadStarted;
             CreateAudio();
@@ -286,7 +286,7 @@ namespace BeatLeader {
                 _dreadFog.heightFogStartY = current.heightFogStartY;
                 _dreadFog.heightFogHeight = current.heightFogHeight;
                 _dreadFog.autoExposureLimit = current.autoExposureLimit;
-                _dreadFog.legacyAutoExposure = current.legacyAutoExposure;
+                Legato.Rendering.NativeGameVisuals.CopyLegacyExposure(_dreadFog, current);
                 _dreadFog.noteSpawnIntensity = current.noteSpawnIntensity;
                 _bloomFog.transitionFogParams = _dreadFog;
             }
@@ -371,7 +371,7 @@ namespace BeatLeader {
             _hapticPreset = ScriptableObject.CreateInstance<HapticPresetSO>();
             _hapticPreset._duration = 0.08f;
             _hapticPreset._frequency = 0.2f;
-            _hapticPreset._useAdvancedHapticsOnSupportedPlatforms = false;
+            Legato.Rendering.NativeGameVisuals.UseBasicHaptics(_hapticPreset);
         }
 
         private void Play(AudioClip clip, float volume) {
@@ -381,7 +381,7 @@ namespace BeatLeader {
 
         private void UpdateHeartbeat(float songTime) {
             if (songTime <= 0f) return;
-            var beat = _bpmController?.oneBeatDuration ?? 0f;
+            var beat = Legato.Gameplay.NativeGameState.BeatDuration(_bpmController);
             var interval = beat > 0.05f ? beat * Mathf.Max(1, Mathf.RoundToInt(HeartbeatSeconds / beat)) : HeartbeatSeconds;
             var following = (Mathf.Floor(songTime / interval) + 1f) * interval;
             if (float.IsNaN(_nextBeat)) _nextBeat = following;

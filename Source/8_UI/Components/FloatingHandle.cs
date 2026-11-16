@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BeatLeader.Utils;
 using UnityEngine;
 
@@ -55,8 +55,8 @@ namespace BeatLeader.UI {
 
         #region Movements
 
-        public event Action<Pose>? PoseChangedEvent; 
-        
+        public event Action<Pose>? PoseChangedEvent;
+
         public bool lookAtCenterPoint;
         public Vector3 centerPoint;
 
@@ -72,9 +72,15 @@ namespace BeatLeader.UI {
         private void LateUpdate() {
             if (!_isInitialized || _grabbingController == null) return;
             //distance
-            _grabDistance -= _grabbingController.thumbstick.y * Time.deltaTime;
+            _grabDistance -=
+#if BEAT_SABER_1_29_0
+                _grabbingController.verticalAxisValue
+#else
+                _grabbingController.thumbstick.y
+#endif
+ * Time.deltaTime;
             //position
-            var controllerTransform = _grabbingController._viewAnchorTransform;
+            var controllerTransform = Legato.Unity.ControllerInput.ViewAnchor(_grabbingController);
             var newPos = controllerTransform.position + controllerTransform.forward * _grabDistance + _grabPointDelta;
             _screen!.position = Vector3.Lerp(_screen!.position, newPos, _posCoefficient * Time.deltaTime);
             //rotation
@@ -106,7 +112,7 @@ namespace BeatLeader.UI {
             if (!_isInitialized) return;
             _grabbingController = handler.VRController;
             //
-            var controllerTransform = _grabbingController!._viewAnchorTransform;
+            var controllerTransform = Legato.Unity.ControllerInput.ViewAnchor(_grabbingController!);
             _grabDistance = Vector3.Distance(controllerTransform.position, hit.point);
             _grabPointDelta = _screen!.position - hit.point;
             _grabRot = Quaternion.Inverse(controllerTransform.rotation) * _screen.rotation;

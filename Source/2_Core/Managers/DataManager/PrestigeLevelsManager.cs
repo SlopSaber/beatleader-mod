@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
@@ -74,9 +74,9 @@ namespace BeatLeader.DataManager {
 
         private static async Task LoadIconAsync(string url, int level) {
             var request = UnityWebRequestTexture.GetTexture(url, nonReadable: true);
-            var result = await request.SendWebRequestAsync();
+            await Legato.Unity.RequestCompletion.Send(request);
 
-            if (result != UnityWebRequest.Result.Success) {
+            if (!Legato.Unity.RequestStatus.Succeeded(request)) {
                 Plugin.Log.Debug($"Failed to load prestige icon from {url}: {request.error}");
                 _processedLevels++;
                 return;

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
 using UnityEngine;
@@ -119,8 +119,10 @@ namespace BeatLeader.Replayer {
                     var time = Mathf.LerpUnclamped(sliderData.time, sliderData.tailTime, (float)i / (sliceCount - 1));
                     var sliderNoteData = NoteData.CreateBurstSliderNoteData(
                         time,
+#if !BEAT_SABER_1_29_0
                         sliderData.beat,
                         sliderData.rotation,
+#endif
                         lineIndex,
                         noteLineLayer,
                         sliderData.headBeforeJumpLineLayer,

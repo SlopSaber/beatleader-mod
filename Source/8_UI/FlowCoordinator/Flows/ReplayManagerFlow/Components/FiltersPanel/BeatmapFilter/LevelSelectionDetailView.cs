@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using IPA.Utilities;
 using Reactive;
 using Reactive.BeatSaber.Components;
@@ -17,8 +17,8 @@ namespace BeatLeader.UI.Hub {
         private bool _isInitialized;
 
         public void Refresh() {
-            if (!_isInitialized || _detailView!._beatmapLevel == null) return;
-            _levelBar!.Setup(_detailView.beatmapKey);
+            if (!_isInitialized || Legato.UI.NativeLevelSelection.DetailLevel(_detailView!) == null) return;
+            Legato.UI.NativeLevelSelection.RefreshLevelBar(_levelBar!, _detailView);
             _detailView.RefreshContent();
         }
 
@@ -27,7 +27,7 @@ namespace BeatLeader.UI.Hub {
             _detailView = levelDetailView;
             _levelBar = levelDetailView._levelBar;
             _levelBar = Object.Instantiate(_levelBar, _levelBarContainer.ContentTransform, false);
-            _levelBar.SetField("_beatmapLevelsModel", _detailView._beatmapLevelsModel);
+            Legato.UI.NativeLevelSelection.BindLevelBar(_levelBar, _detailView);
             _isInitialized = true;
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using IPA.Utilities;
@@ -114,8 +114,7 @@ namespace BeatLeader.Replayer {
             EarlySongWasRewoundEvent?.Invoke(time);
             var replayCustomEvents = HeckRewindInterop.NotifyRewind(_container);
 
-            var wasPausedBeforeRewind = _audioTimeSyncController
-                .state.Equals(IAudioTimeSource.State.Paused);
+            var wasPausedBeforeRewind = Legato.Gameplay.NativeGameState.IsAudioPaused(_audioTimeSyncController);
             if (!wasPausedBeforeRewind) _audioTimeSyncController.Pause();
 
             _beatmapCallbacksUpdater.Pause();
@@ -294,8 +293,7 @@ namespace BeatLeader.Replayer {
         public virtual void SetSpeedMultiplier(float speedMultiplier, bool resumeAfterSpeedChange = true) {
             if (Math.Abs(speedMultiplier - _audioTimeSyncController.timeScale) < 0.001f) return;
 
-            var wasPausedBeforeRewind = _audioTimeSyncController
-                .state.Equals(IAudioTimeSource.State.Paused);
+            var wasPausedBeforeRewind = Legato.Gameplay.NativeGameState.IsAudioPaused(_audioTimeSyncController);
             if (!wasPausedBeforeRewind) _audioTimeSyncController.Pause();
 
             DespawnAllNoteControllerSounds();

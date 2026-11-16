@@ -42,14 +42,14 @@ namespace BeatLeader.Models.AbstractReplay {
         public NoteEvent MirrorX() {
             var nci = noteCutInfo;
 
-            var cutPoint = nci.cutPoint.MirrorOnYZPlane();
-            var cutNormal = nci.cutNormal.MirrorOnYZPlane();
-            var notePosition = nci.notePosition.MirrorOnYZPlane();
+            var cutPoint = Legato.Geometry.VectorMirroring.MirrorX(nci.cutPoint);
+            var cutNormal = Legato.Geometry.VectorMirroring.MirrorX(nci.cutNormal);
+            var notePosition = Legato.Geometry.VectorMirroring.MirrorX(nci.notePosition);
 
             var cutDirDeviation = -nci.cutDirDeviation;
             var cutAngle = -nci.cutAngle;
 
-            var saberDir = nci.saberDir.MirrorOnYZPlane();
+            var saberDir = Legato.Geometry.VectorMirroring.MirrorX(nci.saberDir);
             var saberType = nci.saberType is SaberType.SaberB ? SaberType.SaberA : nci.saberType;
 
             var mirroredCutInfo = new NoteCutInfo(

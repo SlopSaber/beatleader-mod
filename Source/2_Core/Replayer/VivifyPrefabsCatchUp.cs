@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using BeatLeader.Interop;
 using UnityEngine;
 
@@ -74,7 +74,7 @@ namespace BeatLeader.Replayer {
             var trees = new List<ParticleTree>();
             foreach (var system in prefab.GetComponentsInChildren<ParticleSystem>(true)) {
                 var parent = system.transform.parent;
-                if (parent != null && parent.GetComponentInParent<ParticleSystem>(true) != null) continue;
+                if (parent != null && Legato.Unity.ObjectDiscovery.FindInParentsIncludingInactive<ParticleSystem>(parent) != null) continue;
                 if (!system.isPlaying && !system.main.playOnAwake) continue;
                 trees.Add(new ParticleTree(system, songTime) {
                     enableTime = system.gameObject.activeInHierarchy ? startTime : null

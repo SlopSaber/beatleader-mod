@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Utils;
 using UnityEngine;
 using Zenject;
@@ -20,7 +20,7 @@ namespace BeatLeader.Replayer.Tweaking {
         }
 
         private static bool AudioTimeSyncControllerUpdatePrefix(AudioTimeSyncController __instance) {
-            return !__instance.state.Equals(IAudioTimeSource.State.Paused);
+            return !Legato.Gameplay.NativeGameState.IsAudioPaused(__instance);
         }
     }
 }

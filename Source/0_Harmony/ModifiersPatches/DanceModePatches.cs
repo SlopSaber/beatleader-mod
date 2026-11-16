@@ -14,7 +14,11 @@ namespace BeatLeader {
         }
     }
 
-    [HarmonyPatch(typeof(ScoreUIController), "UpdateScore", typeof(int))]
+    [HarmonyPatch(typeof(ScoreUIController), "UpdateScore", typeof(int)
+#if BEAT_SABER_1_29_0
+        , typeof(int)
+#endif
+    )]
     internal static class DanceScoreTextPatch {
         [UsedImplicitly]
         private static bool Prefix() {
@@ -142,10 +146,7 @@ namespace BeatLeader {
         [UsedImplicitly]
         private static void Postfix(LevelFailedTextEffect __instance) {
             if (!DanceDreadController.IsHaunting) return;
-            var failedText = __instance.GetComponentInChildren<LevelFailedText>(true);
-            if (failedText == null) return;
-            failedText._text.richText = true;
-            failedText.OverrideText("YOU DIED\n<size=40%>dance next time</size>");
+            Legato.Rendering.NativeGameVisuals.OverrideFailedText(__instance, "YOU DIED\n<size=40%>dance next time</size>");
         }
     }
 }

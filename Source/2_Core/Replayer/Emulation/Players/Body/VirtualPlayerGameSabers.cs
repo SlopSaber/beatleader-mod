@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -20,8 +20,12 @@ namespace BeatLeader.Replayer.Emulation {
             _leftController = _vrControllersManager.leftHandVRController.transform;
             _rightController = _vrControllersManager.rightHandVRController.transform;
 
+            #if BEAT_SABER_1_29_0
+            _vrControllersManager.DisableAllVRControllers();
+#else
             _vrControllersManager.GetComponent<DeactivateVRControllersOnFocusCapture>().enabled = false;
             _vrControllersManager.SetupAutoplayForAllControllers();
+#endif
         }
 
         public void ApplySettings(BasicBodySettings basicBodySettings) {
@@ -34,7 +38,11 @@ namespace BeatLeader.Replayer.Emulation {
 
 #if BEAT_SABER_1453
         internal void RestoreReplayControl() {
+#if BEAT_SABER_1_29_0
+            _vrControllersManager.DisableAllVRControllers();
+#else
             _vrControllersManager.SetupAutoplayForAllControllers();
+#endif
             if (_settings != null) ApplySettings(_settings);
             Plugin.Log.Notice($"[Replayer] Saber visibility: left={_leftController.gameObject.activeInHierarchy}, right={_rightController.gameObject.activeInHierarchy}; tracking left={_vrControllersManager.leftHandVRController.enabled}, right={_vrControllersManager.rightHandVRController.enabled}.");
         }

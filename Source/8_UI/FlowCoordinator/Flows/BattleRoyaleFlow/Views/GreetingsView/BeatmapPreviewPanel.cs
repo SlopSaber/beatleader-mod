@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BeatLeader.Models;
@@ -57,7 +57,7 @@ namespace BeatLeader.UI.Hub {
             
             _songTimeLabel.Text = FormatUtils.FormatTime(level.songDuration);
             _songBpmLabel.Text = Mathf.FloorToInt(level.beatsPerMinute).ToString();
-            _songImage.Sprite = await level.previewMediaData.GetCoverSpriteAsync();
+            _songImage.Sprite = await Legato.Beatmaps.LevelCover.Load(level);
         }
 
         private static string FormatSongNameText(string name, string subName) {

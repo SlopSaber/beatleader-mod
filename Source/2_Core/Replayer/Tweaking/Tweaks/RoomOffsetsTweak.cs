@@ -1,4 +1,4 @@
-﻿using BeatLeader.Utils;
+using BeatLeader.Utils;
 using UnityEngine;
 using Zenject;
 
@@ -15,9 +15,8 @@ namespace BeatLeader.Replayer.Tweaking {
         }
         public override void Dispose() {
             if (_centerAdjust == null) return;
-            var settingsManager = _mainSystemInit._settingsManager;
-            _centerAdjust.transform.localPosition = settingsManager.settings.room.center;
-            _centerAdjust.transform.localEulerAngles = new Vector3(0, settingsManager.settings.room.rotation, 0);
+            _centerAdjust.transform.localPosition = Legato.Settings.NativeGameSettings.RoomCenter(_mainSystemInit);
+            _centerAdjust.transform.localEulerAngles = new Vector3(0, Legato.Settings.NativeGameSettings.RoomRotation(_mainSystemInit), 0);
             _centerAdjust.enabled = true;
         }
     }

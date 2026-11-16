@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using BeatSaberMarkupLanguage.Attributes;
@@ -242,7 +242,7 @@ namespace BeatLeader {
 
         private void ShowModal(bool animated = true) {
             if (_modalView == null) return;
-            if (!_modalView.isShown) {
+            if (!Legato.Rendering.NativeGameVisuals.IsModalShown(_modalView)) {
                 if (_modalView._viewIsValid) {
                     _modalView.transform.SetParent(Content.transform, false);
                     _modalView._viewIsValid = false;

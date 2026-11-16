@@ -233,7 +233,7 @@ namespace BeatLeader {
             }
             copy.enabled = true;
             copy.richText = true;
-            copy.textWrappingMode = TextWrappingModes.NoWrap;
+            Legato.Unity.TextWrapping.Set(copy, false);
             return copy;
         }
 
