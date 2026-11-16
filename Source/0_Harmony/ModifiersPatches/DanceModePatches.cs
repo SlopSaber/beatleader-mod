@@ -55,10 +55,10 @@ namespace BeatLeader {
         private static void CollectStaticLights() {
             _staticLightsCollected = true;
             var driven = new HashSet<TubeBloomPrePassLight>();
-            foreach (var withId in Object.FindObjectsByType<TubeBloomPrePassLightWithId>(FindObjectsSortMode.None)) {
+            foreach (var withId in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<TubeBloomPrePassLightWithId>()) {
                 if (withId._tubeBloomPrePassLight != null) driven.Add(withId._tubeBloomPrePassLight);
             }
-            foreach (var light in Object.FindObjectsByType<TubeBloomPrePassLight>(FindObjectsSortMode.None)) {
+            foreach (var light in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<TubeBloomPrePassLight>()) {
                 if (!driven.Contains(light)) staticLights[light] = light.color;
             }
         }

@@ -9,7 +9,6 @@ using BeatLeader.WebRequests;
 using BS_Utils.Gameplay;
 using IPA.Utilities.Async;
 using UnityEngine;
-using Steamworks;
 
 namespace BeatLeader.API {
     internal static class Authentication {
@@ -35,26 +34,10 @@ namespace BeatLeader.API {
         private static async Task<string?> PlatformTicketInternal() {
             await GetUserInfo.GetUserAsync();
 
-            var platformUserModel = Resources
-                .FindObjectsOfTypeAll<PlatformLeaderboardsModel>()
-                .Select(l => l._platform)
-                .Last(x => x != null);
-
-            var userInfo = new UserInfo(platformUserModel.key switch {
-                "steam" => UserInfo.Platform.Steam,
-                "oculus" => UserInfo.Platform.Oculus,
-                "oculus-mock" => UserInfo.Platform.Oculus,
-                "mock" => UserInfo.Platform.Test,
-                _ => throw new NotImplementedException(),
-            }, platformUserModel.user.userId.ToString(), platformUserModel.user.displayName);
-
-            var tokenProvider = new PlatformAuthenticationTokenProvider(platformUserModel, userInfo);
-
-            return Platform switch {
-                AuthPlatform.Steam    => (await tokenProvider.GetXPlatformAccessToken(CancellationToken.None)).token,
-                AuthPlatform.OculusPC => (await tokenProvider.GetXPlatformAccessToken(CancellationToken.None)).token,
-                _                     => throw new ArgumentOutOfRangeException()
-            };
+            var platform = Resources.FindObjectsOfTypeAll<PlatformLeaderboardsModel>()
+                .Select(Legato.Platform.PlatformAuthentication.FromLeaderboards)
+                .Last(model => model.Available);
+            return (await platform.GetCredentials()).Proof;
         }
 
         #endregion
@@ -152,30 +135,8 @@ namespace BeatLeader.API {
         }
 
         private static async Task<IWebRequest<object>> SendSteamLogin(string provider) {
-            var ticket = HAuthTicket.Invalid;
-            var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var callback = Callback<GetTicketForWebApiResponse_t>.Create(response => {
-                if (response.m_hAuthTicket != ticket) return;
-                if (response.m_eResult != EResult.k_EResultOK ||
-                    response.m_cubTicket <= 0 || response.m_cubTicket > response.m_rgubTicket.Length) {
-                    completion.TrySetException(new InvalidOperationException($"Steam ticket request failed: {response.m_eResult}"));
-                    return;
-                }
-                completion.TrySetResult(BitConverter.ToString(response.m_rgubTicket, 0, response.m_cubTicket).Replace("-", ""));
-            });
-            try {
-                // BeatLeader's Steam verifier does not specify an identity. Do not
-                // reuse the game's ticket, which belongs to the Meta backend.
-                ticket = SteamUser.GetAuthTicketForWebApi(string.Empty);
-                if (ticket == HAuthTicket.Invalid) throw new InvalidOperationException("Steam did not issue an authentication ticket");
-                if (await Task.WhenAny(completion.Task, Task.Delay(TimeSpan.FromSeconds(15))) != completion.Task) {
-                    throw new TimeoutException("Steam authentication ticket timed out");
-                }
-                return await AuthRequest.Send(await completion.Task, provider).Join();
-            } finally {
-                // Keep the ticket valid until the server has verified it.
-                if (ticket != HAuthTicket.Invalid) SteamUser.CancelAuthTicket(ticket);
-            }
+            using var ticket = await Legato.Platform.SteamWebTicket.Create(string.Empty, TimeSpan.FromSeconds(15));
+            return await AuthRequest.Send(ticket.Token, provider).Join();
         }
 
         private static bool TryGetPlatformProvider(AuthPlatform platform, out string? provider) {

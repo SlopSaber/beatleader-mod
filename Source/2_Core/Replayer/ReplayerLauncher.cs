@@ -64,11 +64,18 @@ namespace BeatLeader.Replayer {
 
         #region CreateTransitionData
 
+#if !BEAT_SABER_1_29_0
         private static readonly EnvironmentType normalEnvironmentType = EnvironmentType.Normal;
+#endif
         private static StandardLevelScenesTransitionSetupDataSO? _standardLevelScenesTransitionSetupDataSo;
+#if !BEAT_SABER_1_29_0
         private static SettingsManager? _settingsManager;
+#endif
 
         private void Awake() {
+#if BEAT_SABER_1_29_0
+            _standardLevelScenesTransitionSetupDataSo ??= Instantiate(Resources.FindObjectsOfTypeAll<MenuTransitionsHelper>().First()._standardLevelScenesTransitionSetupData);
+#else
             _standardLevelScenesTransitionSetupDataSo ??= new StandardLevelScenesTransitionSetupData();
 
             if (_settingsManager == null) {
@@ -76,6 +83,7 @@ namespace BeatLeader.Replayer {
                     .FindObjectsOfTypeAll<MainSystemInit>()
                     .First()._settingsManager;
             }
+#endif
         }
 
         private StandardLevelScenesTransitionSetupDataSO? CreateTransitionData(ReplayLaunchData launchData) {
@@ -87,7 +95,11 @@ namespace BeatLeader.Replayer {
             if (overrideEnv) {
                 envSettings = new() { overrideEnvironments = true };
                 envSettings.SetEnvironmentInfoForType(
+#if BEAT_SABER_1_29_0
+                    launchData.EnvironmentInfo.environmentType,
+#else
                     normalEnvironmentType,
+#endif
                     launchData.EnvironmentInfo
                 );
             }
@@ -99,6 +111,13 @@ namespace BeatLeader.Replayer {
             var level = launchData.BeatmapLevel;
 
             if (transitionData != null) {
+#if BEAT_SABER_1_29_0
+                transitionData.Init("Solo", level.Key, level.Level, envSettings,
+                    playerData.colorSchemesSettings.GetOverrideColorScheme(),
+                    launchData.Settings.IgnoreModifiers ? CreateDisabledModifiers(replayModifiers) : replayModifiers,
+                    playerData.playerSpecificSettings.GetPlayerSettingsByReplay(replay), practiceSettings,
+                    "Menu", false, false, null);
+#else
                 transitionData.Init(
 #if BEAT_SABER_1453
                     gameMode: GameMode.Solo,
@@ -125,6 +144,7 @@ namespace BeatLeader.Replayer {
                     beatmapLevelsModel: _beatmapLevelsModel,
                     beatmapLevelData: null
                 );
+#endif
             }
 
             return transitionData;

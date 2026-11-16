@@ -1,5 +1,4 @@
 using System;
-using UnityEngine.XR.OpenXR;
 
 namespace BeatLeader.EyeTracking {
     internal static class EyeTrackingManager {
@@ -15,12 +14,12 @@ namespace BeatLeader.EyeTracking {
 
         public static void Initialize() {
             try {
-                var runtimeName = OpenXRRuntime.name ?? "";
-                IsSupported = runtimeName.Contains("SteamVR");
+                var runtimeName = Legato.XR.OpenXrRuntime.Name ?? "";
+                IsSupported = runtimeName.Contains("SteamVR") || runtimeName == "OpenVR";
                 IsStarted = IsSupported && ConfigFileData.Instance.RecordEyeTracking;
                 if (!IsStarted) return;
 
-                Runtime = $"{runtimeName} {OpenXRRuntime.version}";
+                Runtime = $"{runtimeName} {Legato.XR.OpenXrRuntime.Version}";
                 OpenXREyeGaze.UpdateIsActive();
                 Receiver = new OscEyeTrackingReceiver();
             } catch (Exception ex) {

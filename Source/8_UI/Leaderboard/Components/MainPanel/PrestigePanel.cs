@@ -27,7 +27,7 @@ namespace BeatLeader.Components {
             UserRequest.StateChangedEvent += OnProfileRequestStateChanged;
             UploadReplayRequest.StateChangedEvent += OnUploadStateChanged;
 
-            fireworksController = UnityEngine.Object.FindObjectsByType<FireworksController>(FindObjectsSortMode.None).FirstOrDefault();
+            fireworksController = Legato.Unity.ObjectDiscovery.FindActiveUnsorted<FireworksController>().FirstOrDefault();
         }
 
         protected override void OnDispose() {

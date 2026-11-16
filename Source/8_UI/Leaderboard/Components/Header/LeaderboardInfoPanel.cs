@@ -261,7 +261,7 @@ namespace BeatLeader.Components {
         private string? _websiteLink;
 
         private void SetBeatmap(BeatmapKey beatmap) {
-            if (!beatmap.IsValid()) {
+            if (!Legato.Beatmaps.NativeKeyValues.IsValid(beatmap)) {
                 _rankedStatus = RankedStatus.Unknown;
                 _mapType = 0;
                 _websiteLink = null;

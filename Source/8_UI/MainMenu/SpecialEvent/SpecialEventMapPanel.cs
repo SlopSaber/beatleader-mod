@@ -155,7 +155,7 @@ internal class SpecialEventMapPanel : ReactiveComponent {
                     await Task.Delay(50);
                 }
 
-                if (www.result == UnityWebRequest.Result.Success) {
+                if (Legato.Unity.WebRequestCompatibility.IsSuccess(www)) {
                     _previewClip = DownloadHandlerAudioClip.GetContent(www);
                     if (_previewClip != null && _songPreviewPlayer != null) {
                         _songPreviewPlayer.CrossfadeTo(_previewClip, 0, 1, _previewClip.length, null);

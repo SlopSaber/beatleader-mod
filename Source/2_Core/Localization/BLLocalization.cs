@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using BGLib.Polyglot;
+
 using Newtonsoft.Json.Linq;
 using TMPro;
 
@@ -10,8 +10,8 @@ namespace BeatLeader {
 
         private static LocalizationLanguage _baseGameLanguage = LocalizationLanguage.English;
 
-        internal static void Initialize(SettingsManager settingsmanager) {
-            _baseGameLanguage = Localization.Instance.supportedLanguages.FirstOrDefault(l => l.ToSerializedName() == settingsmanager.settings.misc.language);
+        internal static void Initialize() {
+            _baseGameLanguage = Localization.Instance.SelectedLanguage;
             OnBaseGameLanguageDidChange();
         }
 

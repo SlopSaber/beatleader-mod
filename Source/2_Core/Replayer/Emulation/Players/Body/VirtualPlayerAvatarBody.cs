@@ -1,6 +1,8 @@
 ﻿using BeatLeader.Models;
 using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 using UnityEngine;
 using Zenject;
 

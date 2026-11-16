@@ -52,9 +52,9 @@ namespace BeatLeader.API {
             in BeatmapKey beatmapKey,
             out string mapHash, out string mapDiff, out string mapMode
         ) {
-            mapHash = beatmapKey.levelId.Replace(CustomLevelLoader.kCustomLevelPrefixId, "");
+            mapHash = Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey).Replace(CustomLevelLoader.kCustomLevelPrefixId, "");
             mapDiff = beatmapKey.difficulty.ToString();
-            mapMode = beatmapKey.characteristic.SerializedName();
+            mapMode = Legato.Beatmaps.NativeKeyValues.Characteristic(beatmapKey).SerializedName();
         }
 
         public static string ToHttpParams(Dictionary<string, object> param) {

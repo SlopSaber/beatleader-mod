@@ -18,7 +18,7 @@ namespace BeatLeader
         PlayerSpecificSettings playerSpecificSettings,
         PracticeSettings? practiceSettings,
         EnvironmentsListModel environmentsListModel) {
-            Plugin.Log.Debug($"LevelDataEnhancerPatch.postfix {beatmapKey.levelId} {beatmapLevel.songName}");
+            Plugin.Log.Debug($"LevelDataEnhancerPatch.postfix {Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey)} {beatmapLevel.songName}");
 
 #if BEAT_SABER_1453
             string environmentName = beatmapLevel.GetEnvironmentName(in beatmapKey);

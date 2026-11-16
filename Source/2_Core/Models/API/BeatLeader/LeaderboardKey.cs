@@ -27,12 +27,12 @@
         }
 
         public static LeaderboardKey FromBeatmap(BeatmapKey beatmapKey) {
-            var hash = beatmapKey.levelId.Replace(CustomLevelLoader.kCustomLevelPrefixId, "");
+            var hash = Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey).Replace(CustomLevelLoader.kCustomLevelPrefixId, "");
             if (hash.Length > 40) {
                 hash = hash.Substring(0, 40);
             }
             var diff = beatmapKey.difficulty.ToString();
-            var mode = beatmapKey.characteristic.SerializedName();
+            var mode = Legato.Beatmaps.NativeKeyValues.Characteristic(beatmapKey).SerializedName();
             return new LeaderboardKey(hash, diff, mode);
         }
 

@@ -2,12 +2,12 @@ using System;
 using BeatLeader.EyeTracking;
 using HarmonyLib;
 using JetBrains.Annotations;
-using UnityEngine.XR.OpenXR;
 
 namespace BeatLeader {
     // Features can only be enabled while the loader is down, which after startup only happens when SiraUtil restarts it on SteamVR
-    [HarmonyPatch(typeof(OpenXRLoaderBase), nameof(OpenXRLoaderBase.Initialize))]
+    [HarmonyPatch]
     internal static class OpenXRLoaderInitializePatch {
+        private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() => Legato.XR.OpenXrRuntime.LoaderInitializationMethods;
         [UsedImplicitly]
         private static void Prefix() {
             try {

@@ -2,7 +2,9 @@
 using BeatLeader.DataManager;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
+#if !BEAT_SABER_1_29_0
 using OculusStudios.Platform.Core;
+#endif
 using System;
 using System.Runtime.InteropServices;
 using Zenject;
@@ -13,12 +15,18 @@ namespace BeatLeader.Installers {
         [Inject, UsedImplicitly]
         private IVRPlatformHelper _vrPlatformHelper = null!;
         [Inject, UsedImplicitly]
-        private IPlatform _platform = null!;
+        private NativePlatformService _platform = null!;
 
         public override void InstallBindings() {
             Plugin.Log.Debug("OnAppInitInstaller");
 
-            if (_platform != null && _platform.vendor == Vendor.Valve) {
+            if (
+#if BEAT_SABER_1_29_0
+                _platform is SteamPlatformUserModel
+#else
+                _platform != null && _platform.vendor == Vendor.Valve
+#endif
+            ) {
                 Authentication.SetPlatform(Authentication.AuthPlatform.Steam);
             } else {
                 Authentication.SetPlatform(Authentication.AuthPlatform.OculusPC);

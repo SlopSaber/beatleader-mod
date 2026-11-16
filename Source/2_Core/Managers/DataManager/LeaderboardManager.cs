@@ -135,7 +135,7 @@ namespace BeatLeader.DataManager {
         private LeaderboardKey _uploadLeaderboardKey;
 
         private void OnUploadRequestStateChanged(IWebRequest<ScoreUploadResponse> instance, WebRequests.RequestState state, string? failReason) {
-            if (!_lastSelectedBeatmap.IsValid()) return;
+            if (!Legato.Beatmaps.NativeKeyValues.IsValid(_lastSelectedBeatmap)) return;
 
             switch (state) {
                 case WebRequests.RequestState.Started:
@@ -181,10 +181,10 @@ namespace BeatLeader.DataManager {
         }
 
         public void OnLeaderboardSet(BeatmapKey beatmapKey) {
-            var level = _beatmapLevelsModel.GetBeatmapLevel(beatmapKey.levelId);
+            var level = _beatmapLevelsModel.GetBeatmapLevel(Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey));
             if (level == null) return;
 
-            Plugin.Log.Debug($"OnLeaderboardSet: {beatmapKey.levelId}, diff: {beatmapKey.difficulty}");
+            Plugin.Log.Debug($"OnLeaderboardSet: {Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey)}, diff: {beatmapKey.difficulty}");
             _lastSelectedBeatmap = beatmapKey;
             _lastSelectedPage = 1;
 

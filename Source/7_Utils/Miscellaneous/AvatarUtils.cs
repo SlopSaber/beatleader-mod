@@ -1,4 +1,6 @@
-﻿using BeatSaber.BeatAvatarSDK;
+#if !BEAT_SABER_1_29_0
+using BeatSaber.BeatAvatarSDK;
+#endif
 using UnityEngine;
 using Random = System.Random;
 

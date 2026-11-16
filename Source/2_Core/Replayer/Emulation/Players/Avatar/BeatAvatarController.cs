@@ -1,5 +1,7 @@
 using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 using UnityEngine;
 
 namespace BeatLeader.Replayer.Emulation {

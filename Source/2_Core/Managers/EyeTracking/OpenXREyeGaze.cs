@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.XR;
-using UnityEngine.XR.OpenXR;
+#if !BEAT_SABER_1_29_0
 using UnityEngine.XR.OpenXR.Features.Interactions;
+#endif
 using InputDevice = UnityEngine.XR.InputDevice;
 
 namespace BeatLeader.EyeTracking {
@@ -19,16 +20,19 @@ namespace BeatLeader.EyeTracking {
         public static GazePredictionEstimator GazePrediction { get; } = new();
 
         public static void UpdateIsActive() {
-            IsActive = OpenXRRuntime.IsExtensionEnabled(EyeGazeInteraction.extensionString);
+            IsActive = Legato.XR.OpenXrRuntime.EyeGazeEnabled;
         }
 
         public static void EnableFeatureBeforeLoaderInitialize() {
             if (!EyeTrackingManager.IsStarted) return;
-            var feature = OpenXRSettings.Instance?.GetFeature<EyeGazeInteraction>();
-            if (feature != null) feature.enabled = true;
+            Legato.XR.OpenXrRuntime.EnableEyeGaze();
         }
 
         public static bool TryGetGaze(out Vector3 direction) {
+#if BEAT_SABER_1_29_0
+            direction = default;
+            return false;
+#else
             direction = default;
             if (!IsActive || !TryGetDevices(out var eye, out var head)) return false;
             if (!eye.TryGetFeatureValue(gazeTrackingState, out var trackingState) || (trackingState & InputTrackingState.Rotation) == 0) return false;
@@ -49,6 +53,7 @@ namespace BeatLeader.EyeTracking {
             var predictedHead = Extrapolate(headRotation, angularVelocityYaw.Apply(headAngularVelocity), GazePrediction.Seconds);
             direction = (Quaternion.Inverse(predictedHead) * gazeRotation * Vector3.forward).normalized;
             return direction.sqrMagnitude > 0.5f;
+#endif
         }
 
         private static Quaternion Extrapolate(Quaternion rotation, Vector3 angularVelocity, float seconds) {

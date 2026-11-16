@@ -20,12 +20,12 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
         public static void Enhance(Replay replay)
         {
             var info = replay.info;
-            info.hash = beatmapKey.levelId.Replace("custom_level_", "");
+            info.hash = Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey).Replace("custom_level_", "");
             info.songName = beatmapLevel.songName;
-            info.mapper = string.Join(",", beatmapLevel.allMappers);
+            info.mapper = string.Join(",", Legato.Beatmaps.NativeLevelAccess.Mappers(beatmapLevel));
             info.difficulty = beatmapKey.difficulty.ToString();
 
-            info.mode = beatmapKey.characteristic.SerializedName();
+            info.mode = Legato.Beatmaps.NativeKeyValues.Characteristic(beatmapKey).SerializedName();
             info.environment = environmentName;
             info.modifiers = string.Join(",", modifiers());
             info.leftHanded = playerSpecificSettings.leftHanded;

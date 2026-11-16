@@ -1,6 +1,10 @@
 ﻿using System.Collections;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
+#endif
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 using Reactive;
 using Reactive.BeatSaber;
 using Reactive.BeatSaber.Components;

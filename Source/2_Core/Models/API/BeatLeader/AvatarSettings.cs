@@ -1,6 +1,8 @@
 #nullable disable
 
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 
 namespace BeatLeader.Models {
     internal class AvatarSettings {

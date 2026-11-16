@@ -4,7 +4,7 @@ using BeatLeader.Models;
 using BeatLeader.Utils;
 using HarmonyLib;
 using JetBrains.Annotations;
-using BGLib.Polyglot;
+
 using TMPro;
 using UnityEngine;
 using ModifiersCore;

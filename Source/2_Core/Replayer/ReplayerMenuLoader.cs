@@ -10,7 +10,9 @@ using BeatLeader.Models.AbstractReplay;
 using BeatLeader.Models.Replay;
 using BeatLeader.UI.Hub;
 using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 using JetBrains.Annotations;
 using ModestTree;
 #if !BSIPA_MODS
@@ -396,7 +398,7 @@ namespace BeatLeader.Replayer {
             if (beatmapLevel == null) return default;
 
 #if BEAT_SABER_1453
-            var characteristic = beatmapLevel.GetCharacteristics(GameplayType.BeatSaber)
+            var characteristic = Legato.Beatmaps.BeatmapLevelCharacteristics.GetBeatSaber(beatmapLevel)
 #else
             var characteristic = beatmapLevel.GetCharacteristics()
 #endif

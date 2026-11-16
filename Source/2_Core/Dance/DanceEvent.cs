@@ -21,11 +21,11 @@ namespace BeatLeader {
 
         public static bool IsEventLevel(BeatmapKey key) {
             if (Current is not { } evt || !evt.IsHappening()) return false;
-            var levelId = key.levelId;
+            var levelId = Legato.Beatmaps.NativeKeyValues.LevelId(key);
             var prefix = CustomLevelLoader.kCustomLevelPrefixId;
             if (!levelId.StartsWith(prefix) || levelId.Length < prefix.Length + HashLength) return false;
             var hash = levelId.Substring(prefix.Length, HashLength);
-            return _maps.Contains(hash) || _maps.Contains(MapKey(hash, key.characteristic.SerializedName(), key.difficulty.ToString()));
+            return _maps.Contains(hash) || _maps.Contains(MapKey(hash, Legato.Beatmaps.NativeKeyValues.Characteristic(key).SerializedName(), key.difficulty.ToString()));
         }
 
         #region Events

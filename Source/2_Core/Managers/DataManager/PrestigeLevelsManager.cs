@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using BeatLeader.API;
 using BeatLeader.Models;
 using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BGLib.UnityExtension;
+#endif
 using Reactive;
 using UnityEngine;
 using UnityEngine.Networking;

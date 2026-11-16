@@ -89,8 +89,8 @@ namespace BeatLeader.UI.Replayer {
 
         public void SetBeatmapLevel(BeatmapLevel level) {
             _songNameLabel.Text = level.songName;
-            if (level.allMappers is { Length: > 0 }) {
-                _songAuthorLabel.Text = string.Join(", ", level.allMappers);
+            if (Legato.Beatmaps.NativeLevelAccess.Mappers(level) is { Length: > 0 }) {
+                _songAuthorLabel.Text = string.Join(", ", Legato.Beatmaps.NativeLevelAccess.Mappers(level));
             }
             LoadAndAssignImage(level);
         }

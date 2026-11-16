@@ -1,9 +1,16 @@
 using System.Linq;
 using System.Threading.Tasks;
 using BeatLeader.Utils;
+using IPA.Utilities;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.AvatarCore;
+#endif
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter;
+#endif
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
+#endif
 using UnityEngine;
 using Zenject;
 
@@ -12,7 +19,9 @@ namespace BeatLeader.Replayer.Emulation {
 
         #region Setup
 
+#if !BEAT_SABER_1_29_0
         [Inject] private readonly AvatarSystemCollection _avatarSystemCollection = null!;
+#endif
         [Inject] private readonly DiContainer _container = null!;
 
         private GameObject AvatarPrefab {
@@ -27,12 +36,16 @@ namespace BeatLeader.Replayer.Emulation {
             }
         }
 
+#if !BEAT_SABER_1_29_0
         private IAvatarSystem _avatarSystem = null!;
+#endif
         private GameObject _avatarPrefab = null!;
 
         private void Awake() {
+#if !BEAT_SABER_1_29_0
             var meta = _avatarSystemCollection.availableAvatarSystems[0];
             _avatarSystem = _avatarSystemCollection.GetAvatarSystem(meta);
+#endif
         }
 
         #endregion
@@ -91,7 +104,15 @@ namespace BeatLeader.Replayer.Emulation {
         #region CreateEditor
 
         public async Task<BeatAvatarEditorFlowCoordinator> CreateEditorFlowCoordinator() {
+#if BEAT_SABER_1_29_0
+            var template = Resources.FindObjectsOfTypeAll<MainFlowCoordinator>().First()._editAvatarFlowCoordinator;
+            var flow = _container.InstantiatePrefabForComponent<EditAvatarFlowCoordinator>(template.gameObject);
+            flow.SetField("_editAvatarViewController", _container.InstantiatePrefabForComponent<EditAvatarViewController>(template._editAvatarViewController.gameObject));
+            flow.SetField("_editColorViewController", _container.InstantiatePrefabForComponent<EditColorController>(template._editColorViewController.gameObject));
+            return await Task.FromResult(flow);
+#else
             return (BeatAvatarEditorFlowCoordinator)await _avatarSystem.InstantiateAvatarEditorUI(_container);
+#endif
         }
 
         #endregion

@@ -88,7 +88,7 @@ namespace BeatLeader.Replayer {
             var listeners = Resources.FindObjectsOfTypeAll<AudioListener>()
                 .Where(listener => listener.isActiveAndEnabled)
                 .Select(listener => listener.name);
-            Plugin.Log.Debug($"[Replayer] Music source: state={_audioTimeSyncController.state}; playing={_beatmapAudioSource.isPlaying}; mute={_beatmapAudioSource.mute}; volume={_beatmapAudioSource.volume}; spatialBlend={_beatmapAudioSource.spatialBlend}; clipSamples={clip?.samples}; clipState={clip?.loadState}; mixer={_beatmapAudioSource.outputAudioMixerGroup?.name}; mainFade={_audioManager.mainVolumeFade}; listenerPaused={AudioListener.pause}; listenerVolume={AudioListener.volume}; listeners={string.Join(", ", listeners)}");
+            Plugin.Log.Debug($"[Replayer] Music source: state={_audioTimeSyncController.state}; playing={_beatmapAudioSource.isPlaying}; mute={_beatmapAudioSource.mute}; volume={_beatmapAudioSource.volume}; spatialBlend={_beatmapAudioSource.spatialBlend}; clipSamples={clip?.samples}; clipState={clip?.loadState}; mixer={_beatmapAudioSource.outputAudioMixerGroup?.name}; mainFade={Legato.Audio.NativeAudio.MainVolumeFade(_audioManager)}; listenerPaused={AudioListener.pause}; listenerVolume={AudioListener.volume}; listeners={string.Join(", ", listeners)}");
         }
 
         private void OnDestroy() {
@@ -169,7 +169,7 @@ namespace BeatLeader.Replayer {
         private static IEnumerator ClearTrailsCoroutine() {
             for (var i = 0; i < 2; i++) {
                 yield return null;
-                foreach (var trail in FindObjectsByType<TrailRenderer>(FindObjectsSortMode.None)) {
+                foreach (var trail in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<TrailRenderer>()) {
                     trail.Clear();
                 }
             }
@@ -252,7 +252,7 @@ namespace BeatLeader.Replayer {
 
                 var halfJumpDuration = NoodleExtensionsInterop.TryGetSpawnAheadTime(data, out var aheadTime)
                     ? aheadTime - _variableMovementDataProvider.moveDuration
-                    : _variableMovementDataProvider.halfJumpDuration;
+                    : Legato.Gameplay.NativeMovement.HalfJumpDuration(_variableMovementDataProvider);
                 switch (data) {
                     case NoteData note when note.time + halfJumpDuration > time && ShouldRespawnNote(note):
                         headMoved |= MoveHeadToMark(note.time + NoteJump.kMissedTimeOffset, time);

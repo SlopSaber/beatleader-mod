@@ -30,14 +30,20 @@ namespace BeatLeader {
     internal class NJSPatch
     {
         [UsedImplicitly]
-        internal static void Prefix(ref float noteJumpMovementSpeed, ref float minRelativeNoteJumpSpeed)
+        internal static void Prefix(ref float noteJumpMovementSpeed
+#if !BEAT_SABER_1_29_0
+, ref float minRelativeNoteJumpSpeed
+#endif
+)
         {
             var multiplier = NoteJumpSpeedMultiplier();
             if (multiplier == 1f) return;
             noteJumpMovementSpeed *= multiplier;
             // NJS events are offsets from the starting NJS, so they have to be scaled the same way
             // or the jump durations and spawn-ahead time get out of proportion
+#if !BEAT_SABER_1_29_0
             minRelativeNoteJumpSpeed *= multiplier;
+#endif
         }
 
         // We want to compensate the speed of the AudioTimeSyncController by doing the opposite with the NJS,
@@ -53,6 +59,19 @@ namespace BeatLeader {
         }
     }
 
+#if BEAT_SABER_1_29_0
+    [HarmonyPatch]
+    internal class NJSEventPatch {
+        private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+            var curve = AccessTools.TypeByName("SongCore.Hooks.V4RelativeNjs");
+            if (curve == null) yield break;
+            foreach (var name in new[] { "At", "get_Minimum", "get_Maximum" }) {
+                if (AccessTools.DeclaredMethod(curve, name) is { } method) yield return method;
+            }
+        }
+        private static void Postfix(ref float __result) => __result *= NJSPatch.NoteJumpSpeedMultiplier();
+    }
+#else
     [HarmonyPatch(typeof(VariableMovementDataProvider), "HandleNoteJumpMovementSpeedEvent")]
     internal class NJSEventPatch
     {
@@ -66,4 +85,5 @@ namespace BeatLeader {
             interpolation._toValue *= multiplier;
         }
     }
+#endif
 }

@@ -4,14 +4,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using BeatLeader.Models.Replay;
 using IPA.Utilities;
+#if !BEAT_SABER_1_29_0
 using OculusStudios.Platform.Core;
+#endif
 using UnityEngine;
 
 namespace BeatLeader.Core.Managers.ReplayEnhancer
 {
     class UserEnhancer
     {
-        private static readonly FieldAccessor<PlatformLeaderboardsModel, IPlatform>.Accessor AccessPlatformUserModel;
+        private static readonly FieldAccessor<PlatformLeaderboardsModel, NativePlatformService>.Accessor AccessPlatformUserModel;
         private static readonly object getUserLock = new object();
 
         static string userName = null;
@@ -19,13 +21,19 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
         static string userPlatform = null;
 
         private static UserInfo getUserTask;
-        private static IPlatform _platformUserModel;
+        private static NativePlatformService _platformUserModel;
 
         static UserEnhancer()
         {
             try
             {
-                AccessPlatformUserModel = FieldAccessor<PlatformLeaderboardsModel, IPlatform>.GetAccessor("_platform");
+                AccessPlatformUserModel = FieldAccessor<PlatformLeaderboardsModel, NativePlatformService>.GetAccessor(
+#if BEAT_SABER_1_29_0
+                    "_platformUserModel"
+#else
+                    "_platform"
+#endif
+                );
             }
             catch (Exception ex)
             {
@@ -48,7 +56,7 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             {
                 lock (getUserLock)
                 {
-                    IPlatform platformUserModel = GetPlatformUserModel();
+                    NativePlatformService platformUserModel = GetPlatformUserModel();
                     if (platformUserModel == null)
                     {
                         Plugin.Log.Error("IPlatformUserModel not found, cannot update user info.");
@@ -69,6 +77,11 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
 
         private static UserInfo InternalGetUser()
         {
+#if BEAT_SABER_1_29_0
+            var task = _platformUserModel.GetUserInfo();
+            if (!task.IsCompleted) { CompleteUser(task); return null; }
+            UserInfo userInfo = task.GetAwaiter().GetResult();
+#else
             UserInfo userInfo = new UserInfo(_platformUserModel.key switch {
                 "steam" => UserInfo.Platform.Steam,
                 "oculus" => UserInfo.Platform.Oculus,
@@ -76,6 +89,7 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
                 "mock" => UserInfo.Platform.Test,
                 _ => throw new NotImplementedException(),
             }, _platformUserModel.user.userId.ToString(), _platformUserModel.user.displayName);
+#endif
 
             if (userInfo != null)
             {
@@ -92,7 +106,20 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             return userInfo;
         }
 
-        internal static IPlatform GetPlatformUserModel()
+#if BEAT_SABER_1_29_0
+        private static async void CompleteUser(Task<UserInfo> task) {
+            try {
+                var info = await task;
+                lock (getUserLock) {
+                    getUserTask = info;
+                    userName = info.userName;
+                    userID = info.platformUserId;
+                    userPlatform = info.platform == UserInfo.Platform.Steam ? "steam" : "oculuspc";
+                }
+            } catch (Exception error) { Plugin.Log.Error(error); }
+        }
+#endif
+        internal static NativePlatformService GetPlatformUserModel()
         {
             if (_platformUserModel != null)
                 return _platformUserModel;
@@ -100,7 +127,7 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             {
                 // Need to check for null because there's multiple PlatformLeaderboardsModels (at least sometimes), and one has a null IPlatformUserModel with 'vrmode oculus'
                 var leaderboardsModel = Resources.FindObjectsOfTypeAll<PlatformLeaderboardsModel>().Where(p => AccessPlatformUserModel(ref p) != null).LastOrDefault();
-                IPlatform platformUserModel = null;
+                NativePlatformService platformUserModel = null;
                 if (leaderboardsModel == null)
                 {
                     Plugin.Log.Error("Could not find a 'PlatformLeaderboardsModel', GetUserInfo unavailable.");

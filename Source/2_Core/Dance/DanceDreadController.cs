@@ -4,7 +4,9 @@ using BeatLeader.Dance;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.Haptics;
+#endif
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
@@ -46,7 +48,7 @@ namespace BeatLeader {
         [InjectOptional, UsedImplicitly] private readonly IBpmController? _bpmController;
         [InjectOptional, UsedImplicitly] private readonly MainAudioEffects? _mainAudioEffects;
         [InjectOptional, UsedImplicitly] private readonly AudioManager? _audioManager;
-        [InjectOptional, UsedImplicitly] private readonly HapticFeedbackManager? _hapticFeedbackManager;
+        [InjectOptional, UsedImplicitly] private readonly NativeHapticFeedbackManager? _hapticFeedbackManager;
         [InjectOptional, UsedImplicitly] private readonly IGamePause? _gamePause;
         [InjectOptional, UsedImplicitly] private readonly GameplayCoreSceneSetupData? _sceneSetupData;
         [Inject, UsedImplicitly] private readonly DiContainer _container = null!;

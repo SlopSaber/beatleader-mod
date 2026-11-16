@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -34,17 +34,16 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BeatSaberModdingTools.Tasks" Version="2.0.0-beta7" PrivateAssets="all" IncludeAssets="build;buildtransitive" />
-    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2" PrivateAssets="all" IncludeAssets="build;buildtransitive;contentfiles" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" IncludeAssets="build;buildtransitive;contentfiles" />
     <PackageReference Include="Meziantou.Analyzer" Version="2.0.264">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="PolySharp" Version="1.15.0">
+    <PackageReference Include="PolySharp" Version="1.17.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <!-- Resolve game references after the SDK imports local .csproj.user settings. -->
   <PropertyGroup>
     <GameDirectory Condition="'$(GameDirectory)' == ''">$(BeatSaberDir)</GameDirectory>
@@ -426,5 +425,43 @@
     <Error Condition="'$(GameDirectory)' == '' OR !Exists('$(GameDirectory)\Beat Saber_Data\Managed\mscorlib.dll')"
            Text="Set BeatSaberDir in BeatLeader.csproj.user or pass -p:GameDirectory=&quot;path to Beat Saber&quot; to an installation containing Beat Saber_Data\Managed\mscorlib.dll." />
   </Target>
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
+    <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
+    <LegatoEnableNativeBeatmapAliases>true</LegatoEnableNativeBeatmapAliases>
+    <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
+    <LegatoEnablePlatformAuthentication>true</LegatoEnablePlatformAuthentication>
+    <LegatoEnableAppBindings>true</LegatoEnableAppBindings>
+    <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
+    <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
+    <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.267" PrivateAssets="all" />
+    <Reference Include="Steamworks.NET" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Steamworks.NET.dll" Private="false" Publicize="true" Condition="'$(GameVersion)' == '1.29.1'" />
+  </ItemGroup>
+  <PropertyGroup>
+    <LegatoEnableAvatarAliases>true</LegatoEnableAvatarAliases>
+    <LegatoEnableNativeAudio>true</LegatoEnableNativeAudio>
+    <LegatoEnableNativeMovement>true</LegatoEnableNativeMovement>
+    <LegatoEnableOpenXrRuntime>true</LegatoEnableOpenXrRuntime>
+    <LegatoEnableLegacyTypeNames>true</LegatoEnableLegacyTypeNames>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LegatoEnableNativeLevelAccess>true</LegatoEnableNativeLevelAccess>
+    <LegatoEnableSteamAuthentication>true</LegatoEnableSteamAuthentication>
+    <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
+    <LegatoEnableWebRequests>true</LegatoEnableWebRequests>
+    <LegatoEnableCoverLoading>true</LegatoEnableCoverLoading>
+    <LegatoEnableLevelCharacteristics>true</LegatoEnableLevelCharacteristics>
+    <LegatoEnableTextWrapping>true</LegatoEnableTextWrapping>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>

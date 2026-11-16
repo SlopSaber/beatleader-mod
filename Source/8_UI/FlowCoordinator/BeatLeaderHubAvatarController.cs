@@ -5,9 +5,15 @@ using BeatLeader.DataManager;
 using BeatLeader.Models;
 using BeatLeader.Replayer.Emulation;
 using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.AvatarCore;
+#endif
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
+#endif
+#if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarSDK;
+#endif
 using HMUI;
 using IPA.Utilities;
 using Reactive.BeatSaber;
@@ -126,24 +132,51 @@ namespace BeatLeader.UI.Hub {
 
         #region EditAvatarFlowCoordinator
 
+#if BEAT_SABER_1_29_0
+        private AvatarDataModel _customAvatarDataModel = null!;
+#else
         private readonly AvatarDataModel _customAvatarDataModel = new();
+#endif
 
         private void PresentEditFlowCoordinator() {
+#if BEAT_SABER_1_29_0
+            _customAvatarDataModel.avatarData = _avatarData;
+            _editAvatarFlowCoordinator.Setup(EditAvatarFlowCoordinator.EditAvatarType.Edit);
+#else
             _customAvatarDataModel._avatarData = _avatarData;
             _editAvatarFlowCoordinator.Setup(AvatarEditorFlowCoordinator.EditMode.Edit);
+#endif
             _hubFlowCoordinator.PresentFlowCoordinator(_editAvatarFlowCoordinator);
         }
 
         private void SetupEditAvatarFlowCoordinator() {
-            _container.Inject(_customAvatarDataModel);
+#if BEAT_SABER_1_29_0
+            var host = new GameObject("BeatLeaderAvatarData");
+            host.SetActive(false);
+            host.transform.SetParent(transform, false);
+            _customAvatarDataModel = host.AddComponent<AvatarDataModel>();
+            _editAvatarViewController = _editAvatarFlowCoordinator._editAvatarViewController;
+#else
             _editAvatarViewController = _editAvatarFlowCoordinator._beatAvatarEditorViewController;
+#endif
+            _container.Inject(_customAvatarDataModel);
             _editAvatarViewController.SetField("_avatarDataModel", _customAvatarDataModel);
             _editAvatarFlowCoordinator.SetField("_avatarDataModel", _customAvatarDataModel);
+#if BEAT_SABER_1_29_0
+            _editAvatarViewController.didFinishEvent += HandleFlowCoordinatorEditFinished;
+#else
             _editAvatarFlowCoordinator.didFinishEvent += HandleFlowCoordinatorEditFinished;
+#endif
         }
 
-        private void HandleFlowCoordinatorEditFinished(AvatarEditorFlowCoordinator _, IAvatarSystemMetadata _1, AvatarEditorFlowCoordinator.FinishAction finishAction) {
+        private void HandleFlowCoordinatorEditFinished(
+#if BEAT_SABER_1_29_0
+            EditAvatarViewController.FinishAction finishAction) {
+            if (finishAction is EditAvatarViewController.FinishAction.Apply) {
+#else
+            AvatarEditorFlowCoordinator _, IAvatarSystemMetadata _1, AvatarEditorFlowCoordinator.FinishAction finishAction) {
             if (finishAction is AvatarEditorFlowCoordinator.FinishAction.Apply) {
+#endif
                 UploadAvatar().RunCatching();
             }
             _editAvatarFlowCoordinator.DismissSelf();

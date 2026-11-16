@@ -39,7 +39,7 @@ namespace BeatLeader {
         internal DanceLive? Live => _scorer?.Live;
 
         public void Initialize() {
-            if (_beatmapKey.characteristic.SerializedName() != "Standard") {
+            if (Legato.Beatmaps.NativeKeyValues.Characteristic(_beatmapKey).SerializedName() != "Standard") {
                 Plugin.Log.Info("Dance Mode only scores Standard maps");
                 return;
             }
@@ -204,7 +204,7 @@ namespace BeatLeader {
             if (live.SongTime == _hudSongTime && _levelText != null) return;
             _hudSongTime = live.SongTime;
             if (_levelText == null) {
-                var scoreUI = Object.FindAnyObjectByType<ScoreUIController>();
+                var scoreUI = Legato.Unity.ObjectDiscovery.FindAnyActive<ScoreUIController>();
                 if (scoreUI == null) return;
                 _levelText = CopyScoreText(scoreUI._scoreText, "DanceLevelText");
                 scoreUI._scoreText.enabled = false;

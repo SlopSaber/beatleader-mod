@@ -1,5 +1,7 @@
 ﻿using BeatLeader.Utils;
+#if !BEAT_SABER_1_29_0
 using BeatSaber.GameSettings;
+#endif
 using IPA.Utilities;
 using UnityEngine;
 using VRUIControls;
@@ -11,7 +13,7 @@ namespace BeatLeader.Replayer {
         [Inject] private readonly PauseMenuManager _pauseMenuManager = null!;
         [Inject] private readonly DiContainer _diContainer = null!; 
         [Inject] private readonly VRInputModule _vrInputModule = null!;
-#if !BEAT_SABER_1453
+#if !BEAT_SABER_1453 && !BEAT_SABER_1_29_0
         [Inject] private readonly SettingsManager _settingsManager = null!;
         [Inject] private readonly ControllerProfilesModel _controllersProfile = null!;
 #endif
@@ -37,7 +39,7 @@ namespace BeatLeader.Replayer {
 #if BEAT_SABER_1453
             _diContainer.Inject(LeftHand._transformOffset);
             _diContainer.Inject(RightHand._transformOffset);
-#else
+#elif !BEAT_SABER_1_29_0
             ((VRControllersValueSettingsOffsets)LeftHand._transformOffset).SetField("_settingsManager", _settingsManager);
             ((VRControllersValueSettingsOffsets)RightHand._transformOffset).SetField("_settingsManager", _settingsManager);
 

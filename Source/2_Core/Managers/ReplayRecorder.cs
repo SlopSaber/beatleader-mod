@@ -297,7 +297,11 @@ namespace BeatLeader {
 
         #region Note Events
 
-        private void OnNoteWasAdded(NoteData noteData, NoteSpawnData spawnData) {
+        private void OnNoteWasAdded(NoteData noteData, NoteSpawnData spawnData
+#if BEAT_SABER_1_29_0
+, float rotation
+#endif
+) {
             if (_stopRecording) return;
 
             var noteId = _noteId++;

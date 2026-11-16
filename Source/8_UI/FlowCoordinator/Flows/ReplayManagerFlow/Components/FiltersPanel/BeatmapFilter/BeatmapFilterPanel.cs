@@ -14,6 +14,27 @@ namespace BeatLeader.UI.Hub {
     internal class BeatmapFilterPanel : ReactiveComponent, IPanelListFilter<IReplayHeader> {
         #region Dummies
 
+#if BEAT_SABER_1_29_0
+        private sealed class NotSelectedPreviewLevel : IPreviewBeatmapLevel {
+            public string levelID => "";
+            public string songName => "Click to select";
+            public string songSubName => "";
+            public string songAuthorName => "";
+            public string levelAuthorName => "";
+            public float beatsPerMinute => 0f;
+            public float songTimeOffset => 0f;
+            public float shuffle => 0f;
+            public float shufflePeriod => 0f;
+            public float previewStartTime => 0f;
+            public float previewDuration => 0f;
+            public float songDuration => 0f;
+            public EnvironmentInfoSO environmentInfo => null!;
+            public EnvironmentInfoSO allDirectionsEnvironmentInfo => null!;
+            public IReadOnlyList<PreviewDifficultyBeatmapSet> previewDifficultyBeatmapSets => Array.Empty<PreviewDifficultyBeatmapSet>();
+            public Task<Sprite> GetCoverImageAsync(CancellationToken token) => Task.FromResult(BundleLoader.UnknownIcon);
+        }
+        private static readonly BeatmapLevel previewBeatmapLevel = new NotSelectedPreviewLevel();
+#else
         private class NotSelectedPreviewMediaData : IPreviewMediaData {
             public Task<Sprite> GetCoverSpriteAsync() {
                 return Task.FromResult(BundleLoader.UnknownIcon);
@@ -47,6 +68,7 @@ namespace BeatLeader.UI.Hub {
             new NotSelectedPreviewMediaData(),
             null
         );
+#endif
 
         #endregion
 

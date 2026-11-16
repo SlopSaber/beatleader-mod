@@ -29,7 +29,13 @@ namespace BeatLeader {
     }
 
     // Play button from a practice mode setting screen
-    [HarmonyPatch(typeof(PracticeViewController), nameof(PracticeViewController.HandlePlayButtonPressed))]
+    [HarmonyPatch(typeof(PracticeViewController),
+#if BEAT_SABER_1_29_0
+        "PlayButtonPressed"
+#else
+        "HandlePlayButtonPressed"
+#endif
+    )]
     public static class PracticePlayButtonListener {
 
         private static void Prefix() {

@@ -5,8 +5,10 @@ using UnityEngine;
 using Zenject;
 using BeatLeader.Utils;
 using BeatLeader.Models;
+#if !BEAT_SABER_1_29_0
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SpatialTracking;
+#endif
 
 namespace BeatLeader.Replayer {
     public class ReplayerCameraController : MonoBehaviour, ICameraController {
@@ -89,9 +91,11 @@ namespace BeatLeader.Replayer {
                 camera.stereoTargetEye = StereoTargetEyeMask.None;
                 camera.fieldOfView = 90;
             } else {
+#if !BEAT_SABER_1_29_0
                 var trackedPoseDriver = camera.gameObject.AddComponent<TrackedPoseDriver>();
                 trackedPoseDriver.SetPoseSource(TrackedPoseDriver.DeviceType.GenericXRDevice, TrackedPoseDriver.TrackedPose.Center);
                 trackedPoseDriver.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
+#endif
 
                 camera.stereoTargetEye = StereoTargetEyeMask.Both;
             }
@@ -160,9 +164,11 @@ namespace BeatLeader.Replayer {
             _originalCamera = _smoothCamera._mainCamera;
             var mainCamera = _originalCamera.GetComponent<Camera>();
             Camera.depthTextureMode = mainCamera.depthTextureMode;
+#if !BEAT_SABER_1_29_0
             if (mainCamera.TryGetComponent<UniversalAdditionalCameraData>(out var mainCameraData)) {
                 Camera.GetUniversalAdditionalCameraData().requiresDepthTexture = mainCameraData.requiresDepthTexture;
             }
+#endif
             if (!InputUtils.UsesFPFC) {
                 PatchSmoothCamera();
             }
