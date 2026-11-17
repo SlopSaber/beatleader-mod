@@ -114,6 +114,9 @@ namespace BeatLeader.Replayer.Emulation {
                 var flow = Instantiate(template, root.transform, false);
                 var view = Instantiate(template._editAvatarViewController, root.transform, false);
                 var colors = Instantiate(template._editColorViewController, root.transform, false);
+                // Presentation must attach native views to a screen canvas before their Start callbacks.
+                view.gameObject.SetActive(false);
+                colors.gameObject.SetActive(false);
                 var dataHost = new GameObject("AvatarData");
                 dataHost.SetActive(false);
                 dataHost.transform.SetParent(root.transform, false);
