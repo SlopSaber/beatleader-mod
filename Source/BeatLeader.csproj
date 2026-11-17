@@ -443,8 +443,18 @@
     <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.270" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.327" PrivateAssets="all" />
     <Reference Include="Steamworks.NET" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Steamworks.NET.dll" Private="false" Publicize="true" Condition="'$(GameVersion)' == '1.29.1'" />
+  </ItemGroup>
+  <PropertyGroup>
+    <BeatLeaderLegacyAssetBundle Condition="'$(BeatLeaderLegacyAssetBundle)' == ''">$(MSBuildProjectDirectory)\obj\LegatoAssets\1.29.1\asset_bundle</BeatLeaderLegacyAssetBundle>
+  </PropertyGroup>
+  <ItemGroup>
+    <LegatoAssetBundle Include="$(BeatLeaderLegacyAssetBundle)">
+      <Profile>1.29.0</Profile>
+      <OriginalResource>9_Resources\AssetBundles\asset_bundle</OriginalResource>
+      <LogicalName>BeatLeader._9_Resources.AssetBundles.asset_bundle</LogicalName>
+    </LegatoAssetBundle>
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableAvatarAliases>true</LegatoEnableAvatarAliases>
