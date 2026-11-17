@@ -151,15 +151,12 @@ namespace BeatLeader.UI.Hub {
 
         private void SetupEditAvatarFlowCoordinator() {
 #if BEAT_SABER_1_29_0
-            var host = new GameObject("BeatLeaderAvatarData");
-            host.SetActive(false);
-            host.transform.SetParent(transform, false);
-            _customAvatarDataModel = host.AddComponent<AvatarDataModel>();
+            _customAvatarDataModel = _editAvatarFlowCoordinator._avatarDataModel;
             _editAvatarViewController = _editAvatarFlowCoordinator._editAvatarViewController;
 #else
             _editAvatarViewController = _editAvatarFlowCoordinator._beatAvatarEditorViewController;
-#endif
             _container.Inject(_customAvatarDataModel);
+#endif
             _editAvatarViewController.SetField("_avatarDataModel", _customAvatarDataModel);
             _editAvatarFlowCoordinator.SetField("_avatarDataModel", _customAvatarDataModel);
 #if BEAT_SABER_1_29_0

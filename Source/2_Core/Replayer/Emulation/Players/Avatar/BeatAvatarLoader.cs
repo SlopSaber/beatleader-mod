@@ -106,10 +106,30 @@ namespace BeatLeader.Replayer.Emulation {
         public async Task<BeatAvatarEditorFlowCoordinator> CreateEditorFlowCoordinator() {
 #if BEAT_SABER_1_29_0
             var template = Resources.FindObjectsOfTypeAll<MainFlowCoordinator>().First()._editAvatarFlowCoordinator;
-            var flow = _container.InstantiatePrefabForComponent<EditAvatarFlowCoordinator>(template.gameObject);
-            flow.SetField("_editAvatarViewController", _container.InstantiatePrefabForComponent<EditAvatarViewController>(template._editAvatarViewController.gameObject));
-            flow.SetField("_editColorViewController", _container.InstantiatePrefabForComponent<EditColorController>(template._editColorViewController.gameObject));
-            return await Task.FromResult(flow);
+            var root = new GameObject("BeatLeaderAvatarEditor");
+            root.SetActive(false);
+            root.transform.SetParent(transform, false);
+            try {
+                // Keep the source hierarchy untouched and defer clone Awake until all local bindings exist.
+                var flow = Instantiate(template, root.transform, false);
+                var view = Instantiate(template._editAvatarViewController, root.transform, false);
+                var colors = Instantiate(template._editColorViewController, root.transform, false);
+                var dataHost = new GameObject("AvatarData");
+                dataHost.SetActive(false);
+                dataHost.transform.SetParent(root.transform, false);
+                var data = dataHost.AddComponent<AvatarDataModel>();
+                var container = _container.CreateSubContainer();
+                container.BindInstance(flow);
+                container.BindInstance(view);
+                container.BindInstance(colors);
+                container.BindInstance(data);
+                container.InjectGameObject(root);
+                root.SetActive(true);
+                return await Task.FromResult(flow);
+            } catch {
+                Destroy(root);
+                throw;
+            }
 #else
             return (BeatAvatarEditorFlowCoordinator)await _avatarSystem.InstantiateAvatarEditorUI(_container);
 #endif
