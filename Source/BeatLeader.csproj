@@ -434,6 +434,7 @@
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
     <LegatoEnableNativeBeatmapAliases>true</LegatoEnableNativeBeatmapAliases>
+    <LegatoEnableLevelServiceInjection>true</LegatoEnableLevelServiceInjection>
     <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
     <LegatoEnablePlatformAuthentication>true</LegatoEnablePlatformAuthentication>
     <LegatoEnableAppBindings>true</LegatoEnableAppBindings>
@@ -443,7 +444,7 @@
     <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.328" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.329" PrivateAssets="all" />
     <Reference Include="Steamworks.NET" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Steamworks.NET.dll" Private="false" Publicize="true" Condition="'$(GameVersion)' == '1.29.1'" />
   </ItemGroup>
   <PropertyGroup>
