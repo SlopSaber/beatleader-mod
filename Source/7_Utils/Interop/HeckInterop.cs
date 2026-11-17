@@ -53,7 +53,7 @@ namespace BeatLeader.Interop {
         private static void Init() {
             _startParametersConstructor = _startParametersType
                 .GetConstructors()
-                .First(x => x.GetParameters().Any(parameter => parameter.Name == "beatmapKey"));
+                .First(x => x.GetParameters().Any(parameter => parameter.Name == "beatmapKey" || parameter.Name == "difficultyBeatmap"));
         }
 
         public static bool IsReplaySeekTrackingActive => _transformEnablePatch != null;
@@ -170,14 +170,18 @@ namespace BeatLeader.Interop {
                 arguments[i] = parameter.Name switch {
                     "gameMode" => gameMode,
                     "beatmapKey" => beatmapKey,
+                    "difficultyBeatmap" => beatmapKey,
                     "beatmapLevel" => beatmapLevel,
+                    "previewBeatmapLevel" => beatmapLevel,
                     "overrideEnvironmentSettings" => overrideEnvironmentSettings,
                     "playerOverrideLightshowColors" => false,
+                    "backButtonText" => "Menu",
+                    "useTestNoteCutSoundEffects" or "startPaused" => false,
                     "gameplayModifiers" => gameplayModifiers,
                     "playerSpecificSettings" => playerSpecificSettings,
-                    "overrideColorScheme" or "practiceSettings" or "environmentsListModel"
+                    "overrideColorScheme" or "beatmapOverrideColorScheme" or "practiceSettings" or "environmentsListModel"
                         or "gameplayAdditionalInformation" or "beforeSceneSwitchToGameplayCallback"
-                        or "afterSceneSwitchToGameplayCallback" or "levelFinishedCallback"
+                        or "afterSceneSwitchToGameplayCallback" or "beforeSceneSwitchCallback" or "afterSceneSwitchCallback" or "levelFinishedCallback"
                         or "levelRestartedCallback" or "beatmapLevelData" or "recordingToolData" => null,
                     _ when parameter.HasDefaultValue => parameter.DefaultValue,
                     _ => throw new NotSupportedException($"Unsupported Heck replay launch parameter: {parameter.Name}")

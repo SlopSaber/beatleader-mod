@@ -217,7 +217,7 @@ namespace BeatLeader.Interop {
             //ContextSwitch()
             var prepareIL = typeBuilder.DefineMethod(
                 "ContextSwitch", MethodAttributes.Public | MethodAttributes.Virtual,
-                typeof(void), new[] { typeof(SelectLevelCategoryViewController.LevelCategory), typeof(BeatmapLevelPack) }
+                typeof(void), new[] { typeof(SelectLevelCategoryViewController.LevelCategory), typeof(NativeSongPack) }
             ).GetILGenerator();
             prepareIL.Emit(OpCodes.Ret);
         }

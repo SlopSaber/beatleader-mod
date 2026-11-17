@@ -13,9 +13,9 @@ namespace BeatLeader.Replayer {
 
         [Inject] private readonly GameScenesManager _gameScenesManager = null!;
         [Inject] private readonly PlayerDataModel _playerDataModel = null!;
-        [Inject] private readonly EnvironmentsListModel _environmentsListModel = null!;
-        [Inject] private readonly BeatmapDataLoader _beatmapDataLoader = null!;
-        [Inject] private readonly AudioClipAsyncLoader _audioClipAsyncLoader = null!;
+        [NativeLevelServiceInject] private readonly EnvironmentsListModel _environmentsListModel = null!;
+        [NativeLevelServiceInject] private readonly BeatmapDataLoader _beatmapDataLoader = null!;
+        [NativeLevelServiceInject] private readonly AudioClipAsyncLoader _audioClipAsyncLoader = null!;
         [InjectOptional] private readonly BeatmapLevelsModel _beatmapLevelsModel = null!;
         [InjectOptional] private readonly BeatmapLevelsEntitlementModel _beatmapLevelsEntitlementModel = null!;
         #endregion
