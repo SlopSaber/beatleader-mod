@@ -31,11 +31,11 @@ namespace BeatLeader {
     {
         [UsedImplicitly]
         internal static void Prefix(
-#if BEAT_SABER_1_29_0
+#if !LEGATO_VARIABLE_MOVEMENT_DATA
             [HarmonyArgument("startNoteJumpMovementSpeed")]
 #endif
             ref float noteJumpMovementSpeed
-#if !BEAT_SABER_1_29_0
+#if LEGATO_VARIABLE_MOVEMENT_DATA
 , ref float minRelativeNoteJumpSpeed
 #endif
 )
@@ -45,7 +45,7 @@ namespace BeatLeader {
             noteJumpMovementSpeed *= multiplier;
             // NJS events are offsets from the starting NJS, so they have to be scaled the same way
             // or the jump durations and spawn-ahead time get out of proportion
-#if !BEAT_SABER_1_29_0
+#if LEGATO_VARIABLE_MOVEMENT_DATA
             minRelativeNoteJumpSpeed *= multiplier;
 #endif
         }
@@ -63,7 +63,7 @@ namespace BeatLeader {
         }
     }
 
-#if BEAT_SABER_1_29_0
+#if !LEGATO_VARIABLE_MOVEMENT_DATA
     [HarmonyPatch]
     internal class NJSEventPatch {
         private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() {

@@ -2,6 +2,9 @@
 using System;
 using System.Linq;
 using BeatLeader.Utils;
+#if LEGATO_APPLY_PERFORMANCE_PRESET
+using BeatSaber.GameSettings;
+#endif
 using JetBrains.Annotations;
 using UnityEngine;
 using Zenject;
@@ -68,21 +71,22 @@ namespace BeatLeader.Replayer {
         private static readonly EnvironmentType normalEnvironmentType = EnvironmentType.Normal;
 #endif
         private static StandardLevelScenesTransitionSetupDataSO? _standardLevelScenesTransitionSetupDataSo;
-#if !BEAT_SABER_1_29_0
+#if LEGATO_APPLY_PERFORMANCE_PRESET
+        private static GraphicSettingsHandler? _graphicSettingsHandler;
+#elif !BEAT_SABER_1_29_0
         private static SettingsManager? _settingsManager;
 #endif
 
         private void Awake() {
-#if BEAT_SABER_1_29_0
+#if LEGATO_SCRIPTABLE_SCENE_TRANSITIONS
             _standardLevelScenesTransitionSetupDataSo ??= Instantiate(Resources.FindObjectsOfTypeAll<MenuTransitionsHelper>().First()._standardLevelScenesTransitionSetupData);
 #else
             _standardLevelScenesTransitionSetupDataSo ??= new StandardLevelScenesTransitionSetupData();
-
-            if (_settingsManager == null) {
-                _settingsManager = Resources
-                    .FindObjectsOfTypeAll<MainSystemInit>()
-                    .First()._settingsManager;
-            }
+#endif
+#if LEGATO_APPLY_PERFORMANCE_PRESET
+            _graphicSettingsHandler ??= Resources.FindObjectsOfTypeAll<MainSystemInit>().First()._graphicSettingsHandler;
+#elif !BEAT_SABER_1_29_0
+            _settingsManager ??= Resources.FindObjectsOfTypeAll<MainSystemInit>().First()._settingsManager;
 #endif
         }
 
@@ -118,6 +122,9 @@ namespace BeatLeader.Replayer {
                     playerData.playerSpecificSettings.GetPlayerSettingsByReplay(replay), practiceSettings,
                     "Menu", false, false, null);
 #else
+#if LEGATO_APPLY_PERFORMANCE_PRESET
+                if (!_graphicSettingsHandler!.TryGetCurrentPerformancePreset(out var performancePreset)) return null;
+#endif
                 transitionData.Init(
 #if BEAT_SABER_1453
                     gameMode: GameMode.Solo,
@@ -127,22 +134,40 @@ namespace BeatLeader.Replayer {
                     beatmapKey: launchData.BeatmapLevel.Key,
                     beatmapLevel: launchData.BeatmapLevel.Level,
                     overrideEnvironmentSettings: envSettings,
+#if !LEGATO_SINGLE_COLOR_OVERRIDE
                     playerOverrideColorScheme: playerData.colorSchemesSettings.GetOverrideColorScheme(),
                     playerOverrideLightshowColors: playerData.colorSchemesSettings.ShouldOverrideLightshowColors(),
+#else
+                    overrideColorScheme: playerData.colorSchemesSettings.GetOverrideColorScheme(),
+#endif
+#if LEGATO_GAMEPLAY_WITHOUT_ADDITIONAL_INFORMATION
+                    beatmapOverrideColorScheme: null,
+#endif
                     gameplayModifiers: launchData.Settings.IgnoreModifiers ? CreateDisabledModifiers(replayModifiers) : replayModifiers,
                     playerSpecificSettings: playerData.playerSpecificSettings.GetPlayerSettingsByReplay(replay),
                     practiceSettings: practiceSettings,
                     environmentsListModel: _environmentsListModel,
                     audioClipAsyncLoader: _audioClipAsyncLoader,
+#if LEGATO_APPLY_PERFORMANCE_PRESET
+                    performancePreset: performancePreset,
+#else
                     settingsManager: _settingsManager,
+#endif
                     beatmapDataLoader: _beatmapDataLoader,
                     beatmapLevelsEntitlementModel: _beatmapLevelsEntitlementModel,
+#if LEGATO_GAMEPLAY_WITHOUT_ADDITIONAL_INFORMATION
+                    backButtonText: "Menu",
+                    useTestNoteCutSoundEffects: false,
+                    startPaused: false,
+                    beatmapLevelsModel: _beatmapLevelsModel
+#else
                     gameplayAdditionalInformation: new GameplayAdditionalInformation(
                     backButtonText: "Menu",
                     useTestNoteCutSoundEffects: false,
                     startPaused: false),
                     beatmapLevelsModel: _beatmapLevelsModel,
                     beatmapLevelData: null
+#endif
                 );
 #endif
             }

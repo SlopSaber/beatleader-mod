@@ -4,9 +4,6 @@ using BeatLeader.Dance;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
-#if !BEAT_SABER_1_29_0
-using BeatSaber.Haptics;
-#endif
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;

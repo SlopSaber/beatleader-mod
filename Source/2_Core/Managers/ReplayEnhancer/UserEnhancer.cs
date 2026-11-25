@@ -4,9 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using BeatLeader.Models.Replay;
 using IPA.Utilities;
-#if !BEAT_SABER_1_29_0
-using OculusStudios.Platform.Core;
-#endif
 using UnityEngine;
 
 namespace BeatLeader.Core.Managers.ReplayEnhancer
@@ -28,7 +25,7 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             try
             {
                 AccessPlatformUserModel = FieldAccessor<PlatformLeaderboardsModel, NativePlatformService>.GetAccessor(
-#if BEAT_SABER_1_29_0
+#if LEGATO_PLATFORM_USER_MODEL
                     "_platformUserModel"
 #else
                     "_platform"
@@ -77,8 +74,12 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
 
         private static UserInfo InternalGetUser()
         {
+#if LEGATO_PLATFORM_USER_MODEL
 #if BEAT_SABER_1_29_0
             var task = _platformUserModel.GetUserInfo();
+#else
+            var task = _platformUserModel.GetUserInfo(CancellationToken.None);
+#endif
             if (!task.IsCompleted) { CompleteUser(task); return null; }
             UserInfo userInfo = task.GetAwaiter().GetResult();
 #else
@@ -106,7 +107,7 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             return userInfo;
         }
 
-#if BEAT_SABER_1_29_0
+#if LEGATO_PLATFORM_USER_MODEL
         private static async void CompleteUser(Task<UserInfo> task) {
             try {
                 var info = await task;

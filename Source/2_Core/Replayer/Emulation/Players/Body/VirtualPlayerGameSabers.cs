@@ -20,11 +20,12 @@ namespace BeatLeader.Replayer.Emulation {
             _leftController = _vrControllersManager.leftHandVRController.transform;
             _rightController = _vrControllersManager.rightHandVRController.transform;
 
-            #if BEAT_SABER_1_29_0
+#if BEAT_SABER_1_29_0
             _vrControllersManager.DisableAllVRControllers();
 #else
-            _vrControllersManager.GetComponent<DeactivateVRControllersOnFocusCapture>().enabled = false;
-            _vrControllersManager.SetupAutoplayForAllControllers();
+            var focusCapture = Legato.XR.ManualVrControl.FocusCapture(_vrControllersManager);
+            if (focusCapture != null) focusCapture.enabled = false;
+            Legato.XR.ManualVrControl.Prepare(_vrControllersManager);
 #endif
         }
 

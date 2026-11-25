@@ -207,7 +207,7 @@ namespace BeatLeader {
 
         private void FadeLeaderboardViews() {
             var animatedRoot = _modalView._parentCanvasGroup?.transform;
-            foreach (var view in _screen.GetComponentsInChildren<ViewControllerBase>(true)) {
+            foreach (var view in _screen.GetComponentsInChildren<ViewController>(true)) {
                 if (!(view is ViewControllers.LeaderboardView || view is ViewControllers.LeaderboardPanel)) continue;
                 if (animatedRoot != null && (view.transform == animatedRoot || view.transform.IsChildOf(animatedRoot))) continue;
 

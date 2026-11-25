@@ -2,7 +2,7 @@
 using BeatLeader.DataManager;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
-#if !BEAT_SABER_1_29_0
+#if !LEGATO_PLATFORM_USER_MODEL
 using OculusStudios.Platform.Core;
 #endif
 using System;
@@ -21,7 +21,7 @@ namespace BeatLeader.Installers {
             Plugin.Log.Debug("OnAppInitInstaller");
 
             if (
-#if BEAT_SABER_1_29_0
+#if LEGATO_PLATFORM_USER_MODEL
                 _platform is SteamPlatformUserModel
 #else
                 _platform != null && _platform.vendor == Vendor.Valve

@@ -119,8 +119,10 @@ namespace BeatLeader.Replayer {
                     var time = Mathf.LerpUnclamped(sliderData.time, sliderData.tailTime, (float)i / (sliceCount - 1));
                     var sliderNoteData = NoteData.CreateBurstSliderNoteData(
                         time,
-#if !BEAT_SABER_1_29_0
+#if LEGATO_BEATMAP_OBJECT_BEAT
                         sliderData.beat,
+#endif
+#if LEGATO_BEATMAP_OBJECT_ROTATION
                         sliderData.rotation,
 #endif
                         lineIndex,

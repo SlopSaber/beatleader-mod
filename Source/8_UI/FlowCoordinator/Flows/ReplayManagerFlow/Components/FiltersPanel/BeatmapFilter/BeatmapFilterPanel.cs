@@ -36,11 +36,19 @@ namespace BeatLeader.UI.Hub {
         private static readonly BeatmapLevel previewBeatmapLevel = new NotSelectedPreviewLevel();
 #else
         private class NotSelectedPreviewMediaData : IPreviewMediaData {
-            public Task<Sprite> GetCoverSpriteAsync() {
+            public Task<Sprite> GetCoverSpriteAsync(
+#if LEGATO_CANCELLABLE_COVER_LOADING
+                CancellationToken cancellationToken
+#endif
+            ) {
                 return Task.FromResult(BundleLoader.UnknownIcon);
             }
 
-            public Task<AudioClip?> GetPreviewAudioClip() {
+            public Task<AudioClip?> GetPreviewAudioClip(
+#if LEGATO_CANCELLABLE_COVER_LOADING
+                CancellationToken cancellationToken
+#endif
+            ) {
                 return Task.FromResult<AudioClip?>(null);
             }
 

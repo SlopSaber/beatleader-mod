@@ -5,8 +5,10 @@ using UnityEngine;
 using Zenject;
 using BeatLeader.Utils;
 using BeatLeader.Models;
-#if !BEAT_SABER_1_29_0
+#if !LEGATO_BUILT_IN_RENDERING
 using UnityEngine.Rendering.Universal;
+#endif
+#if !BEAT_SABER_1_29_0
 using UnityEngine.SpatialTracking;
 #endif
 
@@ -164,7 +166,7 @@ namespace BeatLeader.Replayer {
             _originalCamera = _smoothCamera._mainCamera;
             var mainCamera = _originalCamera.GetComponent<Camera>();
             Camera.depthTextureMode = mainCamera.depthTextureMode;
-#if !BEAT_SABER_1_29_0
+#if !LEGATO_BUILT_IN_RENDERING
             if (mainCamera.TryGetComponent<UniversalAdditionalCameraData>(out var mainCameraData)) {
                 Camera.GetUniversalAdditionalCameraData().requiresDepthTexture = mainCameraData.requiresDepthTexture;
             }

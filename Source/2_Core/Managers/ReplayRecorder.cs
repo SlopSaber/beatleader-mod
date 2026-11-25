@@ -298,7 +298,7 @@ namespace BeatLeader {
         #region Note Events
 
         private void OnNoteWasAdded(NoteData noteData, NoteSpawnData spawnData
-#if BEAT_SABER_1_29_0
+#if !LEGATO_BEATMAP_OBJECT_ROTATION
 , float rotation
 #endif
 ) {
