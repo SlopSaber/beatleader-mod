@@ -416,10 +416,12 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\modifiers-core\ModifiersCore\ModifiersCore.csproj">
+    <ProjectReference Include="..\modifiers-core\ModifiersCore\ModifiersCore.csproj" Condition="'$(ModifiersCoreReferencePath)' == ''">
       <Private>False</Private>
       <AdditionalProperties>BeatSaberDir=$(BeatSaberDir)</AdditionalProperties>
     </ProjectReference>
+    <Reference Include="ModifiersCore" HintPath="$(ModifiersCoreReferencePath)" Private="false"
+               Condition="'$(ModifiersCoreReferencePath)' != ''" />
   </ItemGroup>
   <Target Name="ValidateGameReferences" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(GameDirectory)' == '' OR !Exists('$(GameDirectory)\Beat Saber_Data\Managed\mscorlib.dll')"
@@ -444,8 +446,7 @@
     <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.329" PrivateAssets="all" />
-    <Reference Include="Steamworks.NET" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Steamworks.NET.dll" Private="false" Publicize="true" Condition="'$(GameVersion)' == '1.29.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.11" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>
     <BeatLeaderLegacyAssetBundle Condition="'$(BeatLeaderLegacyAssetBundle)' == ''">$(MSBuildProjectDirectory)\obj\LegatoAssets\1.29.1\asset_bundle</BeatLeaderLegacyAssetBundle>
@@ -467,6 +468,7 @@
   <PropertyGroup>
     <LegatoEnableNativeLevelAccess>true</LegatoEnableNativeLevelAccess>
     <LegatoEnableSteamAuthentication>true</LegatoEnableSteamAuthentication>
+    <LegatoEnableSteamIdentity>true</LegatoEnableSteamIdentity>
     <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
     <LegatoEnableWebRequests>true</LegatoEnableWebRequests>
     <LegatoEnableCoverLoading>true</LegatoEnableCoverLoading>
