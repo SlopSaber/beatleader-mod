@@ -43,6 +43,10 @@ namespace BeatLeader.Components {
             _image.enabled = false;
         }
 
+        private void OnRectTransformDimensionsChange() {
+            if (_gridMaterial != null && isActiveAndEnabled) Refresh();
+        }
+
         #endregion
 
         #region Refresh

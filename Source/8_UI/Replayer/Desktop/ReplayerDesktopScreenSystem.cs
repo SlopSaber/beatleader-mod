@@ -6,6 +6,12 @@ using Screen = HMUI.Screen;
 
 namespace BeatLeader.UI.Replayer.Desktop {
     internal class ReplayerDesktopScreenSystem : MonoBehaviour {
+        private static readonly Vector2 ReferenceCanvasSize = new(384f, 240f);
+
+        internal static float GetViewportScale(Vector2 resolution) {
+            return Mathf.Min(resolution.x / ReferenceCanvasSize.x, resolution.y / ReferenceCanvasSize.y);
+        }
+
         #region Camera
 
         public void SetRenderCamera(Camera camera) {
@@ -77,14 +83,14 @@ namespace BeatLeader.UI.Replayer.Desktop {
             _screenCanvas = go.AddComponent<Canvas>();
             _screenCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             
-            var growthFactor = rect.rect.size / new Vector2(1920f, 1200f);
-            var growthFactorAvg = Mathf.Min(growthFactor.x, growthFactor.y);
-            
-            _screenCanvas.scaleFactor = 5f * growthFactorAvg;
+            _screenCanvas.scaleFactor = GetViewportScale(new Vector2(UnityEngine.Screen.width, UnityEngine.Screen.height));
             _screenCanvas.planeDistance = 0.1f;
             _canvasGroup = go.AddComponent<CanvasGroup>();
 
             var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceCanvasSize;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.dynamicPixelsPerUnit = 3.44f;
             scaler.referencePixelsPerUnit = 10;
             go.AddComponent<GraphicRaycaster>();

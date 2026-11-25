@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using BeatLeader.Models;
+using BeatLeader.UI.Replayer.Desktop;
 using Reactive;
 using UnityEngine;
 
@@ -44,6 +45,7 @@ namespace BeatLeader.Components {
         private LayoutGrid _layoutGrid = null!;
         private LayoutEditorSettings? _settings;
         private LayoutEditorMode _mode;
+        private Vector2 _layoutResolution;
 
         public void CancelChanges() {
             // Applying changes that was saved before entering the edit mode
@@ -58,8 +60,10 @@ namespace BeatLeader.Components {
                 return;
             }
             var resolution = new Vector2(Screen.width, Screen.height);
-            var scaleFactor = Canvas!.scaleFactor;
+            var scaleFactor = ReplayerDesktopScreenSystem.GetViewportScale(resolution);
+            if (scaleFactor <= 0f) return;
             _settings.Migrate(resolution, scaleFactor);
+            _layoutResolution = resolution;
             //
             var dict = _settings!.ComponentData;
             foreach (var component in _components) {
@@ -95,6 +99,28 @@ namespace BeatLeader.Components {
             _layoutGrid = rect.gameObject.AddComponent<LayoutGrid>();
             _layoutGrid.enabled = false;
             _mode = LayoutEditorMode.View;
+        }
+
+        protected override void OnUpdate() {
+            if (_settings == null || _layoutResolution == Vector2.zero) return;
+            var resolution = new Vector2(Screen.width, Screen.height);
+            if (_layoutResolution == resolution) return;
+            var scale = ReplayerDesktopScreenSystem.GetViewportScale(resolution);
+            if (scale <= 0f) return;
+
+            var previousScale = ReplayerDesktopScreenSystem.GetViewportScale(_layoutResolution);
+            var halfSizeChange = (resolution / scale - _layoutResolution / previousScale) / 2f;
+            _layoutResolution = resolution;
+            _settings.Migrate(resolution, scale);
+            if (halfSizeChange == Vector2.zero) return;
+
+            foreach (var component in _components) {
+                component.LayoutData = LayoutEditorSettings.Reposition(component.LayoutData, halfSizeChange);
+                component.ApplyLayoutData(false);
+                if (_cachedLayoutData.TryGetValue(component, out var original)) {
+                    _cachedLayoutData[component] = LayoutEditorSettings.Reposition(original, halfSizeChange);
+                }
+            }
         }
 
         protected override void OnDestroy() {

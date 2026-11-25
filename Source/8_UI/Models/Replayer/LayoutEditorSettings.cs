@@ -13,19 +13,26 @@ namespace BeatLeader.Models {
         public Dictionary<string, LayoutData> ComponentData { get; set; } = new();
 
         public void Migrate(Vector2 resolution, float scaleFactor) {
-            if (ReferenceResolution == resolution) {
+            if (ReferenceResolution == resolution && ReferenceScaleFactor == scaleFactor) {
                 return;
             }
 
-            var delta = (resolution / scaleFactor - (Vector2)ReferenceResolution / ReferenceScaleFactor) / 2f;
-            foreach (var pair in ComponentData.ToArray()) {
-                var data = pair.Value;
-                data.position += delta * Sign(data.position);
-                ComponentData[pair.Key] = data;
+            if (ReferenceScaleFactor > 0f && ReferenceResolution.x > 0f && ReferenceResolution.y > 0f) {
+                var delta = (resolution / scaleFactor - (Vector2)ReferenceResolution / ReferenceScaleFactor) / 2f;
+                if (delta != Vector2.zero) {
+                    foreach (var pair in ComponentData.ToArray()) {
+                        ComponentData[pair.Key] = Reposition(pair.Value, delta);
+                    }
+                }
             }
             
             ReferenceResolution = resolution;
             ReferenceScaleFactor = scaleFactor;
+        }
+
+        internal static LayoutData Reposition(LayoutData data, Vector2 halfSizeChange) {
+            data.position += halfSizeChange * Sign(data.position);
+            return data;
         }
 
         private static Vector2 Sign(Vector2 vec) {
