@@ -14,18 +14,19 @@ namespace BeatLeader.Utils {
     public static class ReplayDataUtils {
         #region Encoding
 
-        private class ReplayNoteComparator : IReplayNoteComparator {
+        private class ReplayNoteComparator(bool acceptLegacyArcTail = false) : IReplayNoteComparator {
             public virtual bool Compare(NoteEvent noteEvent, NoteData noteData) {
                 var id = noteEvent.noteId;
                 return id == noteData.ComputeNoteId()
                     || id == noteData.ComputeNoteId(true, false)
                     || id == noteData.ComputeNoteId(true, true)
                     || id == noteData.ComputeNoteId(false, true)
-                    || id == noteData.ComputeNoteId(false, false, true);
+                    || id == noteData.ComputeNoteId(false, false, true)
+                    || (acceptLegacyArcTail && MatchesLegacyChainHeadArcTail(id, noteData));
             }
         }
 
-        private class MirroredReplayNoteComparator : ReplayNoteComparator {
+        private class MirroredReplayNoteComparator(bool acceptLegacyArcTail = false) : ReplayNoteComparator(acceptLegacyArcTail) {
             public override bool Compare(NoteEvent noteEvent, NoteData noteData) {
                 var mirroredNoteData = noteData.CopyWith();
 
@@ -39,6 +40,14 @@ namespace BeatLeader.Utils {
 
         public static readonly IReplayNoteComparator BasicReplayNoteComparator = new ReplayNoteComparator();
         public static readonly IReplayNoteComparator MirroringReplayNoteComparator = new MirroredReplayNoteComparator();
+        private static readonly IReplayNoteComparator LegacyReplayNoteComparator = new ReplayNoteComparator(true);
+        private static readonly IReplayNoteComparator LegacyMirroringReplayNoteComparator = new MirroredReplayNoteComparator(true);
+
+        private static bool MatchesLegacyChainHeadArcTail(int id, NoteData noteData) {
+            if (noteData.scoringType != Legato.Gameplay.NativeScoring.ChainHeadArcTail) return false;
+            var arcTailScoring = ((int)Legato.Gameplay.NativeScoring.ArcTail + 2) * 10000;
+            return id == arcTailScoring + noteData.ComputeNoteId(noScoring: true);
+        }
 
         public static IReplay ConvertToAbstractReplay(Replay replay, IPlayer? player, BattleRoyaleReplayData? optionalData, bool mirrorX) {
             var replayData = replay.info;
@@ -101,7 +110,12 @@ namespace BeatLeader.Utils {
             var heights = replay.heights.Count is 0 ? null :
                 replay.heights.Select(static x => new HeightEvent(x.time, x.height));
 
-            var comparator = mirrorX ? MirroringReplayNoteComparator : BasicReplayNoteComparator;
+            var gameVersion = replayData.gameVersion?.Split('_')[0];
+            var acceptLegacyArcTail = System.Version.TryParse(gameVersion, out var version) &&
+                (version.Major == 0 || (version.Major == 1 && version.Minor < 40));
+            var comparator = acceptLegacyArcTail
+                ? (mirrorX ? LegacyMirroringReplayNoteComparator : LegacyReplayNoteComparator)
+                : (mirrorX ? MirroringReplayNoteComparator : BasicReplayNoteComparator);
 
             return new GenericReplay(
                 creplayData,
