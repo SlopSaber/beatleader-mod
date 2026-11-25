@@ -32,7 +32,7 @@ namespace BeatLeader.Installers {
             else InitRecorder();
 
             ScoreUtil.SiraSubmissionService = Container.Resolve<Submission>();
-            if (ModifiersManager.GetModifierState(SpeedModifiers.BSF.Id) || ModifiersManager.GetModifierState(SpeedModifiers.BFS.Id)) {
+            if (SpeedModifiers.SongSpeed() != 1f) {
                 _speedSubmissionTicket = ScoreUtil.SiraSubmissionService?.DisableScoreSubmission(ScoreUtil.SpeedTicketSource, ScoreUtil.SpeedTicketReason);
             }
         }
@@ -70,7 +70,7 @@ namespace BeatLeader.Installers {
 
                 if (NegativeModifiers.HasNegativeModifiers(DanceModifier.Id)) {
                     Plugin.Log.Warn("Dance Mode can't be combined with negative modifiers, playing without it");
-                } else if (ModifiersManager.GetModifierState(DanceModifier.Id)) {
+                } else if (ModifiersManager.HasModifierWithId(DanceModifier.Id) && ModifiersManager.GetModifierState(DanceModifier.Id)) {
                     Container.BindInterfacesAndSelfTo<DanceModeTracker>().AsSingle();
                     Container.BindInterfacesAndSelfTo<DanceDreadController>().AsSingle();
                 }

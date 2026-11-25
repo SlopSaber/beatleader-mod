@@ -29,9 +29,9 @@ namespace BeatLeader {
         );
 
         public static float SongSpeed() {
-            if (ModifiersManager.GetModifierState(BFS.Id)) {
+            if (ModifiersManager.HasModifierWithId(BFS.Id) && ModifiersManager.GetModifierState(BFS.Id)) {
                 return 1.2f;
-            } else if (ModifiersManager.GetModifierState(BSF.Id)) {
+            } else if (ModifiersManager.HasModifierWithId(BSF.Id) && ModifiersManager.GetModifierState(BSF.Id)) {
                 return 1.5f;
             }
             return 1f;
