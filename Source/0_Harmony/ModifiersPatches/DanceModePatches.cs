@@ -4,6 +4,14 @@ using JetBrains.Annotations;
 using UnityEngine;
 
 namespace BeatLeader {
+#if LEGATO_BEFORE_MULTIPLAYER
+    [HarmonyPatch(typeof(GameEnergyCounter), nameof(GameEnergyCounter.HandleNoteWasCutEvent), typeof(INoteController), typeof(NoteCutInfo))]
+    internal static class DanceEnergyChargePatch {
+        [UsedImplicitly]
+        private static bool Prefix(INoteController __0, NoteCutInfo __1) =>
+            !(DanceModeTracker.IsDraining && __1.allIsOK && __0.noteData.noteType.IsBasicNote());
+    }
+#else
     [HarmonyPatch(typeof(GameEnergyCounter), "HandleNoteWasCut")]
     internal static class DanceEnergyChargePatch {
         [UsedImplicitly]
@@ -13,9 +21,10 @@ namespace BeatLeader {
                 && noteController.noteData.gameplayType != NoteData.GameplayType.Bomb);
         }
     }
+#endif
 
     [HarmonyPatch(typeof(ScoreUIController), "UpdateScore", typeof(int)
-#if BEAT_SABER_1_29_0
+#if BEAT_SABER_1_29_0 || LEGATO_BEFORE_MULTIPLAYER
         , typeof(int)
 #endif
     )]
@@ -58,6 +67,14 @@ namespace BeatLeader {
 
         private static void CollectStaticLights() {
             _staticLightsCollected = true;
+#if LEGATO_BEFORE_MULTIPLAYER
+            foreach (var light in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<LightWithId>()) {
+                var manager = light._lightManager;
+                if (manager != null && !rawColors.ContainsKey(manager)) {
+                    rawColors.Add(manager, (Color?[])manager.colors.Clone());
+                }
+            }
+#endif
             var driven = new HashSet<TubeBloomPrePassLight>();
             foreach (var withId in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<TubeBloomPrePassLightWithId>()) {
                 if (withId._tubeBloomPrePassLight != null) driven.Add(withId._tubeBloomPrePassLight);
@@ -87,14 +104,14 @@ namespace BeatLeader {
         }
 
         [UsedImplicitly]
-        private static void Prefix(LightWithIdManager __instance, int lightId, ref Color color) {
+        private static void Prefix(LightWithIdManager __instance, int __0, ref Color color) {
             if (!DanceDreadController.IsHaunting) return;
             if (!_refreshing) {
                 if (!rawColors.TryGetValue(__instance, out var colors)) {
                     colors = new Color?[LightWithIdManager.kMaxLightId + 1];
                     rawColors[__instance] = colors;
                 }
-                colors[lightId] = color;
+                if ((uint)__0 < (uint)colors.Length) colors[__0] = color;
             }
             color = Recolor(color);
         }
@@ -109,6 +126,17 @@ namespace BeatLeader {
         }
     }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+    [HarmonyPatch(typeof(Xft.XWeaponTrail), "UpdateVertices")]
+    internal static class DanceDreadTrailPatch {
+        [UsedImplicitly]
+        private static void Postfix(Xft.XWeaponTrail __instance) {
+            var droop = DanceDreadController.TrailDroop;
+            if (droop > 0f && __instance.name != "BattleRoyaleTrail")
+                Legato.Rendering.LegacySaberTrails.Droop(__instance, droop);
+        }
+    }
+#else
     [HarmonyPatch(typeof(SaberTrailRenderer), "UpdateVertices")]
     internal static class DanceDreadTrailPatch {
         [UsedImplicitly]
@@ -127,8 +155,13 @@ namespace BeatLeader {
             return renderer.name.StartsWith("BattleRoyale");
         }
     }
+#endif
 
+#if LEGATO_BEFORE_MULTIPLAYER
+    [HarmonyPatch(typeof(ColorManager), nameof(ColorManager.ColorForNoteType), typeof(NoteType))]
+#else
     [HarmonyPatch(typeof(ColorManager), nameof(ColorManager.ColorForType), typeof(ColorType))]
+#endif
     internal static class DanceDreadNoteColorPatch {
         [UsedImplicitly]
         private static void Postfix(ref Color __result) {

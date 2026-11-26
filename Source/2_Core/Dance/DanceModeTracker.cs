@@ -4,6 +4,9 @@ using System.Reflection;
 using BeatLeader.Dance;
 using BeatLeader.Models.Replay;
 using JetBrains.Annotations;
+#if LEGATO_BEFORE_MULTIPLAYER
+using Legato.Gameplay;
+#endif
 using TMPro;
 using UnityEngine;
 using Zenject;
@@ -23,7 +26,13 @@ namespace BeatLeader {
 
         #region Injection
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        [Inject, UsedImplicitly] private readonly BeatmapData _beatmapData = null!;
+        [Inject, UsedImplicitly] private readonly BeatmapObjectSpawnController _spawner = null!;
+        private float _pendingBatteryDrain;
+#else
         [Inject, UsedImplicitly] private readonly IReadonlyBeatmapData _beatmapData = null!;
+#endif
         [Inject, UsedImplicitly] private readonly BeatmapKey _beatmapKey;
         [Inject, UsedImplicitly] private readonly AudioTimeSyncController _timeSyncController = null!;
         [Inject, UsedImplicitly] private readonly AudioTimeSyncController.InitData _timeSyncInitData = null!;
@@ -45,7 +54,12 @@ namespace BeatLeader {
             }
             var audioClip = _timeSyncInitData.audioClip;
             var songLength = audioClip != null ? audioClip.length : 0f;
-            _scorer = new DanceScorer(GetNoteTimes(_beatmapData), GetWalls(_beatmapData), _timeSyncInitData.timeScale, songLength);
+#if LEGATO_BEFORE_MULTIPLAYER
+            var walls = GetWalls(_beatmapData, _spawner);
+#else
+            var walls = GetWalls(_beatmapData);
+#endif
+            _scorer = new DanceScorer(GetNoteTimes(_beatmapData), walls, _timeSyncInitData.timeScale, songLength);
             _lastSongTime = _timeSyncController.songTime;
             IsRunning = true;
         }
@@ -53,6 +67,8 @@ namespace BeatLeader {
         public void Dispose() {
             IsRunning = false;
             IsDraining = false;
+            if (_levelText != null) Object.Destroy(_levelText.gameObject);
+            if (_scoreText != null) _scoreText.enabled = _scoreTextWasEnabled;
         }
 
         public void Tick() {
@@ -64,7 +80,12 @@ namespace BeatLeader {
             var live = _scorer.Live;
             IsDraining = live.ShouldDrain;
             if (IsDraining && deltaTime > 0f) {
-                _energyCounter._nextFrameEnergyChange -= (float)(DanceScorer.SuggestedDrainPerSecond * deltaTime);
+                var amount = (float)(DanceScorer.SuggestedDrainPerSecond * deltaTime);
+#if LEGATO_BEFORE_MULTIPLAYER
+                LegacyDanceMode.Drain(_energyCounter, amount, ref _pendingBatteryDrain);
+#else
+                _energyCounter._nextFrameEnergyChange -= amount;
+#endif
             }
             RefreshHud(live);
         }
@@ -103,6 +124,31 @@ namespace BeatLeader {
 
         #region Beatmap
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        internal static List<float> GetNoteTimes(BeatmapData beatmapData) {
+            var times = new List<float>();
+            foreach (var lane in beatmapData.beatmapLinesData) {
+                foreach (var item in lane.beatmapObjectsData) {
+                    if (item is NoteData note && note.noteType.IsBasicNote() && !IsFake(GetCustomData(note))) {
+                        times.Add(note.time);
+                    }
+                }
+            }
+            return times;
+        }
+
+        internal static List<DanceWall> GetWalls(BeatmapData beatmapData, BeatmapObjectSpawnController spawner) {
+            var walls = new List<DanceWall>();
+            foreach (var lane in beatmapData.beatmapLinesData) {
+                foreach (var item in lane.beatmapObjectsData) {
+                    if (item is not ObstacleData obstacle) continue;
+                    var (bottom, height) = LegacyDanceMode.WallHeight(spawner, obstacle);
+                    AddWall(walls, obstacle, (bottom - 0.1f) / 0.6f, height / 0.6f);
+                }
+            }
+            return walls;
+        }
+#else
         internal static List<float> GetNoteTimes(IReadonlyBeatmapData beatmapData) {
             var times = new List<float>();
             foreach (var note in beatmapData.GetBeatmapDataItems<NoteData>(0)) {
@@ -125,25 +171,29 @@ namespace BeatLeader {
         internal static List<DanceWall> GetWalls(IReadonlyBeatmapData beatmapData) {
             var walls = new List<DanceWall>();
             foreach (var obstacle in beatmapData.GetBeatmapDataItems<ObstacleData>(0)) {
-                float x = FromMappingExtensions(obstacle.lineIndex), y = (int)obstacle.lineLayer;
-                float width = obstacle.width >= 1000 ? (obstacle.width - 1000) / 1000f : obstacle.width, height = obstacle.height;
-
-                var customData = GetCustomData(obstacle);
-                if (customData != null) {
-                    if (IsFake(customData) || IsUninteractable(customData)) continue;
-                    if (TryGetPoint(customData, "coordinates", "_position", out var px, out var py) && px.HasValue && py.HasValue) {
-                        x = px.Value + 2;
-                        y = py.Value;
-                    }
-                    if (TryGetPoint(customData, "size", "_scale", out var sw, out var sh)) {
-                        width = sw ?? width;
-                        height = sh ?? height;
-                    }
-                }
-                if (obstacle.duration < 0 || width <= 0 || height <= 0) continue;
-                walls.Add(DanceWall.FromGrid(obstacle.time, obstacle.duration, x, y, width, height));
+                AddWall(walls, obstacle, (int)obstacle.lineLayer, obstacle.height);
             }
             return walls;
+        }
+#endif
+
+        private static void AddWall(List<DanceWall> walls, ObstacleData obstacle, float y, float height) {
+            var x = FromMappingExtensions(obstacle.lineIndex);
+            var width = obstacle.width >= 1000 ? (obstacle.width - 1000) / 1000f : obstacle.width;
+            var customData = GetCustomData(obstacle);
+            if (customData != null) {
+                if (IsFake(customData) || IsUninteractable(customData)) return;
+                if (TryGetPoint(customData, "coordinates", "_position", out var px, out var py) && px.HasValue && py.HasValue) {
+                    x = px.Value + 2;
+                    y = py.Value;
+                }
+                if (TryGetPoint(customData, "size", "_scale", out var sw, out var sh)) {
+                    width = sw ?? width;
+                    height = sh ?? height;
+                }
+            }
+            if (obstacle.duration < 0 || width <= 0 || height <= 0) return;
+            walls.Add(DanceWall.FromGrid(obstacle.time, obstacle.duration, x, y, width, height));
         }
 
         private static float FromMappingExtensions(float value) {
@@ -154,7 +204,7 @@ namespace BeatLeader {
 
         private static readonly Dictionary<Type, PropertyInfo?> customDataProperties = new();
 
-        private static IDictionary<string, object?>? GetCustomData(BeatmapDataItem item) {
+        private static IDictionary<string, object?>? GetCustomData(object item) {
             var type = item.GetType();
             if (!customDataProperties.TryGetValue(type, out var property)) {
                 property = type.GetProperty("customData", BindingFlags.Instance | BindingFlags.Public);
@@ -198,6 +248,8 @@ namespace BeatLeader {
         private const string DreadColor = "#FF9A1F";
 
         private TextMeshProUGUI? _levelText;
+        private TextMeshProUGUI? _scoreText;
+        private bool _scoreTextWasEnabled;
         private float _hudSongTime = -1f;
 
         private void RefreshHud(DanceLive live) {
@@ -205,9 +257,11 @@ namespace BeatLeader {
             _hudSongTime = live.SongTime;
             if (_levelText == null) {
                 var scoreUI = Legato.Unity.ObjectDiscovery.FindAnyActive<ScoreUIController>();
-                if (scoreUI == null) return;
-                _levelText = CopyScoreText(scoreUI._scoreText, "DanceLevelText");
-                scoreUI._scoreText.enabled = false;
+                if (scoreUI == null || scoreUI._scoreText == null) return;
+                _scoreText = scoreUI._scoreText;
+                _scoreTextWasEnabled = _scoreText.enabled;
+                _levelText = CopyScoreText(_scoreText, "DanceLevelText");
+                _scoreText.enabled = false;
             }
             if (!live.Ready) {
                 _levelText.text = LabelText + "...";

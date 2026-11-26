@@ -9,6 +9,7 @@ namespace BeatLeader {
 
         private void Awake() {
             _propertyBlock = new MaterialPropertyBlock();
+#if !LEGATO_BEFORE_MULTIPLAYER
             _saberTrail = gameObject.AddComponent<SaberTrail>();
             _saberTrail._trailRendererPrefab = TrailRendererPrefab;
             _saberTrail._trailDuration = 0.4f;
@@ -19,11 +20,14 @@ namespace BeatLeader {
 
             // Disabling so the trail won't initialize until turned back on
             _saberTrail.enabled = false;
+#endif
         }
 
         private new void Update() {
             UpdateMaterialIfDirty();
+#if !LEGATO_BEFORE_MULTIPLAYER
             UpdateMovementData();
+#endif
         }
 
         private void OnValidate() {
@@ -43,7 +47,11 @@ namespace BeatLeader {
             set {
                 if (coreColor == value) return;
                 coreColor = value;
+#if LEGATO_BEFORE_MULTIPLAYER
+                RefreshTrailColor();
+#else
                 SetupTrail(value);
+#endif
                 SetPropertyBlockDirty();
             }
         }
@@ -63,6 +71,75 @@ namespace BeatLeader {
 
         private bool _initialized;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private Xft.XWeaponTrail? _legacyTrail;
+        private Transform? _legacyTrailTip;
+        private float _legacyTrailLength = 0.4f;
+        private float _legacyTrailOpacity = 1f;
+
+        public void Init(DiContainer container) {
+            if (_initialized) return;
+            _initialized = true;
+            if (TrailEnabled) RecreateTrail();
+        }
+
+        public float TrailLength {
+            get => _legacyTrailLength;
+            set {
+                if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f || Mathf.Abs(value - _legacyTrailLength) < 0.001f) return;
+                _legacyTrailLength = value;
+                if (_initialized && TrailEnabled) RecreateTrail();
+                else ReleaseTrail();
+            }
+        }
+
+        public float TrailOpacity {
+            get => LegacyTrailColor.a;
+            set {
+                _legacyTrailOpacity = Mathf.Clamp01(value);
+                RefreshTrailColor();
+            }
+        }
+
+        public bool TrailEnabled {
+            get;
+            set {
+                field = value;
+                if (!_initialized) return;
+                if (value && _legacyTrail == null) RecreateTrail();
+                else if (_legacyTrail != null) _legacyTrail.enabled = value;
+            }
+        }
+
+        private Color LegacyTrailColor {
+            get {
+                var color = coreColor;
+                color.a *= _legacyTrailOpacity;
+                return color;
+            }
+        }
+
+        private void RecreateTrail() {
+            ReleaseTrail();
+            if (_legacyTrailTip == null) {
+                _legacyTrailTip = new GameObject("TrailTip").transform;
+                _legacyTrailTip.SetParent(transform, false);
+                _legacyTrailTip.localPosition = Vector3.forward;
+            }
+            _legacyTrail = Legato.Rendering.LegacySaberTrails.Create(transform, _legacyTrailTip, _legacyTrailLength, LegacyTrailColor, TrailEnabled);
+        }
+
+        private void ReleaseTrail() {
+            if (_legacyTrail == null) return;
+            _legacyTrail.enabled = false;
+            Destroy(_legacyTrail.gameObject);
+            _legacyTrail = null;
+        }
+
+        private void RefreshTrailColor() {
+            if (_legacyTrail != null) _legacyTrail.color = LegacyTrailColor;
+        }
+#else
         public void Init(DiContainer container) {
 #if BEAT_SABER_1453
             SetupTrail(coreColor);
@@ -139,6 +216,7 @@ namespace BeatLeader {
                 return field;
             }
         }
+#endif
 
         #endregion
 

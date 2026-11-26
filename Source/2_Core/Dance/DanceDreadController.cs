@@ -4,6 +4,9 @@ using BeatLeader.Dance;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using JetBrains.Annotations;
+#if LEGATO_BEFORE_MULTIPLAYER
+using Legato.Gameplay;
+#endif
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
@@ -42,11 +45,16 @@ namespace BeatLeader {
         [Inject, UsedImplicitly] private readonly BeatmapKey _beatmapKey;
         [Inject, UsedImplicitly] private readonly AudioTimeSyncController _timeSyncController = null!;
         [Inject, UsedImplicitly] private readonly GameEnergyCounter _energyCounter = null!;
+#if LEGATO_BEFORE_MULTIPLAYER
+        [InjectOptional, UsedImplicitly] private readonly BeatmapObjectSpawnController? _spawner;
+        [InjectOptional, UsedImplicitly] private readonly HapticFeedbackController? _hapticFeedbackController;
+#else
         [InjectOptional, UsedImplicitly] private readonly IBpmController? _bpmController;
-        [InjectOptional, UsedImplicitly] private readonly MainAudioEffects? _mainAudioEffects;
-        [InjectOptional, UsedImplicitly] private readonly AudioManager? _audioManager;
         [InjectOptional, UsedImplicitly] private readonly NativeHapticFeedbackManager? _hapticFeedbackManager;
         [InjectOptional, UsedImplicitly] private readonly IGamePause? _gamePause;
+#endif
+        [InjectOptional, UsedImplicitly] private readonly MainAudioEffects? _mainAudioEffects;
+        [InjectOptional, UsedImplicitly] private readonly AudioManager? _audioManager;
         [InjectOptional, UsedImplicitly] private readonly GameplayCoreSceneSetupData? _sceneSetupData;
         [Inject, UsedImplicitly] private readonly DiContainer _container = null!;
 
@@ -64,10 +72,14 @@ namespace BeatLeader {
         public void Initialize() {
             _eventLevel = DanceEvent.IsEventLevel(_beatmapKey);
             var settings = _sceneSetupData?.playerSpecificSettings;
+#if LEGATO_BEFORE_MULTIPLAYER
+            _flickerAllowed = settings?.staticLights != true;
+#else
             var effectsFilter = _beatmapKey.difficulty == BeatmapDifficulty.ExpertPlus
                 ? settings?.environmentEffectsFilterExpertPlusPreset
                 : settings?.environmentEffectsFilterDefaultPreset;
             _flickerAllowed = effectsFilter is null or EnvironmentEffectsFilterPreset.AllEffects;
+#endif
             if (_eventLevel) _apparitions.Preload();
         }
 
@@ -103,6 +115,9 @@ namespace BeatLeader {
             if (_vignette != null) Object.Destroy(_vignette);
             RestoreFog();
             if (_audioSource != null) Object.Destroy(_audioSource.gameObject);
+#if !LEGATO_BEFORE_MULTIPLAYER
+            if (_hapticPreset != null) Object.Destroy(_hapticPreset);
+#endif
             if (_voiceSource != null) Object.Destroy(_voiceSource.gameObject);
             foreach (var whisper in _whisperSources) {
                 if (whisper != null) Object.Destroy(whisper.gameObject);
@@ -112,7 +127,11 @@ namespace BeatLeader {
         public void Tick() {
             if (!_eventLevel || _tracker.Live is not { } live) return;
             if (!IsHaunting) Start();
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (NativeGameState.IsAudioPaused(_timeSyncController)) return;
+#else
             if (_gamePause?.isPaused ?? false) return;
+#endif
 
             UpdateDread(live);
             var dt = Time.deltaTime;
@@ -264,6 +283,24 @@ namespace BeatLeader {
         private const float DreadFogThickness = 6f;
         private const float DreadFogMinAttenuation = 0.02f;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private LegacyDanceFog? _legacyFog;
+
+        private void UpdateFog(float amount) {
+            if (_legacyFog == null) {
+                if (amount <= 0f) return;
+                var fog = Resources.FindObjectsOfTypeAll<BloomFogSO>().FirstOrDefault(candidate => candidate.fog0Params != null);
+                if (fog == null) return;
+                _legacyFog = new(fog, DreadFogThickness, DreadFogMinAttenuation);
+            }
+            _legacyFog.SetAmount(amount);
+        }
+
+        private void RestoreFog() {
+            _legacyFog?.Dispose();
+            _legacyFog = null;
+        }
+#else
         private BloomFogSO? _bloomFog;
         private BloomFogEnvironmentParams? _dreadFog;
         private BloomFogEnvironmentParams? _savedTransitionFog;
@@ -297,6 +334,7 @@ namespace BeatLeader {
             }
             if (_dreadFog != null) Object.Destroy(_dreadFog);
         }
+#endif
 
         #endregion
 
@@ -350,7 +388,9 @@ namespace BeatLeader {
         private const float WhisperDistance = 1.8f;
 
         private AudioSource? _audioSource;
+#if !LEGATO_BEFORE_MULTIPLAYER
         private HapticPresetSO? _hapticPreset;
+#endif
         private float _nextBeat = float.NaN;
         private bool _wasHaunted;
 
@@ -365,10 +405,12 @@ namespace BeatLeader {
             _audioSource = new GameObject("DanceDreadAudio").AddComponent<AudioSource>();
             _audioSource.spatialBlend = 0f;
             _audioSource.playOnAwake = false;
+#if !LEGATO_BEFORE_MULTIPLAYER
             _hapticPreset = ScriptableObject.CreateInstance<HapticPresetSO>();
             _hapticPreset._duration = 0.08f;
             _hapticPreset._frequency = 0.2f;
             Legato.Rendering.NativeGameVisuals.UseBasicHaptics(_hapticPreset);
+#endif
         }
 
         private void Play(AudioClip clip, float volume) {
@@ -378,7 +420,11 @@ namespace BeatLeader {
 
         private void UpdateHeartbeat(float songTime) {
             if (songTime <= 0f) return;
+#if LEGATO_BEFORE_MULTIPLAYER
+            var beat = LegacyDanceMode.BeatDuration(_spawner);
+#else
             var beat = Legato.Gameplay.NativeGameState.BeatDuration(_bpmController);
+#endif
             var interval = beat > 0.05f ? beat * Mathf.Max(1, Mathf.RoundToInt(HeartbeatSeconds / beat)) : HeartbeatSeconds;
             var following = (Mathf.Floor(songTime / interval) + 1f) * interval;
             if (float.IsNaN(_nextBeat)) _nextBeat = following;
@@ -390,10 +436,14 @@ namespace BeatLeader {
             Play(DanceDreadSounds.Heartbeat, 0.9f * volume);
 
             var haptics = Stage(LightsOut);
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (haptics > 0.01f) LegacyDanceMode.Pulse(_hapticFeedbackController, 0.7f * haptics);
+#else
             if (_hapticFeedbackManager == null || _hapticPreset == null || haptics <= 0.01f) return;
             _hapticPreset._strength = 0.7f * haptics;
             _hapticFeedbackManager.PlayHapticFeedback(XRNode.LeftHand, _hapticPreset);
             _hapticFeedbackManager.PlayHapticFeedback(XRNode.RightHand, _hapticPreset);
+#endif
         }
 
         private void UpdateRelief() {
