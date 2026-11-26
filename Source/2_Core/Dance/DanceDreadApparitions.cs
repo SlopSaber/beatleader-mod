@@ -1,9 +1,19 @@
 using System.Collections.Generic;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System.Linq;
+#endif
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BeatLeader {
     internal class DanceDreadApparitions {
+        internal static Material? OverlayMaterial =>
+#if LEGATO_BEFORE_MULTIPLAYER
+            Resources.FindObjectsOfTypeAll<Material>().FirstOrDefault(material => material.name == "UINoGlow");
+#else
+            GameResources.UINoGlowMaterial;
+#endif
+
         public void Preload() {
             _ = AuraSprite;
         }
@@ -38,7 +48,7 @@ namespace BeatLeader {
 
         private class EyePair {
             public GameObject Root = null!;
-            public Image Image = null!;
+            public MaskableGraphic Image = null!;
             public float Threshold;
             public float BlinkTimer;
             public float NextBlink;
@@ -113,9 +123,9 @@ namespace BeatLeader {
         private static readonly Color auraColor = new(0.75f, 0.12f, 0.3f);
 
         private GameObject? _silhouette;
-        private Image? _silhouetteImage;
-        private Image? _silhouetteEyes;
-        private Image? _aura;
+        private MaskableGraphic? _silhouetteImage;
+        private MaskableGraphic? _silhouetteEyes;
+        private MaskableGraphic? _aura;
         private float _distance = StartSilhouetteDistance;
         private int _placedStops;
 
@@ -188,7 +198,7 @@ namespace BeatLeader {
         private void CreateSilhouette() {
             var sprite = SilhouetteSprite!;
             var width = SilhouetteHeight * sprite.rect.width / sprite.rect.height;
-            _silhouetteImage = CreateImage("DanceDreadSilhouette", sprite, new Vector2(width, SilhouetteHeight), GameResources.UINoGlowMaterial, out _silhouette);
+            _silhouetteImage = CreateImage("DanceDreadSilhouette", sprite, new Vector2(width, SilhouetteHeight), OverlayMaterial, out _silhouette);
             ((RectTransform)_silhouette.transform).pivot = new Vector2(0.5f, 0f);
             _silhouette.transform.position = Vector3.forward * _distance;
 
@@ -266,7 +276,7 @@ namespace BeatLeader {
 
         private const float ImageScale = 0.01f;
 
-        internal static Image CreateImage(string name, Sprite sprite, Vector2 size, Material? material, out GameObject root) {
+        internal static MaskableGraphic CreateImage(string name, Sprite sprite, Vector2 size, Material? material, out GameObject root) {
             root = new GameObject(name);
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -281,14 +291,21 @@ namespace BeatLeader {
             return image;
         }
 
-        private static Image AddImage(string name, Sprite? sprite, Transform parent, Material? material) {
+        private static MaskableGraphic AddImage(string name, Sprite? sprite, Transform parent, Material? material) {
             var gameObject = new GameObject(name);
-            //the game's UI materials draw nothing on a plain Image
-            var image = material != null ? gameObject.AddComponent<HMUI.ImageView>() : gameObject.AddComponent<Image>();
+            MaskableGraphic image;
+            if (material != null) {
+                var view = gameObject.AddComponent<HMUI.ImageView>();
+                view.sprite = sprite;
+                view.material = material;
+                image = view;
+            } else {
+                var view = gameObject.AddComponent<Image>();
+                view.sprite = sprite;
+                image = view;
+            }
             image.transform.SetParent(parent, false);
-            image.sprite = sprite;
             image.raycastTarget = false;
-            if (material != null) image.material = material;
             return image;
         }
 

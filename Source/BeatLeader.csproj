@@ -449,7 +449,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.38" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.191" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.192" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
     <Reference Include="Rendering" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Rendering.dll" Private="false" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>

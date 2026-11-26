@@ -48,7 +48,7 @@ namespace BeatLeader {
         internal DanceLive? Live => _scorer?.Live;
 
         public void Initialize() {
-            if (Legato.Beatmaps.NativeKeyValues.Characteristic(_beatmapKey).SerializedName() != "Standard") {
+            if (Legato.Beatmaps.NativeLevelAccess.SerializedName(Legato.Beatmaps.NativeKeyValues.Characteristic(_beatmapKey)) != "Standard") {
                 Plugin.Log.Info("Dance Mode only scores Standard maps");
                 return;
             }

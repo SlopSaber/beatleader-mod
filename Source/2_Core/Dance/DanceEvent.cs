@@ -25,7 +25,8 @@ namespace BeatLeader {
             var prefix = CustomLevelLoader.kCustomLevelPrefixId;
             if (!levelId.StartsWith(prefix) || levelId.Length < prefix.Length + HashLength) return false;
             var hash = levelId.Substring(prefix.Length, HashLength);
-            return _maps.Contains(hash) || _maps.Contains(MapKey(hash, Legato.Beatmaps.NativeKeyValues.Characteristic(key).SerializedName(), key.difficulty.ToString()));
+            var characteristic = Legato.Beatmaps.NativeKeyValues.Characteristic(key);
+            return _maps.Contains(hash) || _maps.Contains(MapKey(hash, Legato.Beatmaps.NativeLevelAccess.SerializedName(characteristic), key.difficulty.ToString()));
         }
 
         #region Events

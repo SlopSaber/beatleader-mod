@@ -86,7 +86,7 @@ namespace BeatLeader {
         private void Start() {
             _summary = new DanceDreadSummary();
             LastSummary = _summary;
-            _basePitch = Legato.Audio.NativeAudio.MusicPitch(_audioManager);
+            if (_audioManager != null) _basePitch = Legato.Audio.NativeAudio.MusicPitch(_audioManager);
             _energyCounter.gameEnergyDidReach0Event += HandleEnergyDidReach0;
             ScoreUtil.ReplayUploadStartedEvent += HandleUploadStarted;
             CreateAudio();
@@ -343,7 +343,7 @@ namespace BeatLeader {
         private static Sprite? _vignetteSprite;
 
         private GameObject? _vignette;
-        private Image? _vignetteImage;
+        private MaskableGraphic? _vignetteImage;
 
         private void UpdateVignette() {
             var alpha = 0.35f * Stage(0.02f, 0.3f) + 0.57f * Stage(TheDark);
@@ -357,7 +357,7 @@ namespace BeatLeader {
         private void CreateVignette() {
             var camera = Camera.main;
             if (camera == null) return;
-            _vignetteImage = DanceDreadApparitions.CreateImage("DanceDreadVignette", VignetteSprite, Vector2.one * 3f, GameResources.UINoGlowMaterial, out _vignette);
+            _vignetteImage = DanceDreadApparitions.CreateImage("DanceDreadVignette", VignetteSprite, Vector2.one * 3f, DanceDreadApparitions.OverlayMaterial, out _vignette);
             _vignette.GetComponent<Canvas>().sortingOrder = 32000;
             _vignette.transform.SetParent(camera.transform, false);
             _vignette.transform.localPosition = new Vector3(0f, 0f, 0.4f);
