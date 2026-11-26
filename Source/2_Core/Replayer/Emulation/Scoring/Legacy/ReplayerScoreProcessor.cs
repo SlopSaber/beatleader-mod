@@ -36,9 +36,11 @@ namespace BeatLeader.Replayer.Emulation {
             _beatmapEventsProcessor.NoteEventDequeuedEvent += HandleNote;
             _beatmapEventsProcessor.WallEventDequeuedEvent += HandleWall;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent += HandleSeek;
+            CountersPlusInterop.SetReplayCounterActive(true);
         }
 
         private void OnDestroy() {
+            CountersPlusInterop.SetReplayCounterActive(false);
             _beatmapEventsProcessor.NoteEventDequeuedEvent -= HandleNote;
             _beatmapEventsProcessor.WallEventDequeuedEvent -= HandleWall;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent -= HandleSeek;
@@ -56,11 +58,10 @@ namespace BeatLeader.Replayer.Emulation {
             try {
                 if (note.eventType == NoteEvent.NoteEventType.Miss) {
                     LegacyReplayGameplay.ApplyMiss(_scoreController, _gameEnergyCounter, _note);
+                    CountersPlusInterop.HandleLegacyReplayNote(noteData, null);
                 } else if (note.CreateLegacyReplayCut() is { } cut) {
                     LegacyReplayGameplay.ApplyCut(_scoreController, _gameEnergyCounter, _note, cut);
-                    if (_beatmapEventsProcessor.QueueIsBeingAdjusted) {
-                        CountersPlusInterop.HandleMissedCounterNoteWasCut(cut);
-                    }
+                    CountersPlusInterop.HandleLegacyReplayNote(noteData, cut);
                 }
             } finally {
                 _liveInput.Enabled = true;
