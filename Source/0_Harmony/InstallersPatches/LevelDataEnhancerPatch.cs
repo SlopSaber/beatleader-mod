@@ -18,8 +18,12 @@ namespace BeatLeader
             [HarmonyArgument("playerOverrideColorScheme")]
 #endif
             ColorScheme overrideColorScheme) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var scene = __instance.Get<GameplayCoreSceneSetupData>();
+#else
             var scene = __instance.gameplayCoreSceneSetupData;
-#if BEAT_SABER_1_29_0
+#endif
+#if BEAT_SABER_1_29_0 || LEGATO_BEFORE_MULTIPLAYER
             MapEnhancer.beatmapKey = scene.difficultyBeatmap;
             MapEnhancer.beatmapLevel = scene.difficultyBeatmap.level;
 #else

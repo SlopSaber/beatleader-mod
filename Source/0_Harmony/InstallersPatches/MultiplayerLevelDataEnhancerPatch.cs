@@ -1,4 +1,5 @@
-﻿using BeatLeader.Core.Managers.ReplayEnhancer;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Core.Managers.ReplayEnhancer;
 using HarmonyLib;
 using Legato.Beatmaps;
 
@@ -25,3 +26,4 @@ namespace BeatLeader {
         }
     }
 }
+#endif

@@ -39,7 +39,9 @@ namespace BeatLeader.Installers {
 
         #region Recorder
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private static readonly List<string> modes = new() { "Solo", "Multiplayer" };
+#endif
 
         private void InitRecorder() {
             RecorderUtils.buffer = RecorderUtils.shouldRecord;
@@ -55,11 +57,19 @@ namespace BeatLeader.Installers {
                     Plugin.Log.Debug("SS replay is running, BL Replay Recorder will not be started!");
                     return;
                 }
+#if LEGATO_BEFORE_MULTIPLAYER
+                var transition = Legato.GameModes.FindStandardTransition(Container.TryResolve<GameplayCoreSceneSetupData>());
+                if (transition == null || !Legato.GameModes.IsSoloOrPractice(transition)) {
+#else
                 var gameMode = GetGameMode();
                 if (gameMode != null && !modes.Contains(gameMode)) {
+#endif
                     Plugin.Log.Debug("Not allowed game mode, BL Replay Recorder will not be started!");
                     return;
                 }
+#if LEGATO_BEFORE_MULTIPLAYER
+                Container.Bind<StandardLevelScenesTransitionSetupDataSO>().FromInstance(transition).WhenInjectedInto<ReplayRecorder>();
+#endif
 
                 #endregion
 
@@ -200,6 +210,7 @@ namespace BeatLeader.Installers {
 
         #endregion
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         #region Game mode stuff
 
         private string GetGameMode() {
@@ -236,6 +247,7 @@ namespace BeatLeader.Installers {
         }
 
         #endregion
+#endif
 
         // TODO: remove this after verifying of an "allowed flows" strategy
         private static readonly MethodBase ScoreSaber_playbackEnabled = AccessTools.Method("ScoreSaber.Core.ReplaySystem.HarmonyPatches.PatchHandleHMDUnmounted:Prefix");

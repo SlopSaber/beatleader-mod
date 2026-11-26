@@ -83,8 +83,14 @@ namespace BeatLeader {
         [Inject, UsedImplicitly]
         private StandardLevelScenesTransitionSetupDataSO _transitionSetup;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        [Inject, UsedImplicitly]
+        private NativePlatformService _platformUserModel;
+        private Legato.Platform.PlatformAuthentication _platformAuthentication;
+#else
         [Inject, UsedImplicitly]
         private MultiplayerLevelScenesTransitionSetupDataSO _mpTransitionSetup;
+#endif
 
         [Inject, UsedImplicitly]
         private AudioTimeSyncController _timeSyncController;
@@ -134,7 +140,9 @@ namespace BeatLeader {
         public ReplayRecorder() {
             _instance = this;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
             UserEnhancer.Enhance(_replay);
+#endif
 
             var metaData = PluginManager.GetPluginFromId("BeatLeader");
             _replay.info.version = metaData.HVersion.ToString();
@@ -149,13 +157,19 @@ namespace BeatLeader {
         #region Initialize / Dispose / LateTick
 
         public void Initialize() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _platformAuthentication = new Legato.Platform.PlatformAuthentication(_platformUserModel);
+            _platformAuthentication.GetIdentity().RunCatching();
+#endif
             InitializePatches();
 
             _beatmapObjectManager.noteWasAddedEvent += OnNoteWasAdded;
             _beatmapObjectManager.obstacleWasSpawnedEvent += OnObstacleWasSpawned;
             _beatmapObjectManager.noteWasCutEvent += OnNoteWasCut;
             _transitionSetup.didFinishEvent += OnTransitionSetupOnDidFinishEvent;
+#if !LEGATO_BEFORE_MULTIPLAYER
             _mpTransitionSetup.didFinishEvent += OnMultiplayerTransitionSetupOnDidFinishEvent;
+#endif
             _beatSpawnController.didInitEvent += OnBeatSpawnControllerDidInit;
             _phaoi.headDidEnterObstacleEvent += OnObstacle;
             _scoreController.scoringForNoteFinishedEvent += OnScoringDidFinish;
@@ -178,7 +192,9 @@ namespace BeatLeader {
             _beatmapObjectManager.obstacleWasSpawnedEvent -= OnObstacleWasSpawned;
             _beatmapObjectManager.noteWasCutEvent -= OnNoteWasCut;
             _transitionSetup.didFinishEvent -= OnTransitionSetupOnDidFinishEvent;
+#if !LEGATO_BEFORE_MULTIPLAYER
             _mpTransitionSetup.didFinishEvent -= OnMultiplayerTransitionSetupOnDidFinishEvent;
+#endif
             _beatSpawnController.didInitEvent -= OnBeatSpawnControllerDidInit;
             _phaoi.headDidEnterObstacleEvent -= OnObstacle;
             _scoreController.scoringForNoteFinishedEvent -= OnScoringDidFinish;
@@ -478,6 +494,7 @@ namespace BeatLeader {
             FinalizeReplay(results);
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private void OnMultiplayerTransitionSetupOnDidFinishEvent(MultiplayerLevelScenesTransitionSetupDataSO data, MultiplayerResultsData results) {
             var mpResults = results?.localPlayerResultData?.multiplayerLevelCompletionResults;
             if (_replay == null || mpResults == null) return;
@@ -485,8 +502,12 @@ namespace BeatLeader {
 
             FinalizeReplay(mpResults.levelCompletionResults);
         }
+#endif
 
         private void FinalizeReplay(LevelCompletionResults results) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            UserEnhancer.Enhance(_replay, _platformAuthentication.Identity);
+#endif
             _replay.notes.RemoveAll(note => note.eventType == NoteEventType.unknown);
 
 _replay.info.score = Legato.Gameplay.CompletionResultsAdapter.GetMultipliedScore(results);

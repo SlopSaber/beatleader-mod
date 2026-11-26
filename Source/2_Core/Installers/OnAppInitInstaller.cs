@@ -12,24 +12,33 @@ using Zenject;
 namespace BeatLeader.Installers {
     [UsedImplicitly]
     public class OnAppInitInstaller : Installer<OnAppInitInstaller> {
+#if !LEGATO_BEFORE_MULTIPLAYER
         [Inject, UsedImplicitly]
         private IVRPlatformHelper _vrPlatformHelper = null!;
+#endif
         [Inject, UsedImplicitly]
         private NativePlatformService _platform = null!;
 
         public override void InstallBindings() {
             Plugin.Log.Debug("OnAppInitInstaller");
 
-            if (
-#if LEGATO_PLATFORM_USER_MODEL
-                _platform is SteamPlatformUserModel
+#if LEGATO_BEFORE_MULTIPLAYER
+            var platform = _platform?.platformInfo?.platform switch {
+                PlatformInfo.Platform.Steam => Authentication.AuthPlatform.Steam,
+                PlatformInfo.Platform.Oculus => Authentication.AuthPlatform.OculusPC,
+                _ => Authentication.AuthPlatform.Undefined
+            };
 #else
-                _platform != null && _platform.vendor == Vendor.Valve
+            var isSteam =
+#if LEGATO_PLATFORM_USER_MODEL
+                _platform is SteamPlatformUserModel;
+#else
+                _platform != null && _platform.vendor == Vendor.Valve;
 #endif
-            ) {
-                Authentication.SetPlatform(Authentication.AuthPlatform.Steam);
-            } else {
-                Authentication.SetPlatform(Authentication.AuthPlatform.OculusPC);
+            var platform = isSteam ? Authentication.AuthPlatform.Steam : Authentication.AuthPlatform.OculusPC;
+#endif
+            Authentication.SetPlatform(platform);
+            if (platform == Authentication.AuthPlatform.OculusPC) {
                 Container.BindInterfacesAndSelfTo<OculusMigrationManager>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
             }
 

@@ -50,6 +50,13 @@ namespace BeatLeader.Utils {
                 data = new PlayEndData(LevelEndType.Practice, data.Time);
             }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (string.IsNullOrEmpty(replay.info.playerID) || string.IsNullOrEmpty(replay.info.platform)) {
+                Plugin.Log.Debug("Saving replay locally because platform identity is unavailable");
+                SaveReplay(replay, data);
+                return;
+            }
+#endif
             if (!ShouldSubmit()) {
                 Plugin.Log.Debug("Score submission was disabled");
                 SaveReplay(replay, data);

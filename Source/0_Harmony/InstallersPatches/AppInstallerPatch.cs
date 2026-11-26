@@ -7,7 +7,9 @@ namespace BeatLeader {
     [HarmonyPatch]
     public static class AppInstallerPatch {
         private static System.Reflection.MethodBase TargetMethod() =>
-#if BEAT_SABER_1_29_0 || LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_BEFORE_MULTIPLAYER
+            AccessTools.DeclaredMethod(typeof(AppCoreInstaller), nameof(AppCoreInstaller.InstallBindings));
+#elif BEAT_SABER_1_29_0
             Legato.Injection.AppBindingAccess.Method;
 #else
             AccessTools.DeclaredMethod(typeof(FeatureAsyncInstaller), nameof(FeatureAsyncInstaller.InstallBindings));
@@ -17,7 +19,9 @@ namespace BeatLeader {
         private static void Postfix(object __instance, object[] __args) {
             try {
                 OnAppInitInstaller.Install(
-#if BEAT_SABER_1_29_0 || LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_BEFORE_MULTIPLAYER
+                    ((AppCoreInstaller)__instance).Container
+#elif BEAT_SABER_1_29_0
                     Legato.Injection.AppBindingAccess.Container(__instance, __args)
 #else
                     ((FeatureAsyncInstaller)__instance).Container

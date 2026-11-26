@@ -1,4 +1,28 @@
-﻿using System;
+﻿#if LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Models.Replay;
+using Legato.Platform;
+
+namespace BeatLeader.Core.Managers.ReplayEnhancer {
+    internal static class UserEnhancer {
+        internal static void Enhance(Replay replay, UserIdentity? user) {
+            replay.info.playerID = string.Empty;
+            replay.info.playerName = string.Empty;
+            replay.info.platform = string.Empty;
+            if (user == null || string.IsNullOrEmpty(user.UserId) || user.UserId == "0") return;
+            var platform = user.Platform switch {
+                AuthenticationPlatform.Steam => "steam",
+                AuthenticationPlatform.Meta => "oculuspc",
+                _ => null
+            };
+            if (platform == null) return;
+            replay.info.playerID = user.UserId;
+            replay.info.playerName = user.DisplayName ?? string.Empty;
+            replay.info.platform = platform;
+        }
+    }
+}
+#else
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -152,3 +176,4 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
         }
     }
 }
+#endif

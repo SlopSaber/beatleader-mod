@@ -1,3 +1,4 @@
+#if !LEGATO_BEFORE_MULTIPLAYER
 using BeatLeader.Utils;
 using HarmonyLib;
 
@@ -93,3 +94,4 @@ namespace BeatLeader {
         }
     }
 }
+#endif

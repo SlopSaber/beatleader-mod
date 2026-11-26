@@ -17,6 +17,14 @@ namespace BeatLeader {
      *  This should prevent activation of the replay recorder for any unknown ways to run GameCore scene.
      */
 
+#if LEGATO_BEFORE_MULTIPLAYER
+    [HarmonyPatch(typeof(LevelSelectionFlowCoordinator), "StartLevel")]
+    public static class ActionButtonListener {
+        private static void Prefix(LevelSelectionFlowCoordinator __instance) {
+            if (__instance is SoloFreePlayFlowCoordinator) RecorderUtils.OnActionButtonWasPressed();
+        }
+    }
+#else
     #region User interaction with UI buttons
 
     // Play button from a level selection screen
@@ -76,4 +84,5 @@ namespace BeatLeader {
     }
 
     #endregion
+#endif
 }
