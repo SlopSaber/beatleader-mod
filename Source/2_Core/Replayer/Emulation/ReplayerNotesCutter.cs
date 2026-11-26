@@ -2,6 +2,7 @@
 using BeatLeader.Models.AbstractReplay;
 #if LEGATO_BEFORE_MULTIPLAYER
 using System.Linq;
+using Legato.Gameplay;
 #endif
 using BeatLeader.Models;
 using BeatLeader.Utils;
@@ -59,7 +60,7 @@ namespace BeatLeader.Replayer.Emulation {
             var replayCut = noteEvent.CreateLegacyReplayCut();
             if (replayCut == null) return;
             noteController!.SendNoteWasCutEvent(replayCut);
-            replayCut.FinishLegacyReplayCut();
+            LegacyReplayGameplay.FinishCut(replayCut);
 #else
             //no need to cut if event has miss type
             if (noteEvent.eventType == NoteEvent.NoteEventType.Miss) return;

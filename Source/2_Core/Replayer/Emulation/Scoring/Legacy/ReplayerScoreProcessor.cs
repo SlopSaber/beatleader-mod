@@ -1,5 +1,4 @@
 #if LEGATO_BEFORE_MULTIPLAYER
-using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BeatLeader.Interop;
@@ -7,7 +6,7 @@ using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
 using BeatLeader.Utils;
 using HarmonyLib;
-using IPA.Utilities;
+using Legato.Gameplay;
 using UnityEngine;
 using Zenject;
 
@@ -56,49 +55,27 @@ namespace BeatLeader.Replayer.Emulation {
             _liveInput.Enabled = false;
             try {
                 if (note.eventType == NoteEvent.NoteEventType.Miss) {
-                    _scoreController.HandleNoteWasMissedEvent(_note);
-                    _gameEnergyCounter.HandleNoteWasMissedEvent(_note);
+                    LegacyReplayGameplay.ApplyMiss(_scoreController, _gameEnergyCounter, _note);
                 } else if (note.CreateLegacyReplayCut() is { } cut) {
-                    _scoreController.HandleNoteWasCutEvent(_note, cut);
-                    cut.FinishLegacyReplayCut();
-                    _gameEnergyCounter.HandleNoteWasCutEvent(_note, cut);
+                    LegacyReplayGameplay.ApplyCut(_scoreController, _gameEnergyCounter, _note, cut);
                     if (_beatmapEventsProcessor.QueueIsBeingAdjusted) {
                         CountersPlusInterop.HandleMissedCounterNoteWasCut(cut);
                     }
                 }
-                _scoreController.LateUpdate();
             } finally {
                 _liveInput.Enabled = true;
             }
         }
 
         private void HandleWall(LinkedListNode<WallEvent> node) {
-            _scoreController.LoseMultiplier(out var comboChanged, out var multiplierChanged);
-            _scoreController.NotifyForChange(comboChanged, multiplierChanged);
-            var energy = node.Value.energy;
-            if (!_gameEnergyCounter.noFail && energy is >= 0f and <= 1f) RestoreEnergy(energy);
+            LegacyReplayGameplay.ApplyWall(_scoreController, _gameEnergyCounter, node.Value.energy);
         }
 
         private void HandleSeek() {
             _noteSearchIndex = 0;
             if (!_beatmapEventsProcessor.CurrentEventHasTimeMismatch) return;
-            _scoreController._baseRawScore = 0;
-            _scoreController._multiplier = 1;
-            _scoreController._multiplierIncreaseProgress = 0;
-            _scoreController._multiplierIncreaseMaxProgress = 2;
-            _scoreController._combo = 0;
-            _scoreController._maxCombo = 0;
-            _scoreController._cutOrMissedNotes = 0;
-            _scoreController._cutScoreBuffers.Clear();
-            _scoreController.NotifyForChange(comboChanged: true, multiplierChanged: true);
-            _scoreController.LateUpdate();
-            RestoreEnergy(_gameEnergyCounter.energyType == GameplayModifiers.EnergyType.Battery ? 1f : 0.5f);
+            LegacyReplayGameplay.Reset(_scoreController, _gameEnergyCounter);
             CountersPlusInterop.ResetMissedCounter();
-        }
-
-        private void RestoreEnergy(float value) {
-            _gameEnergyCounter.energy = value;
-            _gameEnergyCounter.GetField<Action<float>, GameEnergyCounter>("gameEnergyDidChangeEvent")?.Invoke(value);
         }
     }
 }
