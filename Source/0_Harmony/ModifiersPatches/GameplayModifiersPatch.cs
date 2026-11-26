@@ -54,7 +54,11 @@ namespace BeatLeader {
         // so notes get only half of the speed-up: njs * (1 + (speed - 1) / 2) / speed
         internal static float NoteJumpSpeedMultiplier()
         {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var setupData = GameplayCoreInstallerPatch.instance?._sceneSetupData;
+#else
             var setupData = BS_Utils.Plugin.LevelData?.GameplayCoreSceneSetupData;
+#endif
             // Practice speed replaces the modifier one in GameplayCoreInstaller, so there is nothing to compensate
             if (setupData == null || setupData.practiceSettings != null) return 1f;
 
