@@ -15,7 +15,11 @@ namespace BeatLeader.Utils {
         #region Other
 
         public static PlayerSpecificSettings GetPlayerSettingsByReplay(this PlayerSpecificSettings settings, IReplay replay) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            return LegacyReplayLifecycle.PlayerSettings(settings, replay.ReplayData.LeftHanded, replay.ReplayData.FixedHeight);
+#else
             return settings.CopyWith(replay.ReplayData.LeftHanded, replay.ReplayData.FixedHeight, replay.ReplayData.FixedHeight is null);
+#endif
         }
 
         #endregion

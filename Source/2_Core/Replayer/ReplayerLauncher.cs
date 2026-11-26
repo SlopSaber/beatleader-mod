@@ -2,6 +2,9 @@
 using System;
 using System.Linq;
 using BeatLeader.Utils;
+#if LEGATO_BEFORE_MULTIPLAYER
+using Legato.Gameplay;
+#endif
 #if LEGATO_APPLY_PERFORMANCE_PRESET
 using BeatSaber.GameSettings;
 #endif
@@ -16,11 +19,13 @@ namespace BeatLeader.Replayer {
 
         [Inject] private readonly GameScenesManager _gameScenesManager = null!;
         [Inject] private readonly PlayerDataModel _playerDataModel = null!;
+#if !LEGATO_BEFORE_MULTIPLAYER
         [NativeLevelServiceInject] private readonly EnvironmentsListModel _environmentsListModel = null!;
         [NativeLevelServiceInject] private readonly BeatmapDataLoader _beatmapDataLoader = null!;
         [NativeLevelServiceInject] private readonly AudioClipAsyncLoader _audioClipAsyncLoader = null!;
         [InjectOptional] private readonly BeatmapLevelsModel _beatmapLevelsModel = null!;
         [InjectOptional] private readonly BeatmapLevelsEntitlementModel _beatmapLevelsEntitlementModel = null!;
+#endif
         #endregion
 
         #region StartReplay
@@ -44,6 +49,9 @@ namespace BeatLeader.Replayer {
 
         public bool StartReplay(ReplayLaunchData data, Action? afterTransitionCallback = null) {
             if (data.Replays.Count == 0) return false;
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (IsStartedAsReplay || _gameScenesManager.isInTransition) return false;
+#endif
 
             Plugin.Log.Notice("[Launcher] Loading replay data...");
             var transitionData = CreateTransitionData(data);
@@ -67,25 +75,28 @@ namespace BeatLeader.Replayer {
 
         #region CreateTransitionData
 
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
         private static readonly EnvironmentType normalEnvironmentType = EnvironmentType.Normal;
 #endif
         private static StandardLevelScenesTransitionSetupDataSO? _standardLevelScenesTransitionSetupDataSo;
 #if LEGATO_APPLY_PERFORMANCE_PRESET
         private static GraphicSettingsHandler? _graphicSettingsHandler;
-#elif !BEAT_SABER_1_29_0
+#elif !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
         private static SettingsManager? _settingsManager;
 #endif
 
         private void Awake() {
-#if LEGATO_SCRIPTABLE_SCENE_TRANSITIONS
+#if LEGATO_BEFORE_MULTIPLAYER
+            var menu = Resources.FindObjectsOfTypeAll<MenuTransitionsHelper>().FirstOrDefault();
+            if (menu != null) _standardLevelScenesTransitionSetupDataSo ??= Instantiate(menu._standardLevelScenesTransitionSetupData);
+#elif LEGATO_SCRIPTABLE_SCENE_TRANSITIONS
             _standardLevelScenesTransitionSetupDataSo ??= Instantiate(Resources.FindObjectsOfTypeAll<MenuTransitionsHelper>().First()._standardLevelScenesTransitionSetupData);
 #else
             _standardLevelScenesTransitionSetupDataSo ??= new StandardLevelScenesTransitionSetupData();
 #endif
 #if LEGATO_APPLY_PERFORMANCE_PRESET
             _graphicSettingsHandler ??= Resources.FindObjectsOfTypeAll<MainSystemInit>().First()._graphicSettingsHandler;
-#elif !BEAT_SABER_1_29_0
+#elif !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
             _settingsManager ??= Resources.FindObjectsOfTypeAll<MainSystemInit>().First()._settingsManager;
 #endif
         }
@@ -94,6 +105,7 @@ namespace BeatLeader.Replayer {
             var transitionData = _standardLevelScenesTransitionSetupDataSo;
             var playerData = _playerDataModel.playerData;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
             var overrideEnv = launchData.EnvironmentInfo != null;
             var envSettings = playerData.overrideEnvironmentSettings;
             if (overrideEnv) {
@@ -107,6 +119,7 @@ namespace BeatLeader.Replayer {
                     launchData.EnvironmentInfo
                 );
             }
+#endif
 
             var replay = launchData.MainReplay;
             var practiceSettings = launchData.IsBattleRoyale ? null : replay.ReplayData.PracticeSettings;
@@ -115,7 +128,12 @@ namespace BeatLeader.Replayer {
             var level = launchData.BeatmapLevel;
 
             if (transitionData != null) {
-#if BEAT_SABER_1_29_0
+#if LEGATO_BEFORE_MULTIPLAYER
+                if (!level.HasValue || level.Key?.level?.beatmapLevelData?.audioClip == null) return null;
+                LegacyReplayLifecycle.InitializeTransition(transitionData, level.Key, playerData, launchData.EnvironmentInfo,
+                    launchData.Settings.IgnoreModifiers ? CreateDisabledModifiers(replayModifiers) : replayModifiers,
+                    playerData.playerSpecificSettings.GetPlayerSettingsByReplay(replay), practiceSettings);
+#elif BEAT_SABER_1_29_0
                 transitionData.Init("Solo", level.Key, level.Level, envSettings,
                     playerData.colorSchemesSettings.GetOverrideColorScheme(),
                     launchData.Settings.IgnoreModifiers ? CreateDisabledModifiers(replayModifiers) : replayModifiers,
@@ -176,11 +194,19 @@ namespace BeatLeader.Replayer {
         }
 
         private static GameplayModifiers CreateDisabledModifiers(GameplayModifiers replayModifiers) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            return new GameplayModifiers {
+                instaFail = replayModifiers.instaFail,
+                energyType = replayModifiers.energyType,
+                noFail = replayModifiers.noFail
+            };
+#else
             return new GameplayModifiers().CopyWith(
                 instaFail: replayModifiers.instaFail,
                 energyType: replayModifiers.energyType,
                 noFailOn0Energy: replayModifiers.noFailOn0Energy
             );
+#endif
         }
 
         #endregion
