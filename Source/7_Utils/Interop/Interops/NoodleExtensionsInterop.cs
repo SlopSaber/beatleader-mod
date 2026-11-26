@@ -1,4 +1,5 @@
-﻿using BeatLeader.Attributes;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Attributes;
 using BeatLeader.Utils;
 using System;
 using System.Collections;
@@ -79,3 +80,4 @@ namespace BeatLeader.Interop {
         }
     }
 }
+#endif

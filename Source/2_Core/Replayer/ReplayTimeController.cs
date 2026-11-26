@@ -7,7 +7,11 @@ using UnityEngine;
 using Zenject;
 
 namespace BeatLeader.Replayer {
-    internal class ReplayTimeController : BeatmapTimeController, IReplayTimeController, IReplayScrubController {
+    internal class ReplayTimeController : BeatmapTimeController, IReplayTimeController
+#if !LEGATO_BEFORE_MULTIPLAYER
+        , IReplayScrubController
+#endif
+    {
         [Inject] private readonly ReplayLaunchData _launchData = null!;
         [Inject] private readonly IVirtualPlayersManager _playersManager = null!;
 
@@ -27,6 +31,7 @@ namespace BeatLeader.Replayer {
         private bool _songReachedReplayEnd;
         private float _replayEndTime = -1;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         public void BeginScrub() {
             DeferAnimationRebuild = true;
         }
@@ -35,6 +40,7 @@ namespace BeatLeader.Replayer {
             DeferAnimationRebuild = false;
             if (AnimationRebuildPending) RebuildAnimationsAtCurrentTime(true);
         }
+#endif
 
         public override void Rewind(float time, bool resumeAfterRewind = true) {
             time = Mathf.Clamp(time, SongStartTime, ReplayEndTime);
@@ -55,6 +61,7 @@ namespace BeatLeader.Replayer {
             return match is not { } cut || cut.eventType is NoteEvent.NoteEventType.Miss || cut.CutTime >= SongTime;
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         protected override bool TryGetHeadPose(float time, out Pose pose) {
             var frames = _playersManager.PrimaryPlayer.Replay.PlayerMovementFrames;
             int low = 0, high = frames.Count;
@@ -72,6 +79,7 @@ namespace BeatLeader.Replayer {
             pose = previous.headPose.Lerp(next.headPose, (time - previous.time) / (next.time - previous.time));
             return true;
         }
+#endif
 
         private void LateUpdate() {
             if (_songReachedReplayEnd || SongTime < ReplayEndTime) return;

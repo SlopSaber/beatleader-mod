@@ -35,7 +35,9 @@ namespace BeatLeader.Interop {
         private static IDictionary? _tracks;
         private static MonoBehaviour? _coroutineDummy;
         private static MethodInfo? _nullPropertiesMethod;
+#if !LEGATO_BEFORE_MULTIPLAYER
         private static List<BeatmapDataItem>? _animationEvents;
+#endif
 
         private sealed class TransformState {
             public readonly Vector3 Position;
@@ -79,6 +81,11 @@ namespace BeatLeader.Interop {
                 var onEnable = transformType.GetMethod("OnEnable", ReflectionUtils.DefaultFlags)!;
                 var capture = typeof(HeckInterop).GetMethod(nameof(CaptureInitialTransform), ReflectionUtils.StaticFlags)!;
                 _transformEnablePatch = new HarmonyPatchDescriptor(onEnable, capture);
+#if LEGATO_BEFORE_MULTIPLAYER
+                foreach (var item in Resources.FindObjectsOfTypeAll(transformType)) {
+                    if (item is Component component && component.gameObject.scene.IsValid()) CaptureInitialTransform(component);
+                }
+#endif
             } catch (Exception ex) {
                 Plugin.Log.Error($"Failed to prepare Heck replay seeking: {ex}");
                 EndReplaySeekTracking();
@@ -89,17 +96,21 @@ namespace BeatLeader.Interop {
             _transformEnablePatch?.Dispose();
             _transformEnablePatch = null;
             _initialTransforms.Clear();
+#if !LEGATO_BEFORE_MULTIPLAYER
             _animationEvents = null;
+#endif
             _tracks = null;
             _coroutineDummy = null;
             _nullPropertiesMethod = null;
         }
 
-        public static void RebuildAnimations(IReadonlyBeatmapData beatmapData, CallbacksInTime callbacks, float songTime, bool includeCurrentTime) {
+        internal static void ResetAnimationsForSeek() {
             if (!IsReplaySeekTrackingActive) return;
 
             _coroutineDummy!.StopAllCoroutines();
+#if !LEGATO_BEFORE_MULTIPLAYER
             ChromaInterop.ResetForReplaySeek();
+#endif
             foreach (var track in _tracks!.Values) {
                 _nullPropertiesMethod!.Invoke(track, null);
             }
@@ -111,7 +122,12 @@ namespace BeatLeader.Interop {
                 transform.localRotation = pair.Value.Rotation;
                 transform.localScale = pair.Value.Scale;
             }
+        }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
+        public static void RebuildAnimations(IReadonlyBeatmapData beatmapData, CallbacksInTime callbacks, float songTime, bool includeCurrentTime) {
+            if (!IsReplaySeekTrackingActive) return;
+            ResetAnimationsForSeek();
             _animationEvents ??= FindAnimationEvents(beatmapData);
             foreach (var item in _animationEvents) {
                 if (includeCurrentTime ? item.time > songTime : item.time >= songTime) break;
@@ -141,6 +157,7 @@ namespace BeatLeader.Interop {
             }
             return events;
         }
+#endif
 
         private static void CaptureInitialTransform(object __instance) {
             var component = (Component)__instance;

@@ -50,7 +50,11 @@ namespace BeatLeader.Interop {
         public static void BindReLoader(DiContainer container) {
             if (!IsInstalled) return;
             var setupData = container.TryResolve<GameplayCoreSceneSetupData>();
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (setupData == null || !_customBeatmapDataType.IsInstanceOfType(container.TryResolve<BeatmapData>())) return;
+#else
             if (setupData == null || !_customBeatmapDataType.IsInstanceOfType(setupData.transformedBeatmapData)) return;
+#endif
             if ((bool)_debugModeProperty.GetValue(null) && setupData.practiceSettings != null) return;
             container.Bind(_reLoaderType).FromInstance(FormatterServices.GetUninitializedObject(_reLoaderType)).AsSingle();
         }

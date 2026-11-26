@@ -54,8 +54,10 @@ namespace BeatLeader.Interop {
             _finishMethod = null;
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         public static bool IsLightingEvent(BasicBeatmapEventData item) =>
             IsReplaySeekTrackingActive && _colorizers!.Contains(item.basicBeatmapEventType);
+#endif
 
         public static void ResetForReplaySeek() {
             if (!IsReplaySeekTrackingActive) return;
