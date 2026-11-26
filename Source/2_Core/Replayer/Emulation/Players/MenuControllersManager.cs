@@ -36,8 +36,13 @@ namespace BeatLeader.Replayer {
             _diContainer.Inject(RightHand._transformOffset);
 #endif
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            _diContainer.InjectGameObject(LeftHand.gameObject);
+            _diContainer.InjectGameObject(RightHand.gameObject);
+#else
             _diContainer.InjectComponentsInChildren(LeftHand.gameObject);
             _diContainer.InjectComponentsInChildren(RightHand.gameObject);
+#endif
 
             HandsContainer = new GameObject("ReplayerHands").transform;
             HandsContainer.SetParent(_extraObjects.ReplayerCenterAdjust, false);
