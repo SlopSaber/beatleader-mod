@@ -1,5 +1,8 @@
 ﻿using System.Collections.Generic;
 using BeatLeader.Models.AbstractReplay;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System.Linq;
+#endif
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using UnityEngine;
@@ -17,14 +20,24 @@ namespace BeatLeader.Replayer.Emulation {
         #region Setup
         
         private void Awake() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _notePools = new[] {
+                _beatmapObjectManager._noteAPool,
+                _beatmapObjectManager._noteBPool,
+                _beatmapObjectManager._bombNotePool
+            };
+#else
             _beatmapObjectManager.noteWasSpawnedEvent += HandleNoteWasSpawned;
             _beatmapObjectManager.noteWasDespawnedEvent += HandleNoteWasDespawned;
+#endif
             _beatmapEventsProcessor.NoteEventDequeuedEvent += HandleNoteBeatmapEventDequeued;
         }
 
         private void OnDestroy() {
+#if !LEGATO_BEFORE_MULTIPLAYER
             _beatmapObjectManager.noteWasSpawnedEvent -= HandleNoteWasSpawned;
             _beatmapObjectManager.noteWasDespawnedEvent -= HandleNoteWasDespawned;
+#endif
             _beatmapEventsProcessor.NoteEventDequeuedEvent -= HandleNoteBeatmapEventDequeued;
         }
 
@@ -33,30 +46,49 @@ namespace BeatLeader.Replayer.Emulation {
         #region ProcessNote
 
         private void ProcessNote(NoteEvent noteEvent, IReplayNoteComparator noteComparator) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (noteEvent.eventType is NoteEvent.NoteEventType.Miss or NoteEvent.NoteEventType.Unknown) return;
+#endif
             if (!TryFindSpawnedNote(noteEvent, noteComparator, out var noteController)) {
                 if (!_beatmapEventsProcessor.QueueIsBeingAdjusted) {
                     Plugin.Log.Error("[Replayer] Not found NoteController for id " + noteEvent.noteId);
                 }
                 return;
             }
+#if LEGATO_BEFORE_MULTIPLAYER
+            var replayCut = noteEvent.CreateLegacyReplayCut();
+            if (replayCut == null) return;
+            noteController!.SendNoteWasCutEvent(replayCut);
+            replayCut.FinishLegacyReplayCut();
+#else
             //no need to cut if event has miss type
             if (noteEvent.eventType == NoteEvent.NoteEventType.Miss) return;
             //invoking the note cut listeners
             var noteCutInfo = noteEvent.noteCutInfo.SaturateNoteCutInfo(noteController!.noteData);
             var cutEvents = ((LazyCopyHashSet<INoteControllerNoteWasCutEvent>)noteController!.noteWasCutEvent).items;
             cutEvents.ForEach(x => x.HandleNoteControllerNoteWasCut(noteController, noteCutInfo));
+#endif
         }
 
         #endregion
 
         #region NotesHash
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private NoteController.Pool[] _notePools = null!;
+#else
         private readonly HashSet<NoteController> _spawnedNotes = new();
+#endif
 
         private bool TryFindSpawnedNote(NoteEvent replayNote, IReplayNoteComparator noteComparator, out NoteController? noteController, float timeMargin = 0.2f) {
             var minTimeDifference = float.MaxValue;
             noteController = null;
-            foreach (var item in _spawnedNotes) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var spawnedNotes = _notePools.SelectMany(pool => pool.activeItems);
+#else
+            var spawnedNotes = _spawnedNotes;
+#endif
+            foreach (var item in spawnedNotes) {
                 if (!noteComparator.Compare(replayNote, item.noteData)) continue;
                 var timeDifference = Mathf.Abs(replayNote.spawnTime - item.noteData.time);
                 if (timeDifference > minTimeDifference) continue;
@@ -77,6 +109,7 @@ namespace BeatLeader.Replayer.Emulation {
             ProcessNote(noteEvent.Value, noteComparator);
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private void HandleNoteWasSpawned(NoteController noteController) {
             _spawnedNotes.Add(noteController);
         }
@@ -84,6 +117,7 @@ namespace BeatLeader.Replayer.Emulation {
         private void HandleNoteWasDespawned(NoteController noteController) {
             _spawnedNotes.Remove(noteController);
         }
+#endif
 
         #endregion
     }

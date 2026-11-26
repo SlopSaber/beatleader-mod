@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System.Linq;
+#endif
 using BeatLeader.Models.AbstractReplay;
 using BeatLeader.Models;
 using Zenject;
@@ -80,8 +83,13 @@ namespace BeatLeader.Replayer.Emulation {
 
         public void Init(IReplay replay) {
             if (_allowProcess) return;
+#if LEGATO_BEFORE_MULTIPLAYER
+            _noteEventsProcessor = new(replay.NoteEvents.OrderBy(note => note.CutTime), static x => x.CutTime);
+            _wallEventsProcessor = new(replay.WallEvents.OrderBy(wall => wall.time), static x => x.time);
+#else
             _noteEventsProcessor = new(replay.NoteEvents, static x => x.CutTime);
             _wallEventsProcessor = new(replay.WallEvents, static x => x.time);
+#endif
             _noteComparator = replay.NoteComparator;
             _noteEventsProcessor.EventDequeuedEvent += HandleNoteEventDequeued;
             _noteEventsProcessor.EventQueueAdjustStartedEvent += HandleQueueAdjustStarted;
@@ -99,6 +107,11 @@ namespace BeatLeader.Replayer.Emulation {
         public override void Tick() {
             if (!_allowProcess) return;
             var time = _beatmapTimeController.SongTime;
+#if LEGATO_BEFORE_MULTIPLAYER
+            while (_noteEventsProcessor!.NextEventTime <= _wallEventsProcessor!.NextEventTime
+                   ? _noteEventsProcessor.ProcessNext(time)
+                   : _wallEventsProcessor.ProcessNext(time)) { }
+#endif
             _noteEventsProcessor!.Tick(time);
             _wallEventsProcessor!.Tick(time);
             _canCallQueueAdjustStartedEvent = true;

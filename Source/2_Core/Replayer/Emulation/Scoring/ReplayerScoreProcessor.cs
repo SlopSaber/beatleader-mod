@@ -9,6 +9,7 @@ using IPA.Utilities;
 using UnityEngine;
 using Zenject;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 namespace BeatLeader.Replayer.Emulation {
     public class ReplayerScoreProcessor : MonoBehaviour {
         #region Injection
@@ -250,3 +251,4 @@ namespace BeatLeader.Replayer.Emulation {
         #endregion
     }
 }
+#endif

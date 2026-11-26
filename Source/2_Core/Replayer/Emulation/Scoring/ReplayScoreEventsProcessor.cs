@@ -107,7 +107,7 @@ namespace BeatLeader.Replayer.Emulation {
                 startIndex = _replayBeatmapData.FindNoteDataForEvent(note, replay.NoteComparator, startIndex, out var noteData);
                 if (noteData == null) continue;
                 switch (note.eventType) {
-                    case NoteEvent.NoteEventType.GoodCut when note.noteCutInfo != null:
+                    case NoteEvent.NoteEventType.GoodCut when note.noteCutInfo?.allIsOK == true:
                         score.ApplyCut(note.noteCutInfo);
                         break;
                     case NoteEvent.NoteEventType.BadCut:

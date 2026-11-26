@@ -24,17 +24,19 @@ namespace BeatLeader {
         private LinkedListNode<T>? _currentEvent;
         private float _lastTime;
 
+        internal float NextEventTime => _currentEvent is { } next
+            ? _timeSelectorDelegate(next.Value)
+            : float.PositiveInfinity;
+
+        internal bool ProcessNext(float time) {
+            if (_currentEvent is not { } next || _timeSelectorDelegate(next.Value) > time) return false;
+            EventDequeuedEvent?.Invoke(next);
+            _currentEvent = _currentEvent!.Next;
+            return true;
+        }
+
         public void Tick(float time) {
-            do {
-                var nextEvent = _currentEvent?.Value;
-                if (nextEvent is null) break;
-
-                var nextEventTime = _timeSelectorDelegate(nextEvent.Value);
-                if (nextEventTime > time) break;
-
-                EventDequeuedEvent?.Invoke(_currentEvent!);
-                _currentEvent = _currentEvent!.Next;
-            } while (true);
+            while (ProcessNext(time)) { }
             
             _lastTime = time;
             if (!QueueIsBeingAdjusted) return;

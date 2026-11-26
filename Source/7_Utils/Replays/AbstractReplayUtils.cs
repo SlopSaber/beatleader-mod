@@ -2,6 +2,9 @@ using System;
 using System.Linq;
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
+#if LEGATO_BEFORE_MULTIPLAYER
+using IPA.Utilities;
+#endif
 using UnityEngine;
 #if !LEGATO_BEFORE_MULTIPLAYER
 using static NoteData;
@@ -19,10 +22,31 @@ namespace BeatLeader.Utils {
 
         #region Playback
 
-        public static NoteCutInfo SaturateNoteCutInfo(this NoteCutInfo cutInfo, NoteData data) {
 #if LEGATO_BEFORE_MULTIPLAYER
-            return cutInfo;
+        internal static NoteCutInfo? CreateLegacyReplayCut(this NoteEvent note) {
+            var cut = note.noteCutInfo;
+            var goodCut = note.eventType == NoteEvent.NoteEventType.GoodCut;
+            if (cut == null || goodCut != cut.allIsOK) return null;
+
+            var counter = goodCut
+                ? new SaberSwingRatingCounter {
+                    _beforeCutRating = Mathf.Clamp01(note.beforeCutRating),
+                    _afterCutRating = Mathf.Clamp01(note.afterCutRating)
+                }
+                : null;
+            return new NoteCutInfo(cut.speedOK, cut.directionOK, cut.saberTypeOK, cut.wasCutTooSoon,
+                cut.saberSpeed, cut.saberDir, cut.saberType, cut.timeDeviation, cut.cutDirDeviation,
+                cut.cutPoint, cut.cutNormal, counter, cut.cutDistanceToCenter);
+        }
+
+        internal static void FinishLegacyReplayCut(this NoteCutInfo cut) {
+            var counter = cut.swingRatingCounter;
+            if (counter == null || counter.didFinish) return;
+            counter._didFinish = true;
+            counter.GetField<SaberSwingRatingCounter.DidFinishDelegate, SaberSwingRatingCounter>("didFinishEvent")?.Invoke(counter);
+        }
 #else
+        public static NoteCutInfo SaturateNoteCutInfo(this NoteCutInfo cutInfo, NoteData data) {
             return new NoteCutInfo(
                 data,
                 cutInfo.speedOK,
@@ -44,8 +68,8 @@ namespace BeatLeader.Utils {
                 cutInfo.notePosition,
                 cutInfo.saberMovementData
             );
-#endif
         }
+#endif
 
         #endregion
 

@@ -194,6 +194,11 @@ namespace BeatLeader.Installers {
 
         private void DisableScoreSubmission() {
             _submissionTicket = Container.Resolve<Submission>()?.DisableScoreSubmission("BeatLeaderReplayer", "Playback");
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (_submissionTicket == null) {
+                throw new InvalidOperationException("Replay playback requires score submission protection.");
+            }
+#endif
             ReplayerLauncher.LaunchData.ReplayWasFinishedEvent += HandleReplayWasFinished;
         }
         private void HandleReplayWasFinished(StandardLevelScenesTransitionSetupDataSO data, Models.ReplayLaunchData launchData) {
