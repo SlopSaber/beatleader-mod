@@ -1,3 +1,4 @@
+#if !LEGATO_BEFORE_MULTIPLAYER
 using System;
 using IPA.Utilities;
 using Reactive;
@@ -61,3 +62,4 @@ namespace BeatLeader.UI.Hub {
         #endregion
     }
 }
+#endif

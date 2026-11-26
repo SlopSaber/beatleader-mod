@@ -59,8 +59,12 @@ namespace BeatLeader.Installers {
             Container.Bind<BeatLeaderHubMainViewController>().FromNewComponentAsViewController().AsSingle();
             Container.Bind<BeatLeaderMiniScreenSystem>().FromNewComponentOnNewGameObject().AsSingle();
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            Container.Bind<LevelSelectionViewController>().FromNewComponentAsViewController().AsSingle();
+#else
             var go = Container.Resolve<LevelSelectionNavigationController>().gameObject;
             Container.Bind<LevelSelectionViewController>().FromNewComponentOn(go).AsSingle();
+#endif
             Container.Bind<UI.Hub.LevelSelectionFlowCoordinator>().FromNewComponentOnNewGameObject().AsSingle();
             Container.Bind<ReplayPreviewLoader>().AsSingle();
             //<-----------------------------Replay Manager---------------------------->

@@ -45,8 +45,10 @@ namespace BeatLeader.UI.Hub {
         public async Task SetBeatmap(BeatmapLevelWithKey beatmap) {
             await SetBeatmapLevel(beatmap.Level);
             _songDifficultyLabel.Text = beatmap.Key.difficulty.ToString();
+            var characteristic = Legato.Beatmaps.NativeKeyValues.Characteristic(beatmap.Key);
+            var characteristicName = Legato.Beatmaps.NativeLevelAccess.SerializedName(characteristic);
             _songDifficultyImage.Sprite = Resources.FindObjectsOfTypeAll<BeatmapCharacteristicSO>()
-                .FirstOrDefault(x => x.serializedName == Legato.Beatmaps.NativeKeyValues.Characteristic(beatmap.Key).SerializedName())?.icon;
+                .FirstOrDefault(x => x.serializedName == characteristicName)?.icon;
         }
 
         public async Task SetBeatmapLevel(BeatmapLevel level) {

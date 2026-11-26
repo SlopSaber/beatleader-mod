@@ -14,7 +14,7 @@ namespace BeatLeader.UI.Hub {
     internal class BeatmapFilterPanel : ReactiveComponent, IPanelListFilter<IReplayHeader> {
         #region Dummies
 
-#if BEAT_SABER_1_29_0
+#if BEAT_SABER_1_29_0 || LEGATO_BEFORE_MULTIPLAYER
         private sealed class NotSelectedPreviewLevel : IPreviewBeatmapLevel {
             public string levelID => "";
             public string songName => "Click to select";
@@ -30,8 +30,14 @@ namespace BeatLeader.UI.Hub {
             public float songDuration => 0f;
             public EnvironmentInfoSO environmentInfo => null!;
             public EnvironmentInfoSO allDirectionsEnvironmentInfo => null!;
+#if LEGATO_BEFORE_MULTIPLAYER
+            public PreviewDifficultyBeatmapSet[] previewDifficultyBeatmapSets => Array.Empty<PreviewDifficultyBeatmapSet>();
+            public Task<Texture2D> GetCoverImageTexture2DAsync(CancellationToken token) => Task.FromResult(BundleLoader.UnknownIcon.texture);
+            public Task<AudioClip> GetPreviewAudioClipAsync(CancellationToken token) => Task.FromResult<AudioClip>(null!);
+#else
             public IReadOnlyList<PreviewDifficultyBeatmapSet> previewDifficultyBeatmapSets => Array.Empty<PreviewDifficultyBeatmapSet>();
             public Task<Sprite> GetCoverImageAsync(CancellationToken token) => Task.FromResult(BundleLoader.UnknownIcon);
+#endif
         }
         private static readonly BeatmapLevel previewBeatmapLevel = new NotSelectedPreviewLevel();
 #else

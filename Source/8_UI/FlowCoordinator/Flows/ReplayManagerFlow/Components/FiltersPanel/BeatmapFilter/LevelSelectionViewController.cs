@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using System;
 using BeatLeader.Components;
 using BeatLeader.Models;
 using HarmonyLib;
@@ -264,3 +265,4 @@ namespace BeatLeader.UI.Hub {
         #endregion
     }
 }
+#endif

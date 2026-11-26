@@ -8,7 +8,11 @@ namespace BeatLeader.UI.Hub {
         
         protected override GameObject Construct() {
             return new Image {
+#if LEGATO_BEFORE_MULTIPLAYER
+                Sprite = GameResources.Sprites.LoadingIndicator
+#else
                 Sprite = GameResources.Sprites.SearchIcon
+#endif
             }.WithRectExpand().Use();
         }
 
