@@ -18,7 +18,8 @@ using Vector3 = BeatLeader.Models.Replay.Vector3;
 
 namespace BeatLeader {
     [UsedImplicitly]
-    public class ReplayRecorder : IInitializable, IDisposable, ILateTickable {
+    public partial class ReplayRecorder : IInitializable, IDisposable, ILateTickable {
+#if !LEGATO_BEFORE_MULTIPLAYER
         #region Harmony
 
         #region Patching
@@ -59,6 +60,7 @@ namespace BeatLeader {
         #endregion
 
         #endregion
+#endif
 
         #region Inject
 
@@ -69,13 +71,19 @@ namespace BeatLeader {
         private IVRPlatformHelper _vrPlatformHelper;
 
         [Inject, UsedImplicitly]
+#if LEGATO_BEFORE_MULTIPLAYER
+        private PlayerController _playerTransforms;
+#else
         private PlayerTransforms _playerTransforms;
+#endif
 
         [Inject, UsedImplicitly]
         private BeatmapObjectManager _beatmapObjectManager;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         [Inject, UsedImplicitly]
         private VariableMovementDataProvider _movementDataProvider;
+#endif
 
         [Inject, UsedImplicitly]
         private BeatmapObjectSpawnController _beatSpawnController;
@@ -95,8 +103,10 @@ namespace BeatLeader {
         [Inject, UsedImplicitly]
         private AudioTimeSyncController _timeSyncController;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         [Inject, UsedImplicitly]
         private ScoreController _scoreController;
+#endif
 
         [Inject, UsedImplicitly]
         private PlayerHeadAndObstacleInteraction _phaoi;
@@ -129,6 +139,7 @@ namespace BeatLeader {
         private DateTime _pauseStartTime;
         private bool _stopRecording;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private readonly Dictionary<NoteData, int> _noteIdCache = new();
         private readonly Dictionary<int, NoteEvent> _noteEventCache = new();
         private int _noteId;
@@ -136,6 +147,7 @@ namespace BeatLeader {
         private readonly Dictionary<ObstacleController, int> _wallCache = new();
         private readonly Dictionary<int, WallEvent> _wallEventCache = new();
         private int _wallId;
+#endif
 
         public ReplayRecorder() {
             _instance = this;
@@ -160,19 +172,20 @@ namespace BeatLeader {
 #if LEGATO_BEFORE_MULTIPLAYER
             _platformAuthentication = new Legato.Platform.PlatformAuthentication(_platformUserModel);
             _platformAuthentication.GetIdentity().RunCatching();
-#endif
+            _beatmapObjectManager.noteWasCutEvent += OnLegacyNoteWasCut;
+            _beatmapObjectManager.noteWasMissedEvent += OnLegacyNoteWasMissed;
+#else
             InitializePatches();
 
             _beatmapObjectManager.noteWasAddedEvent += OnNoteWasAdded;
             _beatmapObjectManager.obstacleWasSpawnedEvent += OnObstacleWasSpawned;
             _beatmapObjectManager.noteWasCutEvent += OnNoteWasCut;
-            _transitionSetup.didFinishEvent += OnTransitionSetupOnDidFinishEvent;
-#if !LEGATO_BEFORE_MULTIPLAYER
             _mpTransitionSetup.didFinishEvent += OnMultiplayerTransitionSetupOnDidFinishEvent;
-#endif
             _beatSpawnController.didInitEvent += OnBeatSpawnControllerDidInit;
             _phaoi.headDidEnterObstacleEvent += OnObstacle;
             _scoreController.scoringForNoteFinishedEvent += OnScoringDidFinish;
+#endif
+            _transitionSetup.didFinishEvent += OnTransitionSetupOnDidFinishEvent;
             if (_pauseController != null) {
                 _pauseController.didPauseEvent += OnPause;
                 _pauseController.didResumeEvent += OnResume;
@@ -186,18 +199,22 @@ namespace BeatLeader {
         }
 
         public void Dispose() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _beatmapObjectManager.noteWasCutEvent -= OnLegacyNoteWasCut;
+            _beatmapObjectManager.noteWasMissedEvent -= OnLegacyNoteWasMissed;
+            FinishLegacyCutRatings();
+#else
             DisposePatches();
 
             _beatmapObjectManager.noteWasAddedEvent -= OnNoteWasAdded;
             _beatmapObjectManager.obstacleWasSpawnedEvent -= OnObstacleWasSpawned;
             _beatmapObjectManager.noteWasCutEvent -= OnNoteWasCut;
-            _transitionSetup.didFinishEvent -= OnTransitionSetupOnDidFinishEvent;
-#if !LEGATO_BEFORE_MULTIPLAYER
             _mpTransitionSetup.didFinishEvent -= OnMultiplayerTransitionSetupOnDidFinishEvent;
-#endif
             _beatSpawnController.didInitEvent -= OnBeatSpawnControllerDidInit;
             _phaoi.headDidEnterObstacleEvent -= OnObstacle;
             _scoreController.scoringForNoteFinishedEvent -= OnScoringDidFinish;
+#endif
+            _transitionSetup.didFinishEvent -= OnTransitionSetupOnDidFinishEvent;
             if (_pauseController != null) {
                 _pauseController.didPauseEvent -= OnPause;
                 _pauseController.didResumeEvent -= OnResume;
@@ -215,12 +232,17 @@ namespace BeatLeader {
 
             RecordFrame();
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (_replay.info.jumpDistance <= 0f) _replay.info.jumpDistance = Legato.Gameplay.NativeMovement.JumpDistance(_beatSpawnController);
+            RecordLegacyWallContact();
+#else
             if (_currentWallEvent != null) {
                 if (_phaoi != null && !_phaoi.playerHeadIsInObstacle) {
                     _currentWallEvent.energy = _gameEnergyCounter.energy;
                     _currentWallEvent = null;
                 }
             }
+#endif
 
             LazyRecordSaberOffsets();
         }
@@ -237,8 +259,13 @@ namespace BeatLeader {
 
         private void LazyInitFrames() {
             if (_framesInitialized) return;
+#if LEGATO_BEFORE_MULTIPLAYER
+            _head = _playerTransforms._headTransform;
+            _origin = _head.parent != null ? _head.parent : _playerTransforms.transform;
+#else
             _origin = _playerTransforms._originParentTransform;
             _head = _playerTransforms._headTransform;
+#endif
             _leftSaber = _saberManager.leftSaber.transform;
             _rightSaber = _saberManager.rightSaber.transform;
             _framesInitialized = true;
@@ -305,12 +332,18 @@ namespace BeatLeader {
             controllerRot = xrRigTransform.LocalToWorldRotation(controllerRot);
             var controllerTransform = new ReeTransform(controllerPos, controllerRot);
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            localPosition = controllerTransform.WorldToLocalPosition(saber.handlePos);
+            localRotation = controllerTransform.WorldToLocalRotation(saber.handleRot);
+#else
             localPosition = controllerTransform.WorldToLocalPosition(saber._handleTransform.position);
             localRotation = controllerTransform.WorldToLocalRotation(saber._handleTransform.rotation);
+#endif
         }
 
         #endregion
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         #region Note Events
 
         private void OnNoteWasAdded(NoteData noteData, NoteSpawnData spawnData
@@ -428,6 +461,7 @@ namespace BeatLeader {
         }
 
         #endregion
+#endif
 
         #region Pause Events
 
@@ -453,9 +487,11 @@ namespace BeatLeader {
 
         #region Misc. Events
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private void OnBeatSpawnControllerDidInit() {
             _replay.info.jumpDistance = _movementDataProvider.jumpDistance;
         }
+#endif
 
         private void OnPlayerHeightChange(float height) {
             if (_stopRecording) return;
@@ -507,10 +543,12 @@ namespace BeatLeader {
         private void FinalizeReplay(LevelCompletionResults results) {
 #if LEGATO_BEFORE_MULTIPLAYER
             UserEnhancer.Enhance(_replay, _platformAuthentication.Identity);
+            FinishLegacyCutRatings();
+            if (_currentWallEvent != null) _currentWallEvent.energy = results.energy;
 #endif
             _replay.notes.RemoveAll(note => note.eventType == NoteEventType.unknown);
 
-_replay.info.score = Legato.Gameplay.CompletionResultsAdapter.GetMultipliedScore(results);
+            _replay.info.score = Legato.Gameplay.CompletionResultsAdapter.GetMultipliedScore(results);
             MapEnhancer.energy = results.energy;
             MapEnhancer.Enhance(_replay);
             _trackingDeviceEnhancer.Enhance(_replay);

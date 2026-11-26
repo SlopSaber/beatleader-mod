@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using System.Collections.Generic;
 using IPA.Utilities;
 using UnityEngine;
 
@@ -48,3 +49,4 @@ namespace BeatLeader.Core.Managers.NoteEnhancer {
         }
     }
 }
+#endif

@@ -124,6 +124,23 @@ namespace BeatLeader.Models.Replay {
     }
     public class NoteCutInfo
     {        
+#if LEGATO_BEFORE_MULTIPLAYER
+        public static readonly GameNoteCutInfo BombNoteCutInfo = new(
+            false, false, false, true, 0f, UVector3.zero, SaberType.SaberA,
+            0f, 0f, UVector3.zero, UVector3.zero, null, 0f);
+
+        public static GameNoteCutInfo Convert(NoteCutInfo info) => new(
+            info.speedOK, info.directionOK, info.saberTypeOK, info.wasCutTooSoon,
+            info.saberSpeed, info.saberDir, (SaberType)info.saberType,
+            info.timeDeviation, info.cutDirDeviation, info.cutPoint, info.cutNormal,
+            new SaberSwingRatingCounter {
+                _beforeCutRating = UnityEngine.Mathf.Clamp01(info.beforeCutRating),
+                _afterCutRating = UnityEngine.Mathf.Clamp01(info.afterCutRating)
+            },
+            info.cutDistanceToCenter);
+
+        public static GameNoteCutInfo Convert(NoteCutInfo info, NoteController controller) => Convert(info);
+#else
         private static readonly SaberMovementData _emptyMovementData = new();
         
         public static readonly GameNoteCutInfo BombNoteCutInfo = new(
@@ -188,6 +205,7 @@ namespace BeatLeader.Models.Replay {
             controller.noteTransform.localRotation,
             controller.noteTransform.position, 
             _emptyMovementData);
+#endif
 
         public static implicit operator NoteCutInfo(GameNoteCutInfo info) => new() {
             speedOK = info.speedOK,
@@ -202,7 +220,12 @@ namespace BeatLeader.Models.Replay {
             cutPoint = info.cutPoint,
             cutNormal = info.cutNormal,
             cutDistanceToCenter = info.cutDistanceToCenter,
+#if LEGATO_BEFORE_MULTIPLAYER
+            beforeCutRating = info.swingRatingCounter?.beforeCutRating ?? 0f,
+            afterCutRating = info.swingRatingCounter?.afterCutRating ?? 0f
+#else
             cutAngle = info.cutAngle
+#endif
         };
         
         public bool speedOK { get; set; }

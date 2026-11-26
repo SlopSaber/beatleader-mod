@@ -1,4 +1,5 @@
-﻿using BeatLeader.Core.Managers.NoteEnhancer;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Core.Managers.NoteEnhancer;
 using HarmonyLib;
 using IPA.Utilities;
 using UnityEngine;
@@ -53,3 +54,4 @@ namespace BeatLeader
         }
 	}
 }
+#endif

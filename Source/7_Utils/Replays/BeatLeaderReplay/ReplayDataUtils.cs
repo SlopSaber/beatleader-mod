@@ -14,25 +14,45 @@ namespace BeatLeader.Utils {
     public static class ReplayDataUtils {
         #region Encoding
 
-        private class ReplayNoteComparator(bool acceptLegacyArcTail = false) : IReplayNoteComparator {
+        private class ReplayNoteComparator
+#if !LEGATO_BEFORE_MULTIPLAYER
+            (bool acceptLegacyArcTail = false)
+#endif
+            : IReplayNoteComparator {
             public virtual bool Compare(NoteEvent noteEvent, NoteData noteData) {
                 var id = noteEvent.noteId;
-                return id == noteData.ComputeNoteId()
+                var matches = id == noteData.ComputeNoteId()
                     || id == noteData.ComputeNoteId(true, false)
                     || id == noteData.ComputeNoteId(true, true)
                     || id == noteData.ComputeNoteId(false, true)
-                    || id == noteData.ComputeNoteId(false, false, true)
-                    || (acceptLegacyArcTail && MatchesLegacyChainHeadArcTail(id, noteData));
+                    || id == noteData.ComputeNoteId(false, false, true);
+#if LEGATO_BEFORE_MULTIPLAYER
+                return matches;
+#else
+                return matches || (acceptLegacyArcTail && MatchesLegacyChainHeadArcTail(id, noteData));
+#endif
             }
         }
 
-        private class MirroredReplayNoteComparator(bool acceptLegacyArcTail = false) : ReplayNoteComparator(acceptLegacyArcTail) {
+        private class MirroredReplayNoteComparator
+#if !LEGATO_BEFORE_MULTIPLAYER
+            (bool acceptLegacyArcTail = false) : ReplayNoteComparator(acceptLegacyArcTail) {
+#else
+            : ReplayNoteComparator {
+#endif
             public override bool Compare(NoteEvent noteEvent, NoteData noteData) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                var mirroredNoteData = (NoteData)noteData.GetCopy();
+                mirroredNoteData.MirrorLineIndex(4);
+                mirroredNoteData.SwitchNoteType();
+                mirroredNoteData.MirrorTransformCutDirection();
+#else
                 var mirroredNoteData = noteData.CopyWith();
 
                 // It's hardcoded in game as 4 too on level JSON load.
                 // But it's a variable for BeatmapData, so could change in future!
                 mirroredNoteData.Mirror(4);
+#endif
 
                 return base.Compare(noteEvent, mirroredNoteData);
             }
@@ -40,6 +60,10 @@ namespace BeatLeader.Utils {
 
         public static readonly IReplayNoteComparator BasicReplayNoteComparator = new ReplayNoteComparator();
         public static readonly IReplayNoteComparator MirroringReplayNoteComparator = new MirroredReplayNoteComparator();
+#if LEGATO_BEFORE_MULTIPLAYER
+        private static readonly IReplayNoteComparator LegacyReplayNoteComparator = BasicReplayNoteComparator;
+        private static readonly IReplayNoteComparator LegacyMirroringReplayNoteComparator = MirroringReplayNoteComparator;
+#else
         private static readonly IReplayNoteComparator LegacyReplayNoteComparator = new ReplayNoteComparator(true);
         private static readonly IReplayNoteComparator LegacyMirroringReplayNoteComparator = new MirroredReplayNoteComparator(true);
 
@@ -48,6 +72,7 @@ namespace BeatLeader.Utils {
             var arcTailScoring = ((int)Legato.Gameplay.NativeScoring.ArcTail + 2) * 10000;
             return id == arcTailScoring + noteData.ComputeNoteId(noScoring: true);
         }
+#endif
 
         public static IReplay ConvertToAbstractReplay(Replay replay, IPlayer? player, BattleRoyaleReplayData? optionalData, bool mirrorX) {
             var replayData = replay.info;
@@ -186,7 +211,12 @@ namespace BeatLeader.Utils {
         #region Computing
 
         public static int ComputeObstacleId(this ObstacleData obstacleData) {
-            return obstacleData.lineIndex * 100 + (int)obstacleData.type * 10 + obstacleData.width;
+#if LEGATO_BEFORE_MULTIPLAYER
+            var type = obstacleData.obstacleType;
+#else
+            var type = obstacleData.type;
+#endif
+            return obstacleData.lineIndex * 100 + (int)type * 10 + obstacleData.width;
         }
 
         public static int ComputeNoteId(
@@ -194,6 +224,14 @@ namespace BeatLeader.Utils {
                 bool noScoring = false, 
                 bool altScoring = false,
                 bool legacyScoring = false) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var isBomb = noteData.noteType == NoteType.Bomb;
+            var colorType = (int)noteData.noteType;
+            if (isBomb && !altScoring && !noScoring) colorType = -1;
+
+            // Later recordings add the scoring kind. Stock 1.11.1 notes have no arc or chain scores.
+            var scoringPart = noScoring ? 0 : (isBomb ? 20000 : 30000);
+#else
             // Bombs may have both correct values as well as default.
             var colorType = altScoring && noteData.colorType == ColorType.None ? 3 : (int)noteData.colorType;
             
@@ -234,6 +272,7 @@ namespace BeatLeader.Utils {
                     scoringPart = ((int)Legato.Gameplay.NativeScoring.ArcHead + 2) * 10000;
                 }
             }
+#endif
 
             return scoringPart
                 + noteData.lineIndex * 1000
