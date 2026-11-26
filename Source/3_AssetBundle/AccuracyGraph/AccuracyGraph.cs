@@ -19,7 +19,9 @@ namespace BeatLeader {
 
         private Material _backgroundMaterialInstance;
 
-        public void Construct(Image backgroundImage) {
+        public void Construct(Image backgroundImage) => Construct((Graphic)backgroundImage);
+
+        internal void Construct(Graphic backgroundImage) {
             _backgroundMaterialInstance = Instantiate(backgroundMaterial);
             backgroundImage.material = _backgroundMaterialInstance;
         }

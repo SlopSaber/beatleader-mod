@@ -8,7 +8,7 @@ namespace BeatLeader.Utils {
     internal static class AvatarUtils {
         public static readonly AvatarData DefaultAvatarData = new() {
 #if LEGATO_BEFORE_MULTIPLAYER
-            clothes = new AvatarPartSettings {
+            clothes = new() {
                 modelId = "Hoodie",
                 primaryColor = Color.black,
                 secondaryColor = Color.white,

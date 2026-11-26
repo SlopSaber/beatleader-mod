@@ -33,23 +33,20 @@ namespace BeatLeader.UI {
         #region Handling
 
         private void Update() {
-            var controller =
-#if BEAT_SABER_1_29_0
-                _pointer.vrController;
-#else
-                _pointer.lastSelectedVrController;
-#endif
-            var controllerAnchor = Legato.Unity.ControllerInput.ViewAnchor(controller);
-            
-            var hovered = Physics.Raycast(
-                controllerAnchor.position,
-                controllerAnchor.forward,
-                out var hitInfo,
-                raycastDistanceThreshold,
-                32
-            ) && hitInfo.transform == transform;
-            //
-            var triggerPressed = controller.triggerValue >= 0.9f;
+            var controller = _pointer != null ? Legato.Unity.ControllerInput.SelectedController(_pointer) : null;
+            RaycastHit hitInfo = default;
+            var hovered = false;
+            if (controller != null) {
+                var controllerAnchor = Legato.Unity.ControllerInput.ViewAnchor(controller);
+                hovered = Physics.Raycast(
+                    controllerAnchor.position,
+                    controllerAnchor.forward,
+                    out hitInfo,
+                    raycastDistanceThreshold,
+                    32
+                ) && hitInfo.transform == transform;
+            }
+            var triggerPressed = controller != null && controller.triggerValue >= 0.9f;
             //if was pressed previous frame and still is pressed keep treating as pressed
             var pressed = (hovered && triggerPressed) || (triggerPressed && IsPressed);
             //settings values

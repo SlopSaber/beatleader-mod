@@ -72,13 +72,7 @@ namespace BeatLeader.UI {
         private void LateUpdate() {
             if (!_isInitialized || _grabbingController == null) return;
             //distance
-            _grabDistance -=
-#if BEAT_SABER_1_29_0
-                _grabbingController.verticalAxisValue
-#else
-                _grabbingController.thumbstick.y
-#endif
- * Time.deltaTime;
+            _grabDistance -= Legato.Unity.ControllerInput.VerticalAxis(_grabbingController) * Time.deltaTime;
             //position
             var controllerTransform = Legato.Unity.ControllerInput.ViewAnchor(_grabbingController);
             var newPos = controllerTransform.position + controllerTransform.forward * _grabDistance + _grabPointDelta;
