@@ -11,7 +11,13 @@ namespace BeatLeader {
 
         [HarmonyPatch(typeof(MainFlowCoordinator), "DidActivate"), HarmonyPostfix]
         [HarmonyAfter(new string[] { "com.monkeymanboy.BeatSaberMarkupLanguage" })]
-        private static void DidActivatePostfix(MainFlowCoordinator __instance, bool addedToHierarchy) {
+        private static void DidActivatePostfix(MainFlowCoordinator __instance,
+#if LEGATO_BEFORE_MULTIPLAYER
+            FlowCoordinator.ActivationType activationType) {
+            bool addedToHierarchy = activationType == FlowCoordinator.ActivationType.AddedToHierarchy;
+#else
+            bool addedToHierarchy) {
+#endif
             if (!addedToHierarchy || !PluginConfig.NoticeboardEnabled) return;
             //
             if (_viewController == null) {

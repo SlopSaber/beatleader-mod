@@ -25,7 +25,6 @@
     <EmbeddedResource Include="9_Resources\Halloween\*.png" />
     <EmbeddedResource Include="9_Resources\Halloween\*.wav" />
     <EmbeddedResource Include="9_Resources\Halloween\*.obj.gz" />
-    <EmbeddedResource Include="manifest.json" />
   </ItemGroup>
   <ItemGroup>
     <None Include="BeatLeader.csproj.user" Condition="Exists('BeatLeader.csproj.user')" />
@@ -445,6 +444,7 @@
     <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
     <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
+    <LegatoManifestFile Condition="'$(LegatoTargetVersion)' == '1.11.1'">manifest.1.11.1.json</LegatoManifestFile>
     <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
