@@ -464,7 +464,7 @@
     </LegatoAssetBundle>
   </ItemGroup>
   <PropertyGroup>
-    <LegatoEnableAvatarAliases>true</LegatoEnableAvatarAliases>
+    <LegatoEnableAvatarAliases Condition="'$(LegatoTargetVersion)' != '1.11.1'">true</LegatoEnableAvatarAliases>
     <LegatoEnableNativeAudio>true</LegatoEnableNativeAudio>
     <LegatoEnableNativeMovement>true</LegatoEnableNativeMovement>
     <LegatoEnableOpenXrRuntime>true</LegatoEnableOpenXrRuntime>

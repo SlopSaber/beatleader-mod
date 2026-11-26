@@ -48,11 +48,10 @@ namespace BeatLeader.Replayer.Emulation {
         }
 
         private void LoadBody() {
-            var avatarPoseController = _avatarController.PoseController;
-            _headTransform = avatarPoseController._headTransform;
-            _leftHandTransform = avatarPoseController._leftHandTransform;
-            _rightHandTransform = avatarPoseController._rightHandTransform;
-            _bodyTransform = avatarPoseController._bodyTransform;
+            _headTransform = _avatarController.Head;
+            _leftHandTransform = _avatarController.LeftHand;
+            _rightHandTransform = _avatarController.RightHand;
+            _bodyTransform = _avatarController.Body;
         }
 
         #endregion
@@ -77,7 +76,7 @@ namespace BeatLeader.Replayer.Emulation {
             _headTransform.SetLocalPose(headPose);
             _leftHandTransform.SetLocalPose(leftHandPose);
             _rightHandTransform.SetLocalPose(rightHandPose);
-            _avatarController.PoseController.UpdateBodyPosition();
+            _avatarController.UpdateBodyPosition();
         }
 
         #endregion

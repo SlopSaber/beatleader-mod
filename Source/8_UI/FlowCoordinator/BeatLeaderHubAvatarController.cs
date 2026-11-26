@@ -5,14 +5,17 @@ using BeatLeader.DataManager;
 using BeatLeader.Models;
 using BeatLeader.Replayer.Emulation;
 using BeatLeader.Utils;
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.AvatarCore;
 #endif
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
 #endif
 #if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarSDK;
+#endif
+#if LEGATO_BEFORE_MULTIPLAYER
+using BeatSaberMarkupLanguage;
 #endif
 using HMUI;
 using IPA.Utilities;
@@ -28,14 +31,21 @@ namespace BeatLeader.UI.Hub {
         [Inject] private readonly BeatLeaderHubFlowCoordinator _hubFlowCoordinator = null!;
         [Inject] private readonly BeatAvatarLoader _beatAvatarLoader = null!;
         [Inject] private readonly BeatLeaderHubTheme _hubTheme = null!;
+#if !LEGATO_BEFORE_MULTIPLAYER
         [Inject] private readonly DiContainer _container = null!;
+#endif
 
         #endregion
 
         #region Setup
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private LegacyAvatarEditorFlowCoordinator _editAvatarFlowCoordinator = null!;
+        private bool _editingAvatar;
+#else
         private BeatAvatarEditorFlowCoordinator _editAvatarFlowCoordinator = null!;
         private BeatAvatarEditorViewController _editAvatarViewController = null!;
+#endif
 
         private EditAvatarFloatingButton _editAvatarButton = null!;
         private MenuBeatAvatarController _avatarController = null!;
@@ -59,14 +69,26 @@ namespace BeatLeader.UI.Hub {
             _hubFlowCoordinator.FlowCoordinatorPresentedEvent += Present;
             _hubFlowCoordinator.FlowCoordinatorDismissedEvent += Dismiss;
             //
+#if LEGATO_BEFORE_MULTIPLAYER
+            _editAvatarFlowCoordinator = BeatSaberUI.CreateFlowCoordinator<LegacyAvatarEditorFlowCoordinator>();
+            _editAvatarFlowCoordinator.transform.SetParent(transform, false);
+            _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
+#else
             _editAvatarFlowCoordinator = await _beatAvatarLoader.CreateEditorFlowCoordinator();
             _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
             SetupEditAvatarFlowCoordinator();
+#endif
             //
             var screenSystem = _hierarchyManager.GetComponent<ScreenSystem>();
             _screenTransform = screenSystem.mainScreen.transform;
             
             await LoadAvatar().RunCatching();
+        }
+
+        private void OnDestroy() {
+            if (_hubFlowCoordinator == null) return;
+            _hubFlowCoordinator.FlowCoordinatorPresentedEvent -= Present;
+            _hubFlowCoordinator.FlowCoordinatorDismissedEvent -= Dismiss;
         }
 
         #endregion
@@ -124,7 +146,13 @@ namespace BeatLeader.UI.Hub {
         }
 
         private void Dismiss() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (!_editingAvatar) {
+                _avatarController.Hide();
+            }
+#else
             _avatarController.Hide();
+#endif
             _editAvatarButton.Hide();
         }
 
@@ -132,6 +160,28 @@ namespace BeatLeader.UI.Hub {
 
         #region EditAvatarFlowCoordinator
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private void PresentEditFlowCoordinator() {
+            if (_editingAvatar) return;
+            _editAvatarFlowCoordinator.Setup(
+                _avatarData ?? AvatarUtils.DefaultAvatarData,
+                data => _avatarController.SetVisuals(data),
+                FinishLegacyAvatarEdit);
+            _editingAvatar = true;
+            _hubFlowCoordinator.PresentFlowCoordinator(_editAvatarFlowCoordinator);
+        }
+
+        private void FinishLegacyAvatarEdit(AvatarData? edited) {
+            _editingAvatar = false;
+            _hubFlowCoordinator.DismissFlowCoordinator(_editAvatarFlowCoordinator);
+            if (edited == null) {
+                _avatarController.SetVisuals(_avatarData);
+                return;
+            }
+            _avatarData = edited;
+            UploadAvatar().RunCatching();
+        }
+#else
 #if BEAT_SABER_1_29_0
         private AvatarDataModel _customAvatarDataModel = null!;
 #else
@@ -178,6 +228,7 @@ namespace BeatLeader.UI.Hub {
             }
             _editAvatarFlowCoordinator.DismissSelf();
         }
+#endif
 
         #endregion
     }

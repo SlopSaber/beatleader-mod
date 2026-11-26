@@ -94,7 +94,7 @@ namespace BeatLeader.UI.Hub {
         private void Awake() {
             _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
             _badge = new();
-            _badge.Use(_avatarController.PoseController._headTransform);
+            _badge.Use(_avatarController.Head);
             _badge.Setup(_mainCamera.transform);
             _badge.ContentTransform.localPosition = new(0f, 0.45f, -0.13f);
         }

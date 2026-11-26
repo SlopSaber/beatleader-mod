@@ -1,0 +1,12 @@
+<vertical spacing="2" child-expand-width="false">
+  <dropdown-list-setting text="Part" options="parts" value="selected-part" apply-on-change="true" />
+  <string-setting text="Model ID" value="model-id" bind-value="true" apply-on-change="true" />
+  <color-setting id="primary" text="Primary color" value="primary-color" bind-value="true" apply-on-change="true" />
+  <color-setting id="secondary" text="Secondary color" value="secondary-color" bind-value="true" apply-on-change="true" />
+  <color-setting id="detail" text="Detail color" value="detail-color" bind-value="true" apply-on-change="true" />
+  <string-setting text="Skin color ID" value="skin-id" bind-value="true" apply-on-change="true" />
+  <horizontal spacing="2" child-expand-width="false">
+    <button text="Cancel" on-click="cancel" />
+    <action-button text="Save" on-click="save" />
+  </horizontal>
+</vertical>

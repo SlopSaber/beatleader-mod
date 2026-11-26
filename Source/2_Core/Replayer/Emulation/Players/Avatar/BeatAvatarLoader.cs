@@ -1,3 +1,4 @@
+#if !LEGATO_BEFORE_MULTIPLAYER
 using System.Linq;
 using System.Threading.Tasks;
 using BeatLeader.Utils;
@@ -11,12 +12,27 @@ using BeatSaber.BeatAvatarAdapter;
 #if !BEAT_SABER_1_29_0
 using BeatSaber.BeatAvatarAdapter.AvatarEditor;
 #endif
-using UnityEngine;
 using Zenject;
+#endif
+using UnityEngine;
 
 namespace BeatLeader.Replayer.Emulation {
     public class BeatAvatarLoader : MonoBehaviour {
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        public BeatAvatarController CreateGameplayAvatar(Transform? parent = null) =>
+            CreateLegacyAvatar(parent, 1f, 10).AddComponent<BeatAvatarController>();
+
+        public MenuBeatAvatarController CreateMenuAvatar(Transform? parent = null, float size = 1.2f) =>
+            CreateLegacyAvatar(parent, size, 0).AddComponent<MenuBeatAvatarController>();
+
+        private static GameObject CreateLegacyAvatar(Transform? parent, float size, int layer) {
+            var avatar = new GameObject("BeatLeader Avatar") { layer = layer };
+            avatar.transform.SetParent(parent, false);
+            avatar.transform.localScale = size * Vector3.one;
+            return avatar;
+        }
+#else
         #region Setup
 
 #if !BEAT_SABER_1_29_0
@@ -139,5 +155,6 @@ namespace BeatLeader.Replayer.Emulation {
         }
 
         #endregion
+#endif
     }
 }
