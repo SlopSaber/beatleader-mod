@@ -18,7 +18,11 @@ namespace BeatLeader.UI.Replayer.Desktop {
             if (_launchData.Settings.UISettings.ShowUIOnPause) {
                 _screenSystem.ShowImmediate();
             }
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+            _screenSystem.Screen.SetRootViewController(_viewController, true);
+#else
             _screenSystem.Screen.SetRootViewController(_viewController, ViewController.AnimationType.None);
+#endif
             if (GraphicsSettings.currentRenderPipeline != null) {
                 _screenSystem.SetOverlayMode();
             } else {

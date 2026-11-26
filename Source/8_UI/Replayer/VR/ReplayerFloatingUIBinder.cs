@@ -1,4 +1,3 @@
-using HMUI;
 using Zenject;
 
 namespace BeatLeader.UI.Replayer {
@@ -12,7 +11,7 @@ namespace BeatLeader.UI.Replayer {
         protected override void SetupUI() {
             var floating = gameObject.AddComponent<FloatingScreen>();
             _replayerFloatingViewController.Setup(floating);
-            floating.SetRootViewController(_replayerFloatingViewController, ViewController.AnimationType.None);
+            floating.SetRootViewController(_replayerFloatingViewController);
         }
     }
 }

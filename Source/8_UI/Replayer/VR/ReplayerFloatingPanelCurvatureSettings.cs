@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !LEGATO_HMUI_PLAIN_TMP
+using System;
 using BeatLeader.Models;
 using BeatLeader.UI.Reactive;
 using BeatLeader.UI.Reactive.Components;
@@ -145,3 +146,4 @@ namespace BeatLeader.UI.Replayer {
         #endregion
     }
 }
+#endif

@@ -20,10 +20,12 @@ namespace BeatLeader.UI {
             }
         }
 
+#if !LEGATO_HMUI_PLAIN_TMP
         public float CurvatureRadius {
             get => _curvedCanvasSettings.radius;
             set => _curvedCanvasSettings.SetRadius(value);
         }
+#endif
 
         public float Alpha {
             get => _canvasGroup.alpha;
@@ -34,7 +36,9 @@ namespace BeatLeader.UI {
 
         #region Setup
 
+#if !LEGATO_HMUI_PLAIN_TMP
         private CurvedCanvasSettings _curvedCanvasSettings = null!;
+#endif
         private VRGraphicRaycaster _raycaster = null!;
         private VRGraphicRaycaster _viewControllerRaycaster = null!;
         private Screen _screen = null!;
@@ -44,8 +48,10 @@ namespace BeatLeader.UI {
             BeatSaberUtils.AddCanvas(gameObject);
             _screen = gameObject.AddComponent<Screen>();
             _canvasGroup = gameObject.GetOrAddComponent<CanvasGroup>();
+#if !LEGATO_HMUI_PLAIN_TMP
             _curvedCanvasSettings = gameObject.AddComponent<CurvedCanvasSettings>();
             CurvatureRadius = 0f;
+#endif
             
             _raycaster = gameObject.AddComponent<VRGraphicRaycaster>();
             BeatSaberUtils.MenuContainer.Inject(_raycaster);
@@ -53,8 +59,12 @@ namespace BeatLeader.UI {
             transform.localScale = Vector3.one * 0.02f;
         }
 
-        public void SetRootViewController(ViewController controller, ViewController.AnimationType animationType) {
-            _screen.SetRootViewController(controller, animationType);
+        public void SetRootViewController(ViewController controller) {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+            _screen.SetRootViewController(controller, true);
+#else
+            _screen.SetRootViewController(controller, ViewController.AnimationType.None);
+#endif
             _viewControllerRaycaster = controller.GetComponent<VRGraphicRaycaster>();
         }
 

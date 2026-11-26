@@ -1,4 +1,4 @@
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarSDK;
 #endif
 using JetBrains.Annotations;

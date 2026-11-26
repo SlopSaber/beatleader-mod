@@ -166,7 +166,9 @@ namespace BeatLeader.Components {
         protected override void OnInitialize() {
             LeaderboardsCache.CacheWasChangedEvent += OnCacheWasChanged;
             PluginConfig.LeaderboardDisplaySettingsChangedEvent += OnLeaderboardDisplaySettingsChanged;
+#if !LEGATO_BEFORE_MULTIPLAYER
             EnvironmentManagerPatch.EnvironmentTypeChangedEvent += OnMenuEnvironmentChanged;
+#endif
             LeaderboardEvents.ScoreInfoButtonWasPressed += OnScoreClicked;
 
             LeaderboardState.AddSelectedBeatmapListener(OnSelectedBeatmapWasChanged);
@@ -174,7 +176,9 @@ namespace BeatLeader.Components {
 
         protected override void OnDestroy() {
             LeaderboardsCache.CacheWasChangedEvent -= OnCacheWasChanged;
+#if !LEGATO_BEFORE_MULTIPLAYER
             EnvironmentManagerPatch.EnvironmentTypeChangedEvent -= OnMenuEnvironmentChanged;
+#endif
             PluginConfig.LeaderboardDisplaySettingsChangedEvent -= OnLeaderboardDisplaySettingsChanged;
             LeaderboardEvents.ScoreInfoButtonWasPressed -= OnScoreClicked;
 
@@ -236,9 +240,11 @@ namespace BeatLeader.Components {
             UpdateVisuals();
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private void OnMenuEnvironmentChanged(MenuEnvironmentManager.MenuEnvironmentType type) {
             UpdateVisuals();
         }
+#endif
 
         private void OnSelectedBeatmapWasChanged(bool selectedAny, LeaderboardKey leaderboardKey, BeatmapKey key, BeatmapLevel level) {
             _selectedScores.Clear();
@@ -349,7 +355,11 @@ namespace BeatLeader.Components {
             _criteriaCheckbox.Enabled = qualificationActive;
             _approvalCheckbox.Enabled = qualificationActive;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            _menuButton.Enabled = true;
+#else
             _menuButton.Enabled = EnvironmentManagerPatch.EnvironmentType is not MenuEnvironmentManager.MenuEnvironmentType.Lobby;
+#endif
         }
 
         private void UpdateMapTypes() {

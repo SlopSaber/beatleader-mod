@@ -19,7 +19,9 @@ namespace BeatLeader.UI.Replayer {
             _settings = settings;
             _floatingHandle.Setup(screen.transform);
             _resetController.Setup(camera);
+#if !LEGATO_HMUI_PLAIN_TMP
             _curvatureSettings.Setup(screen, settings);
+#endif
             _isInitialized = true;
             //applying controls
             _pinButton.Click(settings.Pinned, true, true);
@@ -32,11 +34,13 @@ namespace BeatLeader.UI.Replayer {
         #region Construct
 
         private ReplayerFloatingPanelResetController _resetController = null!;
+#if !LEGATO_HMUI_PLAIN_TMP
         private ReplayerFloatingPanelCurvatureSettings _curvatureSettings = null!;
+        private bool _lastHandleState;
+#endif
 
         private FloatingHandle _floatingHandle = null!;
         private RectTransform _handleContainer = null!;
-        private bool _lastHandleState;
 
         private ImageButton _pinButton = null!;
         private ImageButton _snapButton = null!;
@@ -67,6 +71,7 @@ namespace BeatLeader.UI.Replayer {
                                 Latching = true,
                                 OnStateChanged = HandleSnapStateChanged
                             }.AsFlexItem(size: 4f).Bind(ref _snapButton),
+#if !LEGATO_HMUI_PLAIN_TMP
                             //curvature button
                             new ImageButton {
                                 Image = {
@@ -76,6 +81,7 @@ namespace BeatLeader.UI.Replayer {
                                 Colors = UIStyle.GlowingButtonColorSet,
                                 OnClick = HandleCurvatureButtonClicked
                             }.AsFlexItem(size: 4f),
+#endif
                         }
                     }.AsFlexGroup(
                         gap: 2f,
@@ -108,10 +114,12 @@ namespace BeatLeader.UI.Replayer {
             _resetController = new();
             _resetController.ResetRequestedEvent += HandleResetRequested;
             _resetController.Use();
+#if !LEGATO_HMUI_PLAIN_TMP
             //curvature settings
             _curvatureSettings = new();
             _curvatureSettings.CloseButtonClicked += HandleCurvatureSettingsCloseButtonClicked;
             _curvatureSettings.Use(ContentTransform);
+#endif
         }
 
         protected override void OnDestroy() {
@@ -130,7 +138,9 @@ namespace BeatLeader.UI.Replayer {
             } else {
                 _floatingHandle.Present();
             }
+#if !LEGATO_HMUI_PLAIN_TMP
             _lastHandleState = !state;
+#endif
             _settings!.Pinned = state;
         }
 
@@ -140,6 +150,7 @@ namespace BeatLeader.UI.Replayer {
             _settings!.SnapEnabled = state;
         }
 
+#if !LEGATO_HMUI_PLAIN_TMP
         private void HandleCurvatureButtonClicked() {
             if (!_isInitialized) return;
             _curvatureSettings.Present();
@@ -147,6 +158,7 @@ namespace BeatLeader.UI.Replayer {
                 _floatingHandle.Hide();
             }
         }
+#endif
 
         private void HandleResetRequested() {
             if (!_isInitialized) return;
@@ -158,12 +170,14 @@ namespace BeatLeader.UI.Replayer {
             _settings!.Pose = pose;
         }
 
+#if !LEGATO_HMUI_PLAIN_TMP
         private void HandleCurvatureSettingsCloseButtonClicked() {
             _curvatureSettings.Hide();
             if (_lastHandleState) {
                 _floatingHandle.Present();
             }
         }
+#endif
 
         #endregion
     }

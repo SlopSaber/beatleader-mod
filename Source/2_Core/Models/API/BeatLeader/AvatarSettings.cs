@@ -1,11 +1,15 @@
 #nullable disable
 
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarSDK;
 #endif
 
 namespace BeatLeader.Models {
+#if LEGATO_BEFORE_MULTIPLAYER
+    public class AvatarSettings {
+#else
     internal class AvatarSettings {
+#endif
         public AvatarPartSettings headTop;
         public AvatarPartSettings glasses;
         public AvatarPartSettings eyes;
@@ -15,6 +19,29 @@ namespace BeatLeader.Models {
         public AvatarPartSettings clothes;
         public string skinColorId;
         
+#if LEGATO_BEFORE_MULTIPLAYER
+        public AvatarData ToAvatarData() {
+            return new AvatarSettings {
+                headTop = CopyPart(headTop),
+                glasses = CopyPart(glasses),
+                eyes = CopyPart(eyes),
+                facialHair = CopyPart(facialHair),
+                mouth = CopyPart(mouth),
+                hands = CopyPart(hands),
+                clothes = CopyPart(clothes),
+                skinColorId = skinColorId
+            };
+        }
+
+        public static AvatarSettings FromAvatarData(AvatarData data) => data.ToAvatarData();
+
+        private static AvatarPartSettings CopyPart(AvatarPartSettings part) => new() {
+            modelId = part?.modelId,
+            primaryColor = part?.primaryColor ?? default,
+            secondaryColor = part?.secondaryColor ?? default,
+            detailColor = part?.detailColor ?? default
+        };
+#else
         public AvatarData ToAvatarData() {
             return new AvatarData {
                 headTopId = headTop.modelId,
@@ -70,5 +97,6 @@ namespace BeatLeader.Models {
                 skinColorId = data.skinColorId
             };
         }
+#endif
     }
 }

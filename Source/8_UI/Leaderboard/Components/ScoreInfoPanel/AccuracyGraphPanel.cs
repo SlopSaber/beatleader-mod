@@ -41,7 +41,9 @@ namespace BeatLeader.Components {
 
         #region CursorPosition
 
+#if !LEGATO_HMUI_PLAIN_TMP
         private readonly Vector3[] _corners = new Vector3[4];
+#endif
         private VRPointer _vrPointer;
         private Vector3 _lastPosition3D;
         private bool _cursorInitialized;
@@ -64,6 +66,14 @@ namespace BeatLeader.Components {
         }
 
         private void CalculateCursorPosition(Vector3 worldCursor, out Vector2 normalized) {
+#if LEGATO_HMUI_PLAIN_TMP
+            var localCursor = _graphContainer.InverseTransformPoint(worldCursor);
+            var rect = _graphContainer.rect;
+            normalized = new Vector2(
+                (localCursor.x - rect.xMin) / rect.width,
+                (localCursor.y - rect.yMin) / rect.height
+            );
+#else
             var canvasRadius = GetCanvasRadius() * _graphContainer.lossyScale.x;
             var nonCurved = AccuracyGraphUtils.TransformPointFrom3DToCanvas(worldCursor, canvasRadius);
 
@@ -73,6 +83,7 @@ namespace BeatLeader.Components {
                 new Range(_corners[0].x, _corners[3].x).GetRatio(nonCurved.x),
                 new Range(_corners[0].y, _corners[1].y).GetRatio(nonCurved.y)
             );
+#endif
         }
 
         #endregion
@@ -124,12 +135,16 @@ namespace BeatLeader.Components {
 
         #region GetCanvasRadius
 
+#if LEGATO_HMUI_PLAIN_TMP
+        private static float GetCanvasRadius() => float.MaxValue;
+#else
         private readonly CurvedCanvasSettingsHelper _curvedCanvasSettingsHelper = new();
 
         private float GetCanvasRadius() {
             var canvasSettings = _curvedCanvasSettingsHelper.GetCurvedCanvasSettings(_accuracyGraph.Canvas);
             return canvasSettings == null ? float.MaxValue : canvasSettings.radius;
         }
+#endif
 
         #endregion
 

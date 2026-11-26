@@ -1,4 +1,4 @@
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarSDK;
 #endif
 using UnityEngine;
@@ -7,12 +7,22 @@ using Random = System.Random;
 namespace BeatLeader.Utils {
     internal static class AvatarUtils {
         public static readonly AvatarData DefaultAvatarData = new() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            clothes = new AvatarPartSettings {
+                modelId = "Hoodie",
+                primaryColor = Color.black,
+                secondaryColor = Color.white,
+                detailColor = Color.magenta
+            }
+#else
             clothesId = "Hoodie",
             clothesPrimaryColor = Color.black,
             clothesSecondaryColor = Color.white,
             clothesDetailColor = Color.magenta
+#endif
         };
         
+#if !LEGATO_BEFORE_MULTIPLAYER
         public static void RandomizeAvatarByPlayerId(string playerId, AvatarData avatarData, AvatarPartsModel avatarPartsModel) {
             var seed = playerId.GetHashCode();
             var random = new Random(seed);
@@ -52,5 +62,6 @@ namespace BeatLeader.Utils {
                 return ColorUtils.RandomColor(rand: random);
             }
         }
+#endif
     }
 }

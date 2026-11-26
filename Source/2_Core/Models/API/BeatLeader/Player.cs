@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using BeatLeader.Themes;
 using BeatLeader.Utils;
 using BeatLeader.WebRequests;
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using BeatSaber.BeatAvatarSDK;
 #endif
 using UnityEngine;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using System;
 using HarmonyLib;
 using JetBrains.Annotations;
 
@@ -23,3 +24,4 @@ namespace BeatLeader.UIPatches {
         }
     }
 }
+#endif
