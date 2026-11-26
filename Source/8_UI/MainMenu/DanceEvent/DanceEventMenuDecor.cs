@@ -127,15 +127,6 @@ namespace BeatLeader.UI.MainMenu {
             transform.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(lean, 0f, 0f);
         }
 
-        private static Image AddImage(Transform parent, string name, Sprite? sprite, Material? material) {
-            var image = material != null ? new GameObject(name).AddComponent<ImageView>() : new GameObject(name).AddComponent<Image>();
-            image.transform.SetParent(parent, false);
-            image.sprite = sprite;
-            image.raycastTarget = false;
-            if (material != null) image.material = material;
-            return image;
-        }
-
         private static (DanceEventModels.Model model, Material[] materials)? LoadModel(string file, Func<string, Material?> materialFor) {
             var model = DanceEventModels.Get(file);
             if (model == null) return null;
@@ -235,7 +226,7 @@ namespace BeatLeader.UI.MainMenu {
 
         private class CandleFlame {
             public Transform Root = null!;
-            public Image Flame = null!;
+            public MaskableGraphic Flame = null!;
             public float Phase;
             public float Center;
         }
@@ -244,7 +235,7 @@ namespace BeatLeader.UI.MainMenu {
 
         private static readonly Color candleLightColor = new(1f, 0.55f, 0.2f);
         private readonly List<CandleFlame> _candles = new();
-        private readonly List<(Image image, float phase)> _candleLights = new();
+        private readonly List<(MaskableGraphic image, float phase)> _candleLights = new();
 
         private void SpawnCandles(Random random, List<(Vector2 spot, float radius)> taken) {
             var clusters = random.Next(3, 5);
@@ -272,11 +263,11 @@ namespace BeatLeader.UI.MainMenu {
 
         private void AddCandle(Vector2 spot, DanceEventDecorSprites.Candle variant, float scale, Random random) {
             if (variant.Sprite is not { } sprite) return;
-            var body = DanceDreadApparitions.CreateImage("Candle", sprite, DanceEventDecorSprites.CandleSpriteSize * scale, GameResources.UINoGlowMaterial, out var root);
+            var body = DanceDreadApparitions.CreateImage("Candle", sprite, DanceEventDecorSprites.CandleSpriteSize * scale, DanceDreadApparitions.OverlayMaterial, out var root);
             ((RectTransform)root.transform).pivot = new Vector2(0.5f, variant.Bottom);
             root.transform.SetParent(_root!.transform, false);
             root.transform.position = OnFloor(spot);
-            var flame = AddImage(body.transform, "Flame", DanceEventDecorSprites.Flame, null);
+            var flame = DanceDreadApparitions.AddImage("Flame", DanceEventDecorSprites.Flame, body.transform, null);
             var rect = flame.rectTransform;
             rect.anchorMin = rect.anchorMax = variant.Wick;
             rect.pivot = new Vector2(0.5f, 0.12f);
@@ -345,7 +336,11 @@ namespace BeatLeader.UI.MainMenu {
         private const float WebOutsideCorner = 0.5f;
 
         private static readonly Color webColor = new(0.86f, 0.86f, 0.92f, 0.6f);
+#if LEGATO_BEFORE_MULTIPLAYER
+        private static readonly List<MaskableGraphic> screenImages = new();
+#else
         private static readonly List<Image> screenImages = new();
+#endif
         private static readonly Vector3[] imageCorners = new Vector3[4];
 
         private readonly List<Web> _webs = new();
@@ -364,7 +359,7 @@ namespace BeatLeader.UI.MainMenu {
             _threadPhase = Range(random, 0f, 100f);
         }
 
-        private Image? AddWeb(Screen? screen, bool rightCorner, float size) {
+        private MaskableGraphic? AddWeb(Screen? screen, bool rightCorner, float size) {
             if (screen == null) return null;
             var parentCanvas = screen.GetComponent<Canvas>();
             var go = new GameObject("DanceEventWeb");
@@ -380,7 +375,7 @@ namespace BeatLeader.UI.MainMenu {
             rect.pivot = new Vector2(0f, 1f);
             rect.sizeDelta = Vector2.one * size;
             rect.localScale = new Vector3(rightCorner ? -1f : 1f, 1f, 1f);
-            var image = AddImage(go.transform, "Web", DanceEventDecorSprites.Web, GameResources.UINoGlowMaterial);
+            var image = DanceDreadApparitions.AddImage("Web", DanceEventDecorSprites.Web, go.transform, DanceDreadApparitions.OverlayMaterial);
             image.rectTransform.anchorMin = Vector2.zero;
             image.rectTransform.anchorMax = Vector2.one;
             image.rectTransform.sizeDelta = Vector2.zero;
@@ -389,15 +384,15 @@ namespace BeatLeader.UI.MainMenu {
             return image;
         }
 
-        private void AddSpider(Image web) {
+        private void AddSpider(MaskableGraphic web) {
             if (DanceEventDecorSprites.Spider == null) return;
-            var thread = AddImage(web.transform, "Thread", DanceEventDecorSprites.Thread, GameResources.UINoGlowMaterial);
+            var thread = DanceDreadApparitions.AddImage("Thread", DanceEventDecorSprites.Thread, web.transform, DanceDreadApparitions.OverlayMaterial);
             thread.color = webColor.ColorWithAlpha(0.5f);
             _thread = thread.rectTransform;
             _thread.anchorMin = _thread.anchorMax = new Vector2(0.4f, 0.6f);
             _thread.pivot = new Vector2(0.5f, 1f);
             _thread.sizeDelta = new Vector2(0.25f, 15f);
-            var spider = AddImage(_thread, "Spider", DanceEventDecorSprites.Spider, GameResources.UINoGlowMaterial);
+            var spider = DanceDreadApparitions.AddImage("Spider", DanceEventDecorSprites.Spider, _thread, DanceDreadApparitions.OverlayMaterial);
             var rect = spider.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0.8f);
@@ -422,6 +417,9 @@ namespace BeatLeader.UI.MainMenu {
             var max = new Vector2(float.MinValue, float.MinValue);
             screen.GetComponentsInChildren(false, screenImages);
             foreach (var image in screenImages) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                if (image is not Image && image is not ImageView) continue;
+#endif
                 if (!image.enabled || image.color.a < 0.05f || image.canvasRenderer.GetInheritedAlpha() < 0.05f) continue;
                 if (_webs.Any(x => image.transform.IsChildOf(x.Rect))) continue;
                 image.rectTransform.GetWorldCorners(imageCorners);
@@ -506,6 +504,9 @@ namespace BeatLeader.UI.MainMenu {
         }
 
         private static Vector3 OnCurvedScreen(RectTransform content, Vector3 flat) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            return flat;
+#else
             var curved = content.GetComponentInParent<CurvedCanvasSettings>();
             if (curved == null || curved.radius <= 0f) return flat;
             var canvas = curved.transform;
@@ -513,6 +514,7 @@ namespace BeatLeader.UI.MainMenu {
             var angle = local.x / curved.radius;
             var bent = new Vector3(curved.radius * Mathf.Sin(angle), local.y, local.z - curved.radius * (1f - Mathf.Cos(angle)));
             return canvas.TransformPoint(bent);
+#endif
         }
 
         #endregion
@@ -521,7 +523,7 @@ namespace BeatLeader.UI.MainMenu {
 
         private class Bat {
             public Transform Root = null!;
-            public Image Image = null!;
+            public MaskableGraphic Image = null!;
             public Vector3 Center;
             public float Radius;
             public float Speed;
@@ -539,7 +541,7 @@ namespace BeatLeader.UI.MainMenu {
             var count = random.Next(3, 6);
             for (var i = 0; i < count; i++) {
                 var width = Range(random, 1.5f, 2.4f);
-                var image = DanceDreadApparitions.CreateImage("Bat", batUp, new Vector2(width, width * 0.625f), GameResources.UINoGlowMaterial, out var root);
+                var image = DanceDreadApparitions.CreateImage("Bat", batUp, new Vector2(width, width * 0.625f), DanceDreadApparitions.OverlayMaterial, out var root);
                 root.transform.SetParent(_root!.transform, false);
                 _bats.Add(new Bat {
                     Root = root.transform,
@@ -564,7 +566,7 @@ namespace BeatLeader.UI.MainMenu {
                 bat.Root.position = bat.Center + offset;
                 var away = bat.Root.position - head;
                 if (away.sqrMagnitude > 0.01f) bat.Root.rotation = Quaternion.LookRotation(away, Vector3.up);
-                bat.Image.sprite = wingBeat > 0f ? DanceEventDecorSprites.BatUp : DanceEventDecorSprites.BatDown;
+                DanceDreadApparitions.SetSprite(bat.Image, wingBeat > 0f ? DanceEventDecorSprites.BatUp : DanceEventDecorSprites.BatDown);
             }
         }
 

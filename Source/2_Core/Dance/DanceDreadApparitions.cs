@@ -291,22 +291,25 @@ namespace BeatLeader {
             return image;
         }
 
-        private static MaskableGraphic AddImage(string name, Sprite? sprite, Transform parent, Material? material) {
+        internal static MaskableGraphic AddImage(string name, Sprite? sprite, Transform parent, Material? material) {
             var gameObject = new GameObject(name);
             MaskableGraphic image;
             if (material != null) {
                 var view = gameObject.AddComponent<HMUI.ImageView>();
-                view.sprite = sprite;
                 view.material = material;
                 image = view;
             } else {
-                var view = gameObject.AddComponent<Image>();
-                view.sprite = sprite;
-                image = view;
+                image = gameObject.AddComponent<Image>();
             }
+            SetSprite(image, sprite);
             image.transform.SetParent(parent, false);
             image.raycastTarget = false;
             return image;
+        }
+
+        internal static void SetSprite(MaskableGraphic image, Sprite? sprite) {
+            if (image is HMUI.ImageView view) view.sprite = sprite;
+            else if (image is Image standard) standard.sprite = sprite;
         }
 
         internal static Sprite CreateAlphaSprite(int width, int height, float[] alpha, Vector2 pivot) {
