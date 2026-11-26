@@ -171,7 +171,9 @@ namespace BeatLeader.Utils {
             // Exact match, custom speed modifiers like BFS and BSF contain the base-game codes
             var codes = modifiers.Split(',');
             if (codes.Contains("SS")) return GameplayModifiers.SongSpeed.Slower;
+#if !LEGATO_BEFORE_MULTIPLAYER
             if (codes.Contains("SF")) return GameplayModifiers.SongSpeed.SuperFast;
+#endif
             if (codes.Contains("FS")) return GameplayModifiers.SongSpeed.Faster;
 
             return GameplayModifiers.SongSpeed.Normal;
@@ -180,6 +182,23 @@ namespace BeatLeader.Utils {
         private static GameplayModifiers GetModifiersFromReplay(this Replay replay) {
             var modifiers = replay.info.modifiers;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            var codes = new HashSet<string>(modifiers.Split(','));
+            return new GameplayModifiers {
+                energyType = codes.Contains("BE") ? GameplayModifiers.EnergyType.Battery : GameplayModifiers.EnergyType.Bar,
+                noFail = codes.Contains("NF"),
+                instaFail = codes.Contains("IF"),
+                failOnSaberClash = codes.Contains("CS"),
+                enabledObstacleType = codes.Contains("NO") ? GameplayModifiers.EnabledObstacleType.NoObstacles : GameplayModifiers.EnabledObstacleType.All,
+                noBombs = codes.Contains("NB"),
+                fastNotes = codes.Contains("FN"),
+                strictAngles = codes.Contains("SA"),
+                disappearingArrows = codes.Contains("DA"),
+                songSpeed = SongSpeedFromModifiers(modifiers),
+                noArrows = codes.Contains("NA"),
+                ghostNotes = codes.Contains("GN")
+            };
+#else
             return new(
                 energyType: modifiers.Contains("BE") ? GameplayModifiers.EnergyType.Battery : GameplayModifiers.EnergyType.Bar,
                 noFailOn0Energy: modifiers.Contains("NF"),
@@ -197,9 +216,15 @@ namespace BeatLeader.Utils {
                 zenMode: false,
                 smallCubes: modifiers.Contains("SC")
             );
+#endif
         }
 
         private static PracticeSettings? GetPracticeSettingsFromInfo(this Models.Replay.ReplayInfo info) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (info.speed == 0f && info.modifiers.Split(',').Contains("SF")) {
+                return new PracticeSettings(info.startTime, 1.5f);
+            }
+#endif
             return info.failTime != 0 || info.startTime != 0 || info.speed != 0 ? new(
                 info.startTime,
                 info.speed is var speed && speed == 0 ? 1 : speed

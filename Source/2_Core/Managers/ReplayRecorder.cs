@@ -264,31 +264,48 @@ namespace BeatLeader {
 #if LEGATO_BEFORE_MULTIPLAYER
             _head = _playerTransforms._headTransform;
             _origin = _head.parent != null ? _head.parent : _playerTransforms.transform;
+            _leftSaber = _saberManager._leftSaber.transform;
+            _rightSaber = _saberManager._rightSaber.transform;
 #else
             _origin = _playerTransforms._originParentTransform;
             _head = _playerTransforms._headTransform;
-#endif
             _leftSaber = _saberManager.leftSaber.transform;
             _rightSaber = _saberManager.rightSaber.transform;
+#endif
             _framesInitialized = true;
         }
 
         private void RecordFrame() {
             LazyInitFrames();
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            var inverseOriginRotation = UnityEngine.Quaternion.Inverse(_origin.rotation);
+#endif
             var frame = new Frame() {
                 time = _timeSyncController.songTime,
                 fps = Mathf.RoundToInt(Time.timeScale / Time.deltaTime),
                 head = new Models.Replay.Transform {
+#if LEGATO_BEFORE_MULTIPLAYER
+                    rotation = inverseOriginRotation * _head.rotation,
+#else
                     rotation = _origin.InverseTransformRotation(_head.rotation),
+#endif
                     position = _origin.InverseTransformPoint(_head.position)
                 },
                 leftHand = new Models.Replay.Transform {
+#if LEGATO_BEFORE_MULTIPLAYER
+                    rotation = inverseOriginRotation * _leftSaber.rotation,
+#else
                     rotation = _origin.InverseTransformRotation(_leftSaber.rotation),
+#endif
                     position = _origin.InverseTransformPoint(_leftSaber.position)
                 },
                 rightHand = new Models.Replay.Transform {
+#if LEGATO_BEFORE_MULTIPLAYER
+                    rotation = inverseOriginRotation * _rightSaber.rotation,
+#else
                     rotation = _origin.InverseTransformRotation(_rightSaber.rotation),
+#endif
                     position = _origin.InverseTransformPoint(_rightSaber.position)
                 }
             };

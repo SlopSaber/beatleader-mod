@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using BeatLeader.WebRequests;
+#if !LEGATO_BEFORE_MULTIPLAYER
 using BS_Utils.Gameplay;
+#endif
 using IPA.Utilities.Async;
 using UnityEngine;
 
@@ -32,7 +34,9 @@ namespace BeatLeader.API {
         }
 
         private static async Task<string?> PlatformTicketInternal() {
+#if !LEGATO_BEFORE_MULTIPLAYER
             await GetUserInfo.GetUserAsync();
+#endif
 
             var platform = Resources.FindObjectsOfTypeAll<PlatformLeaderboardsModel>()
                 .Select(Legato.Platform.PlatformAuthentication.FromLeaderboards)

@@ -64,9 +64,11 @@ namespace BeatLeader.Components {
             _paginationPanel.raycastTarget = true;
             _middlePanel.raycastTarget = true;
             _bottomPanel.raycastTarget = true;
+#if !LEGATO_HMUI_PLAIN_TMP
             _bottomPanel._skew = 0.18f;
 
             _tabSelector._hideCellBackground = false;
+#endif
             _tabSelector.SetTexts(new[] { "Scores", "Players" });
 
             ScoresOfClanRequest.StateChangedEvent += OnScoresRequestStateChanged;

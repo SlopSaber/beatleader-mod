@@ -30,7 +30,9 @@ namespace BeatLeader.DataManager {
             return modifiers.songSpeed switch {
                 GameplayModifiers.SongSpeed.Slower => "ss",
                 GameplayModifiers.SongSpeed.Faster => "fs",
+#if !LEGATO_BEFORE_MULTIPLAYER
                 GameplayModifiers.SongSpeed.SuperFast => "sf",
+#endif
                 _ => null
             };
         }

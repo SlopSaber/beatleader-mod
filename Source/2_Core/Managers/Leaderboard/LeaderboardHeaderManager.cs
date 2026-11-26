@@ -43,6 +43,9 @@ namespace BeatLeader {
         private Color _boringColor1;
 
         private ImageView _headerImage;
+#if LEGATO_BEFORE_MULTIPLAYER
+        private LegacyLeaderboardHeaderGradient _legacyGradient;
+#endif
         private TextMeshProUGUI _headerText;
         private bool _initialized, _failed;
         private LeaderboardInfoPanel _infoPanel;
@@ -62,8 +65,14 @@ namespace BeatLeader {
                 var wrapper = new ReplayerViewNavigatorWrapper(_viewNavigator, _soloFlowCoordinator);
                 _infoPanel.Setup(wrapper);
    
+#if LEGATO_BEFORE_MULTIPLAYER
+                _boringColor0 = _boringColor1 = _headerImage.color;
+                _legacyGradient = _headerImage.gameObject.AddComponent<LegacyLeaderboardHeaderGradient>();
+                _legacyGradient.SetColors(_boringColor0, _boringColor1);
+#else
                 _boringColor0 = _headerImage.color0;
                 _boringColor1 = _headerImage.color1;
+#endif
                 _initialized = true;
             } catch (Exception e) {
                 Plugin.Log.Error($"LeaderboardHeaderManager initialization failed: {e}");
@@ -84,7 +93,7 @@ namespace BeatLeader {
                 return false;
             }
 
-            header = leaderboardViewController.transform.Find("HeaderPanel").gameObject;
+            header = leaderboardViewController.transform.Find("HeaderPanel")?.gameObject;
             return header != null;
         }
 
@@ -153,13 +162,23 @@ namespace BeatLeader {
         }
 
         private void LerpTo(Color color0, Color color1, float t) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _legacyGradient.SetColors(
+                Color.Lerp(_legacyGradient.First, color0, t),
+                Color.Lerp(_legacyGradient.Second, color1, t));
+#else
             _headerImage.color0 = Color.Lerp(_headerImage.color0, color0, t);
             _headerImage.color1 = Color.Lerp(_headerImage.color1, color1, t);
+#endif
         }
 
         private void ClampTo(Color color0, Color color1) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _legacyGradient.SetColors(color0, color1);
+#else
             _headerImage.color0 = color0;
             _headerImage.color1 = color1;
+#endif
         }
 
         #endregion

@@ -68,7 +68,14 @@ namespace BeatLeader.Components {
             }
 
             _optionsList.Data = cellInfos;
+#if LEGATO_BEFORE_MULTIPLAYER
+            var table = _optionsList.TableView;
+            var scrollPosition = table._scroller.position;
+            table.ReloadData();
+            table._scroller.position = UnityEngine.Mathf.Clamp(scrollPosition, 0f, table._scroller.scrollableSize);
+#else
             _optionsList.TableView.ReloadDataKeepingPosition();
+#endif
 
             MarkHighlightDirty();
         }

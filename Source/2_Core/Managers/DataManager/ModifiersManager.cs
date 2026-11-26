@@ -123,18 +123,17 @@ namespace BeatLeader.DataManager {
             _currentState = State.Overriden;
 
             foreach (var toggle in toggles) {
-                var multiplierText = toggle.Item1._multiplierText;
                 var key = toggle.Item2.Id;
                 var starsKey = key.ToLower() + "Stars";
 
                 if (_modifiersRating != null && _modifiersRating.ContainsKey(starsKey)) {
                     var stars = _modifiersRating[starsKey];
-                    multiplierText.text = $"<color=yellow>★ {stars:F2}</color>";
+                    SetMultiplierText(toggle.Item1, $"<color=yellow>★ {stars:F2}</color>");
                     continue;
                 }
                 if (key is "NF") {
                     if (_status == 3 || _status == 6) {
-                        multiplierText.text = "0% / 0pp";
+                        SetMultiplierText(toggle.Item1, "0% / 0pp");
                     } else {
                         toggle.Item1.Start();
                     }
@@ -144,7 +143,7 @@ namespace BeatLeader.DataManager {
                 }
                 if (_modifiersMap != null) {
                     var multiplierValue = _modifiersAvailable ? _modifiersMap.GetMultiplier(toggle.Item2) : 0.0f;
-                    multiplierText.text = multiplierValue != 0.0f ? FormatToggleText(multiplierValue, toggle.Item2.Id == "NF") : "";
+                    SetMultiplierText(toggle.Item1, multiplierValue != 0.0f ? FormatToggleText(multiplierValue, toggle.Item2.Id == "NF") : "");
                 }
             }
 
@@ -159,11 +158,20 @@ namespace BeatLeader.DataManager {
         private const string PositiveColor = "#00FF77";
         private const string MultiplierColor = "#00FFFF";
 
+        private static void SetMultiplierText(GameplayModifierToggle toggle, string text) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var title = Localization.Get(toggle.gameplayModifier.modifierNameLocalizationKey);
+            toggle._nameText.text = text.Length == 0 ? title : $"{title}\n<size=80%>{text}</size>";
+#else
+            toggle._multiplierText.text = text;
+#endif
+        }
+
         private static string FormatToggleText(float multiplier, bool multiplierConditionallyValid) {
             bool isPositive = multiplier > 0f;
-            string text = isPositive ? string.Format(Localization.Instance.SelectedCultureInfo, "+{0:P0}", multiplier) : string.Format(Localization.Instance.SelectedCultureInfo, "{0:P0}", multiplier);
+            string text = string.Format(ModifiersUtils.Culture, isPositive ? "+{0:P0}" : "{0:P0}", multiplier);
             if (multiplierConditionallyValid) {
-                text = string.Format(Localization.Instance.SelectedCultureInfo, "+{0:P0} / {1}", 0, text);
+                text = string.Format(ModifiersUtils.Culture, "+{0:P0} / {1}", 0, text);
             }
             return $"<color={(isPositive ? PositiveColor : MultiplierColor)}>{text}</color>";
         }

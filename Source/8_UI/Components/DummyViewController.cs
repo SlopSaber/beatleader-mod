@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using System;
 using HMUI;
 using IPA.Utilities;
 using UnityEngine;
@@ -44,3 +45,4 @@ namespace BeatLeader.Components {
         }
     }
 }
+#endif

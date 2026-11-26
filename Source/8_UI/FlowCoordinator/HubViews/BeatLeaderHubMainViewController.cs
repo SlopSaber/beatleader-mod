@@ -35,10 +35,7 @@ namespace BeatLeader.UI.Hub {
                 OnClick = () => {
                     beforePresent?.Invoke();
 
-                    _beatLeaderHubFlowCoordinator.PresentFlowCoordinator(
-                        flowCoordinator,
-                        animationDirection: AnimationDirection.Vertical
-                    );
+                    FlowPresentation.PresentVertical(_beatLeaderHubFlowCoordinator, flowCoordinator);
                 },
                 Children = {
                     // Icon

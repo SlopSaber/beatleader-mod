@@ -1,10 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using BeatLeader.Models;
 using ModifiersCore;
 
 namespace BeatLeader.Utils {
     internal static class ModifiersUtils {
+        internal static CultureInfo Culture =>
+#if LEGATO_BEFORE_MULTIPLAYER
+            CultureInfo.CurrentCulture;
+#else
+            Localization.Instance.SelectedCultureInfo;
+#endif
+
         // BFS and BSF have their own ratings, but take the FS and SF multipliers
         private static readonly Dictionary<string, string> multiplierIds = new() {
             { "BFS", "FS" },

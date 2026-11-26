@@ -171,7 +171,7 @@ namespace BeatLeader.Interop {
             );
 
             tb.AddDefaultConstructor();
-            tb.AddTransformerPluginImplementation(displayedName);
+            tb.AddTransformerPluginImplementation(displayedName, transformerPluginInterface);
             tb.AddFilterImplementation(getValueForMethodInfo);
 
             return tb.CreateType();
@@ -197,7 +197,7 @@ namespace BeatLeader.Interop {
             );
 
             tb.AddDefaultConstructor();
-            tb.AddTransformerPluginImplementation(displayedName);
+            tb.AddTransformerPluginImplementation(displayedName, transformerPluginInterface);
             tb.AddSorterImplementation(getValueForMethodInfo, buildLegendMethodInfo);
 
             return tb.CreateType();
@@ -209,17 +209,19 @@ namespace BeatLeader.Interop {
 
         private static void AddTransformerPluginImplementation(
             this TypeBuilder typeBuilder,
-            string displayedName
+            string displayedName,
+            Type transformerPluginInterface
         ) {
             typeBuilder.AddConstantGetOnlyProperty("name", displayedName);
             typeBuilder.AddConstantGetOnlyProperty("visible", true);
 
-            //ContextSwitch()
-            var prepareIL = typeBuilder.DefineMethod(
-                "ContextSwitch", MethodAttributes.Public | MethodAttributes.Virtual,
-                typeof(void), new[] { typeof(SelectLevelCategoryViewController.LevelCategory), typeof(NativeSongPack) }
-            ).GetILGenerator();
-            prepareIL.Emit(OpCodes.Ret);
+            var contextSwitch = transformerPluginInterface.GetMethod("ContextSwitch");
+            if (contextSwitch == null) return;
+            var parameters = contextSwitch.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
+            var implementation = typeBuilder.DefineMethod(
+                contextSwitch.Name, MethodAttributes.Public | MethodAttributes.Virtual, typeof(void), parameters);
+            implementation.GetILGenerator().Emit(OpCodes.Ret);
+            typeBuilder.DefineMethodOverride(implementation, contextSwitch);
         }
 
         #endregion

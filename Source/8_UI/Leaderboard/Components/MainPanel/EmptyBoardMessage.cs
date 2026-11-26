@@ -1,5 +1,8 @@
 ﻿using BeatLeader.API;
 using BeatLeader.WebRequests;
+#if LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Utils;
+#endif
 using BeatSaberMarkupLanguage.Attributes;
 using JetBrains.Annotations;
 using ModestTree;
@@ -65,7 +68,11 @@ namespace BeatLeader.Components {
             SetText(
                 BadNewsColor,
                 "Oops!",
+#if LEGATO_BEFORE_MULTIPLAYER
+                reason.IsEmpty() ? DefaultErrorMessage : FormatUtils.TruncateEllipsis(reason, 50)
+#else
                 reason.IsEmpty() ? DefaultErrorMessage : reason.Truncate(50, true)
+#endif
             );
             FadeIn();
         }

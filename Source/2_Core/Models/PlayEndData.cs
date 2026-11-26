@@ -4,6 +4,12 @@ using LevelEndAction = LevelCompletionResults.LevelEndAction;
 
 namespace BeatLeader.Models {
     public class PlayEndData {
+#if LEGATO_BEFORE_MULTIPLAYER
+        private const LevelEndStateType Incomplete = LevelEndStateType.None;
+#else
+        private const LevelEndStateType Incomplete = LevelEndStateType.Incomplete;
+#endif
+
         private readonly LevelEndType _endType;
         private readonly float _time;
 
@@ -23,9 +29,9 @@ namespace BeatLeader.Models {
         private readonly Dictionary<(LevelEndStateType, LevelEndAction), LevelEndType> _types = new() {
             { ( LevelEndStateType.Failed    , LevelEndAction.Restart ), LevelEndType.Fail    }, // level failed, autorestart option enabled
             { ( LevelEndStateType.Failed    , LevelEndAction.None    ), LevelEndType.Fail    }, // level failed
-            { ( LevelEndStateType.Incomplete, LevelEndAction.Restart ), LevelEndType.Restart }, // restart level (from pause, etc)
-            { ( LevelEndStateType.Incomplete, LevelEndAction.Quit    ), LevelEndType.Quit    }, // exit to menu (from pause, etc)
-            { ( LevelEndStateType.Incomplete, LevelEndAction.None    ), LevelEndType.Quit    }, // MP disconnect/ Give up
+            { ( Incomplete, LevelEndAction.Restart ), LevelEndType.Restart }, // restart level (from pause, etc)
+            { ( Incomplete, LevelEndAction.Quit    ), LevelEndType.Quit    }, // exit to menu (from pause, etc)
+            { ( Incomplete, LevelEndAction.None    ), LevelEndType.Quit    }, // MP disconnect/ Give up
             { ( LevelEndStateType.Cleared   , LevelEndAction.None    ), LevelEndType.Clear   }, // success level end
         };
 

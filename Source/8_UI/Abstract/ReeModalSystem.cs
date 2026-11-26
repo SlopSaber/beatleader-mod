@@ -232,7 +232,11 @@ namespace BeatLeader {
             if (touchable != null) touchable.enabled = false;
             var area = _container.GetComponent<ImageView>();
             if (area != null) area.raycastTarget = true;
+#if LEGATO_BEFORE_MULTIPLAYER
+            _modalView._blockerClickedEvent += OnBlockerClicked;
+#else
             _modalView.blockerClickedEvent += OnBlockerClicked;
+#endif
         }
 
         private void OnBlockerClicked() {
@@ -247,7 +251,9 @@ namespace BeatLeader {
                     _modalView.transform.SetParent(Content.transform, false);
                     _modalView._viewIsValid = false;
                 }
+#if !LEGATO_BEFORE_MULTIPLAYER
                 _modalView._animateParentCanvas = true;
+#endif
                 _modalView.Show(animated, true);
             }
             FadeLeaderboardViews();

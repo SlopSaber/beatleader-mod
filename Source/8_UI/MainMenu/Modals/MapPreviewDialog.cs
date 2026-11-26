@@ -125,6 +125,13 @@ namespace BeatLeader.UI.MainMenu {
         private static void OpenMap(BeatmapLevel? map, MapPreviewDialog? dialog) {
             if (map == null) return;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            var key = Legato.Beatmaps.NativeLevelAccess.LoadedKeys(map).FirstOrDefault();
+            var menu = FindObjectOfType<MainFlowCoordinator>();
+            if (key == null || menu == null) return;
+            dialog?.Close();
+            Legato.UI.NativeLevelSelection.OpenLevel(menu, SongCore.Loader.CustomLevelsPack, map, key);
+#else
             var key = Legato.Beatmaps.NativeLevelAccess.LoadedKeys(map).First();
             var x = Legato.UI.NativeLevelSelection.State(
                 SelectLevelCategoryViewController.LevelCategory.All,
@@ -141,6 +148,7 @@ namespace BeatLeader.UI.MainMenu {
 
             (GameObject.Find("SoloButton") ?? GameObject.Find("Wrapper/BeatmapWithModifiers/BeatmapSelection/EditButton"))
                 ?.GetComponent<NoTransitionsButton>()?.onClick.Invoke();
+#endif
         }
 
         #endregion
@@ -190,7 +198,11 @@ namespace BeatLeader.UI.MainMenu {
                     if (Legato.Unity.WebRequestCompatibility.IsSuccess(www)) {
                         _previewClip = DownloadHandlerAudioClip.GetContent(www);
                         if (_previewClip != null && _songPreviewPlayer != null) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                            _songPreviewPlayer.CrossfadeTo(_previewClip, 1f, _previewClip.length);
+#else
                             _songPreviewPlayer.CrossfadeTo(_previewClip, 0, 1, _previewClip.length, null);
+#endif
                         }
                     }
                 }

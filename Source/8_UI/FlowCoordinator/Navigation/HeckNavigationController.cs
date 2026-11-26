@@ -48,7 +48,11 @@ namespace BeatLeader {
                 level.Key,
                 level.Level,
                 null,
+#if LEGATO_BEFORE_MULTIPLAYER
+                GameplayModifiers.defaultModifiers,
+#else
                 GameplayModifiers.noModifiers,
+#endif
                 _playerDataModel.playerData.playerSpecificSettings
             );
 

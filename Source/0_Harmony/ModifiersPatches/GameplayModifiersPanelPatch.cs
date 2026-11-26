@@ -22,8 +22,10 @@ namespace BeatLeader {
         [UsedImplicitly]
         private static void Postfix(
             GameplayModifiersPanelController __instance,
+#if !LEGATO_BEFORE_MULTIPLAYER
             Color ____positiveColor,
             Color ____negativeColor,
+#endif
             GameplayModifiersModelSO ____gameplayModifiersModel,
             GameplayModifiers ____gameplayModifiers,
             TextMeshProUGUI ____totalMultiplierValueText,
@@ -33,19 +35,30 @@ namespace BeatLeader {
 
             if (!isPatchRequired || !hasModifiers) return;
             
-            List<GameplayModifierParamsSO> modifierParams = ____gameplayModifiersModel.CreateModifierParamsList(____gameplayModifiers);
+#if LEGATO_BEFORE_MULTIPLAYER
+            var modifierParams = ____gameplayModifiersModel.GetModifierParams(____gameplayModifiers);
+#else
+            var modifierParams = ____gameplayModifiersModel.CreateModifierParamsList(____gameplayModifiers);
+#endif
             float totalMultiplier = 1;
 
             foreach (var param in modifierParams) {
+#if !LEGATO_BEFORE_MULTIPLAYER
                 if (param.multiplierConditionallyValid) continue; // for now only NoFail being ignored
+#endif
 
                 if (!ModifierUtils.TryGetBaseModifierIdBySerializedName(param.modifierNameLocalizationKey, out var key)) {
                     key = param.modifierNameLocalizationKey;
                 }
     
-                if (ModifiersMap != null && ModifiersMap.ContainsKey(key.ToLower())) {
-                    totalMultiplier += ModifiersMap[key.ToLower()];
+                if (ModifiersMap != null && ModifiersMap.TryGetValue(key.ToLowerInvariant(), out var multiplier)) {
+                    totalMultiplier += multiplier;
                 }
+#if LEGATO_BEFORE_MULTIPLAYER
+                else {
+                    totalMultiplier += param.multiplier;
+                }
+#endif
             }
 
             // Custom modifiers are not in the base-game params
@@ -57,13 +70,19 @@ namespace BeatLeader {
 
             if (totalMultiplier < 0) totalMultiplier = 0; // thanks Beat Games for Zen mode -1000%
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            ____totalMultiplierValueText.text = string.Format(ModifiersUtils.Culture, "{0:F2}x", totalMultiplier);
+#else
             var color = (totalMultiplier >= 1f) ? ____positiveColor : ____negativeColor;
-            ____totalMultiplierValueText.text = string.Format(Localization.Instance.SelectedCultureInfo, "{0:P0}", totalMultiplier);
+            ____totalMultiplierValueText.text = string.Format(ModifiersUtils.Culture, "{0:P0}", totalMultiplier);
             ____totalMultiplierValueText.color = color;
+#endif
 
             var rank = ModifiersUtils.GetRankForMultiplier(totalMultiplier);
             ____maxRankValueText.text = rank;
+#if !LEGATO_BEFORE_MULTIPLAYER
             ____maxRankValueText.color = color;
+#endif
             
             ModifiersChangedEvent?.Invoke(____gameplayModifiers);
         }

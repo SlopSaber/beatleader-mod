@@ -68,7 +68,11 @@ namespace BeatLeader.UI.Hub {
                     SetTitle(_originalTitle);
                     return;
                 }
+#if LEGATO_BEFORE_MULTIPLAYER
+                if (_mainViewController._isInTransition) return;
+#else
                 if (_mainViewController.isInTransition) return;
+#endif
                 FlowPresentation.DismissVertical(_parentFlowCoordinator, _dummyFlowCoordinator);
                 Dismiss();
             }

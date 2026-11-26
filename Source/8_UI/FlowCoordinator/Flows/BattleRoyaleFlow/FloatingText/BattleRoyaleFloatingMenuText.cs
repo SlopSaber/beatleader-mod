@@ -48,7 +48,9 @@ namespace BeatLeader.UI.Hub {
         protected override void OnInitialize() {
             BeatSaberUtils.AddCanvas(this);
             
+#if !LEGATO_HMUI_PLAIN_TMP
             Content.AddComponent<CurvedCanvasSettings>();
+#endif
             ContentTransform.localScale = Vector3.one * 0.02f;
             
             var floating = Content.AddComponent<FloatingObject>();

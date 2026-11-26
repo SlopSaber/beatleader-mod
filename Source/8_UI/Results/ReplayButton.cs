@@ -22,6 +22,7 @@ namespace BeatLeader.Components{
         [UIComponent("replay-button")]
         private readonly Button _button = null!;
 
+#if !LEGATO_HMUI_PLAIN_TMP
         private ImageView _backgroundImage = null!;
         private ImageView _foregroundImage = null!;
 
@@ -38,6 +39,7 @@ namespace BeatLeader.Components{
             _foregroundImage.SetField("_skew", _backgroundImage.skew);
             _foregroundImage.__Refresh();
         }
+#endif
 
         [UIAction("replay-button-clicked"), UsedImplicitly]
         private void HandleReplayButtonClicked() {

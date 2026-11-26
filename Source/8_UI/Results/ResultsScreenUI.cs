@@ -289,13 +289,21 @@ namespace BeatLeader.ViewControllers {
         private void SetupBanner(ResultsViewController results, DanceDreadSummary? dread) {
             RestoreBanner();
             if (dread == null) return;
+#if LEGATO_BEFORE_MULTIPLAYER
+            OverrideBanner(results._failedPanel, "DIED", "RESULTS_LEVEL_FAILED");
+            OverrideBanner(results._clearedPanel, "SURVIVED", "TITLE_LEVEL_CLEARED");
+#else
             OverrideBanner(results._failedBannerGo, "DIED");
             OverrideBanner(results._clearedBannerGo, "SURVIVED");
+#endif
         }
 
-        private void OverrideBanner(GameObject? banner, string text) {
+        private void OverrideBanner(GameObject? banner, string text, string? localizedKey = null) {
             if (banner == null) return;
             foreach (var label in banner.GetComponentsInChildren<TMP_Text>(true)) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                if (!string.Equals(label.GetComponent<LocalizedTextMeshProUGUI>()?.Key, localizedKey, StringComparison.Ordinal)) continue;
+#endif
                 var localizer = label.GetComponents<Behaviour>().FirstOrDefault(x => x.GetType().Name.StartsWith("Localized"));
                 if (localizer != null) localizer.enabled = false;
                 _overriddenBannerTexts.Add((label, label.text, localizer));

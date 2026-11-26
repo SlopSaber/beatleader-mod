@@ -16,8 +16,11 @@ namespace BeatLeader.UI.Hub {
 
         #region RootFlowCoordinator
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         [HarmonyPatch]
+#endif
         private class RootFlowCoordinator : BeatLeaderFlowBase {
+#if !LEGATO_BEFORE_MULTIPLAYER
             #region Patch
 
             [HarmonyPatch(typeof(FlowCoordinator), "PresentFlowCoordinator"), HarmonyPostfix]
@@ -67,6 +70,9 @@ namespace BeatLeader.UI.Hub {
                 UnbindKeyboard(_screenSystem);
             }
 
+            #endregion
+#endif
+
             public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
                 if (firstActivation) {
                     var emptyViewController = BeatSaberUI.CreateViewController<ViewController>();
@@ -77,7 +83,6 @@ namespace BeatLeader.UI.Hub {
                 }
             }
 
-            #endregion
         }
 
         #endregion
@@ -91,7 +96,9 @@ namespace BeatLeader.UI.Hub {
         private void Awake() {
             SetupScreenSystem();
             var rootCoordinator = BeatSaberUI.CreateFlowCoordinator<RootFlowCoordinator>();
+#if !LEGATO_BEFORE_MULTIPLAYER
             rootCoordinator.Setup(gameObject, _originalHierarchyManager.gameObject);
+#endif
             FlowCoordinator = rootCoordinator;
         }
 

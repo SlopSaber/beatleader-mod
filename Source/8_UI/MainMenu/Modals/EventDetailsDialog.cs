@@ -63,6 +63,11 @@ namespace BeatLeader.UI.MainMenu {
 
                     var playlist = PlaylistsLibInterop.TryFindPlaylist(filename);
                     if (playlist != null) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                        Close();
+                        var menu = FindObjectOfType<MainFlowCoordinator>();
+                        if (menu != null) Legato.UI.NativeLevelSelection.OpenPack(menu, playlist);
+#else
                         BeatmapKey beatmapKey = default;
                         var x = Legato.UI.NativeLevelSelection.State(
                             SelectLevelCategoryViewController.LevelCategory.CustomSongs,
@@ -73,6 +78,7 @@ namespace BeatLeader.UI.MainMenu {
                         Close();
                         (GameObject.Find("SoloButton") ?? GameObject.Find("Wrapper/BeatmapWithModifiers/BeatmapSelection/EditButton"))
 				        ?.GetComponent<NoTransitionsButton>()?.onClick.Invoke();
+#endif
                     }
                 }
 
