@@ -8,7 +8,7 @@ using BeatLeader.Models;
 #if !LEGATO_BUILT_IN_RENDERING
 using UnityEngine.Rendering.Universal;
 #endif
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
 using UnityEngine.SpatialTracking;
 #endif
 
@@ -93,7 +93,7 @@ namespace BeatLeader.Replayer {
                 camera.stereoTargetEye = StereoTargetEyeMask.None;
                 camera.fieldOfView = 90;
             } else {
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
                 var trackedPoseDriver = camera.gameObject.AddComponent<TrackedPoseDriver>();
                 trackedPoseDriver.SetPoseSource(TrackedPoseDriver.DeviceType.GenericXRDevice, TrackedPoseDriver.TrackedPose.Center);
                 trackedPoseDriver.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;

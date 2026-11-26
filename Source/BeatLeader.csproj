@@ -448,7 +448,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.38" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.122" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.183" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>
     <BeatLeaderLegacyAssetBundle Condition="'$(BeatLeaderLegacyAssetBundle)' == '' AND '$(LegatoTargetVersion)' == '1.11.1'">$(MSBuildProjectDirectory)\obj\LegatoAssets\1.11.1\asset_bundle</BeatLeaderLegacyAssetBundle>

@@ -1,19 +1,25 @@
+#if LEGATO_BEFORE_MULTIPLAYER || BEAT_SABER_1_29_0
+#define LEGACY_XR_RUNTIME
+#endif
+
+using UnityEngine;
+#if !LEGACY_XR_RUNTIME
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 using UnityEngine.XR;
-#if !BEAT_SABER_1_29_0
 using UnityEngine.XR.OpenXR.Features.Interactions;
-#endif
 using InputDevice = UnityEngine.XR.InputDevice;
+#endif
 
 namespace BeatLeader.EyeTracking {
     internal static class OpenXREyeGaze {
+#if !LEGACY_XR_RUNTIME
         private static readonly InputFeatureUsage<InputTrackingState> gazeTrackingState = new("gazeTrackingState");
         private static readonly List<InputDevice> devices = new();
         private static readonly AngularVelocityYawEstimator angularVelocityYaw = new();
         private static InputDevice _eyeDevice;
         private static InputDevice _headDevice;
+#endif
 
         public static bool IsActive { get; private set; }
 
@@ -29,11 +35,10 @@ namespace BeatLeader.EyeTracking {
         }
 
         public static bool TryGetGaze(out Vector3 direction) {
-#if BEAT_SABER_1_29_0
             direction = default;
+#if LEGACY_XR_RUNTIME
             return false;
 #else
-            direction = default;
             if (!IsActive || !TryGetDevices(out var eye, out var head)) return false;
             if (!eye.TryGetFeatureValue(gazeTrackingState, out var trackingState) || (trackingState & InputTrackingState.Rotation) == 0) return false;
 
@@ -56,6 +61,7 @@ namespace BeatLeader.EyeTracking {
 #endif
         }
 
+#if !LEGACY_XR_RUNTIME
         private static Quaternion Extrapolate(Quaternion rotation, Vector3 angularVelocity, float seconds) {
             var degrees = angularVelocity.magnitude * seconds * Mathf.Rad2Deg;
             return degrees > 0f ? Quaternion.AngleAxis(degrees, angularVelocity.normalized) * rotation : rotation;
@@ -71,6 +77,7 @@ namespace BeatLeader.EyeTracking {
             head = _headDevice;
             return eye.isValid && head.isValid;
         }
+#endif
 
         public static string GetStatusText() {
             if (!IsActive) return "<color=#FF8888>unavailable</color>";

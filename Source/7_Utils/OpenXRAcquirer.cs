@@ -86,6 +86,14 @@ namespace BeatLeader.Utils {
         public static string? SystemName { get; private set; }
 
         public static void Init() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var model = UnityEngine.XR.XRDevice.isPresent ? UnityEngine.XR.XRDevice.model : null;
+            SystemName = string.IsNullOrWhiteSpace(model) ? null : model;
+            if (UnityEngine.XR.XRSettings.loadedDeviceName == "OpenVR" &&
+                (SystemName == null || SystemName.IndexOf("pico", StringComparison.OrdinalIgnoreCase) < 0)) {
+                SteamVRSettings.UpdateAsync();
+            }
+#else
             try {
                 var res = InitInternal();
                 if (SystemName?.ToLower().Contains("pico") != true) {
@@ -102,6 +110,7 @@ namespace BeatLeader.Utils {
             } catch (Exception ex) {
                 Plugin.Log.Critical(ex);
             }
+#endif
         }
 
         private static XrResult InitInternal() {
