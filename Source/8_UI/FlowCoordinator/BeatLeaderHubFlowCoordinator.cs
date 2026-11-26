@@ -7,7 +7,7 @@ using HMUI;
 using Zenject;
 
 namespace BeatLeader {
-    internal class BeatLeaderHubFlowCoordinator : FlowCoordinator {
+    internal class BeatLeaderHubFlowCoordinator : BeatLeaderFlowBase {
         [Inject] private readonly MainFlowCoordinator _mainFlowCoordinator = null!;
         [Inject] private readonly SoloFreePlayFlowCoordinator _soloFlowCoordinator = null!;
         [Inject] private readonly BeatLeaderHubMainViewController _hubMainViewController = null!;

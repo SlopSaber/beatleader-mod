@@ -5,7 +5,7 @@ using Reactive.BeatSaber;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class LevelSelectionFlowCoordinator : FlowCoordinator {
+    internal class LevelSelectionFlowCoordinator : BeatLeaderFlowBase {
         #region Injection
 
         [Inject] private readonly LevelSelectionViewController _levelSelectionViewController = null!;

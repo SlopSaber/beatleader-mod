@@ -17,7 +17,7 @@ namespace BeatLeader.UI.Hub {
         #region RootFlowCoordinator
 
         [HarmonyPatch]
-        private class RootFlowCoordinator : FlowCoordinator {
+        private class RootFlowCoordinator : BeatLeaderFlowBase {
             #region Patch
 
             [HarmonyPatch(typeof(FlowCoordinator), "PresentFlowCoordinator"), HarmonyPostfix]

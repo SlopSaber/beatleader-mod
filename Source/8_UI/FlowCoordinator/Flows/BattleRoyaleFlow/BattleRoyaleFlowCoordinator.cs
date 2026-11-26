@@ -11,14 +11,14 @@ using Reactive.Components;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class BattleRoyaleFlowCoordinator : FlowCoordinator, IBattleRoyaleHost {
+    internal class BattleRoyaleFlowCoordinator : BeatLeaderFlowBase, IBattleRoyaleHost {
         #region AlternativeFlowCoordinator
 
         /// <summary>
         /// Actual FlowCoordinator which is used in the BeatLeaderMiniScreenSystem.
         /// BattleRoyaleFlowCoordinator behaves just like an adapter between two screen systems
         /// </summary>
-        private class AlternativeFlowCoordinator : FlowCoordinator {
+        private class AlternativeFlowCoordinator : BeatLeaderFlowBase {
             private new FlowCoordinator _parentFlowCoordinator = null!;
             private FlowCoordinator _alternativeParentFlowCoordinator = null!;
             private FlowCoordinator _dummyFlowCoordinator = null!;
@@ -48,17 +48,11 @@ namespace BeatLeader.UI.Hub {
             }
 
             public void Present() {
-                _alternativeParentFlowCoordinator.PresentFlowCoordinator(
-                    this,
-                    animationDirection: ViewController.AnimationDirection.Vertical
-                );
+                FlowPresentation.PresentVertical(_alternativeParentFlowCoordinator, this);
             }
 
             public void Dismiss() {
-                _alternativeParentFlowCoordinator.DismissFlowCoordinator(
-                    this,
-                    animationDirection: ViewController.AnimationDirection.Vertical
-                );
+                FlowPresentation.DismissVertical(_alternativeParentFlowCoordinator, this);
             }
 
             public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
@@ -75,10 +69,7 @@ namespace BeatLeader.UI.Hub {
                     return;
                 }
                 if (_mainViewController.isInTransition) return;
-                _parentFlowCoordinator.DismissFlowCoordinator(
-                    _dummyFlowCoordinator,
-                    animationDirection: ViewController.AnimationDirection.Vertical
-                );
+                FlowPresentation.DismissVertical(_parentFlowCoordinator, _dummyFlowCoordinator);
                 Dismiss();
             }
         }

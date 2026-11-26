@@ -7,7 +7,7 @@ using Reactive;
 using UnityEngine;
 
 namespace BeatLeader.UI.MainMenu {
-    internal class BeatLeaderNewsViewController : ViewController {
+    internal class BeatLeaderNewsViewController : BeatLeaderViewBase {
         #region Setup
 
         private NewsViewPanel _newsPanel = null!;

@@ -5,7 +5,7 @@ using UnityEngine;
 using Screen = HMUI.Screen;
 
 namespace BeatLeader.Components {
-    internal class DummyViewController : ViewController {
+    internal class DummyViewController : BeatLeaderViewBase {
         protected Transform? _originalParent;
         protected Screen? _originalScreen;
         protected ViewController? _originalParentController;

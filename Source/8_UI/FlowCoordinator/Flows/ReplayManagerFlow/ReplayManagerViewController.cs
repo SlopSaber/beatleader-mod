@@ -11,7 +11,7 @@ using CollectionExtensions = Reactive.CollectionExtensions;
 
 namespace BeatLeader.UI.Hub {
     [HarmonyPatch]
-    internal class ReplayManagerViewController : ViewController {
+    internal class ReplayManagerViewController : BeatLeaderViewBase {
         #region Injection
 
         [Inject] private readonly ReplayerMenuLoader _replayerLoader = null!;

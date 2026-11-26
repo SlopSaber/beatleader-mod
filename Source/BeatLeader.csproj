@@ -440,15 +440,18 @@
     <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
     <LegatoEnablePlatformAuthentication>true</LegatoEnablePlatformAuthentication>
     <LegatoEnableAppBindings>true</LegatoEnableAppBindings>
+    <LegatoEnableLegacyViewLifecycle Condition="'$(LegatoTargetVersion)' == '1.11.1'">true</LegatoEnableLegacyViewLifecycle>
     <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
     <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
     <LegatoManifestResourceName>BeatLeader.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.38" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.38" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.122" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
   <PropertyGroup>
+    <BeatLeaderLegacyAssetBundle Condition="'$(BeatLeaderLegacyAssetBundle)' == '' AND '$(LegatoTargetVersion)' == '1.11.1'">$(MSBuildProjectDirectory)\obj\LegatoAssets\1.11.1\asset_bundle</BeatLeaderLegacyAssetBundle>
     <BeatLeaderLegacyAssetBundle Condition="'$(BeatLeaderLegacyAssetBundle)' == ''">$(MSBuildProjectDirectory)\obj\LegatoAssets\1.29.1\asset_bundle</BeatLeaderLegacyAssetBundle>
   </PropertyGroup>
   <ItemGroup>

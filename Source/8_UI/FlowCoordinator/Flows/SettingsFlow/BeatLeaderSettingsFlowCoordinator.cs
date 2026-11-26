@@ -2,7 +2,7 @@ using HMUI;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class BeatLeaderSettingsFlowCoordinator : FlowCoordinator {
+    internal class BeatLeaderSettingsFlowCoordinator : BeatLeaderFlowBase {
         [Inject] private readonly BeatLeaderSettingsViewController _settingsViewController = null!;
         [Inject] private readonly BeatLeaderHubFlowCoordinator _beatLeaderHubFlowCoordinator = null!;
 
@@ -14,10 +14,7 @@ namespace BeatLeader.UI.Hub {
         }
 
         public override void BackButtonWasPressed(ViewController viewController) {
-            _beatLeaderHubFlowCoordinator.DismissFlowCoordinator(
-                this,
-                animationDirection: ViewController.AnimationDirection.Vertical
-            );
+            FlowPresentation.DismissVertical(_beatLeaderHubFlowCoordinator, this);
         }
     }
 }

@@ -3,7 +3,7 @@ using HMUI;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class ReplayManagerFlowCoordinator : FlowCoordinator {
+    internal class ReplayManagerFlowCoordinator : BeatLeaderFlowBase {
         [Inject] private readonly ReplayManagerViewController _replayManagerViewController = null!;
 
         public void NavigateToReplay(IReplayHeader header) {
@@ -18,9 +18,7 @@ namespace BeatLeader.UI.Hub {
         }
 
         public override void BackButtonWasPressed(ViewController viewController) {
-            _parentFlowCoordinator.DismissFlowCoordinator(
-                this, animationDirection: ViewController.AnimationDirection.Vertical
-            );
+            FlowPresentation.DismissVertical(_parentFlowCoordinator, this);
         }
     }
 }
