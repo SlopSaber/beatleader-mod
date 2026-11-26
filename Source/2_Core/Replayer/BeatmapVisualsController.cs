@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using System.Collections.Generic;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using IPA.Utilities;
@@ -200,3 +201,4 @@ namespace BeatLeader.Replayer {
         #endregion
     }
 }
+#endif

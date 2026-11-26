@@ -16,7 +16,7 @@ namespace BeatLeader.Interop {
         public static bool IsInitialized { get; private set; }
 
         public static bool Enabled {
-            get => IsInitialized && _pluginConfigEnabledProperty.GetValue(PluginConfig) != null;
+            get => IsInitialized && _pluginConfigEnabledProperty.GetValue(PluginConfig) is true;
             set {
                 if (!IsInitialized) return;
                 _pluginConfigEnabledProperty.SetValue(PluginConfig, value);

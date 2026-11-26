@@ -61,7 +61,6 @@ namespace BeatLeader.Replayer {
             return match is not { } cut || cut.eventType is NoteEvent.NoteEventType.Miss || cut.CutTime >= SongTime;
         }
 
-#if !LEGATO_BEFORE_MULTIPLAYER
         protected override bool TryGetHeadPose(float time, out Pose pose) {
             var frames = _playersManager.PrimaryPlayer.Replay.PlayerMovementFrames;
             int low = 0, high = frames.Count;
@@ -79,7 +78,6 @@ namespace BeatLeader.Replayer {
             pose = previous.headPose.Lerp(next.headPose, (time - previous.time) / (next.time - previous.time));
             return true;
         }
-#endif
 
         private void LateUpdate() {
             if (_songReachedReplayEnd || SongTime < ReplayEndTime) return;

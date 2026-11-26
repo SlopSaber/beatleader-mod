@@ -7,8 +7,12 @@ using BeatLeader.Models.AbstractReplay;
 
 namespace BeatLeader.Replayer {
     internal class ReplayerExtraObjectsProvider : MonoBehaviour {
+#if LEGATO_BEFORE_MULTIPLAYER
+        [Inject] private readonly PlayerController _playerController = null!;
+#else
         [Inject] private readonly PlayerTransforms _playerTransforms = null!;
         [Inject] private readonly ReplayLaunchData _launchData = null!;
+#endif
         [FirstResource]
         private readonly MainSystemInit _mainSystemInit = null!;
 
@@ -18,6 +22,9 @@ namespace BeatLeader.Replayer {
         public Transform ReplayerCore => transform;
         public Transform ReplayerCenterAdjust { get; private set; } = null!;
         public Transform VRGameCore => _origin;
+#if LEGATO_BEFORE_MULTIPLAYER
+        public Transform ReplayPoseOrigin => Legato.XR.ManualVrControl.PoseOrigin(_playerController);
+#else
         public Transform ReplayPoseOrigin {
             get {
                 if (UsesLegacyPseudoLocalPoses) {
@@ -46,6 +53,7 @@ namespace BeatLeader.Replayer {
                 return isLegacy;
             }
         }
+#endif
 
         private Vector3 _posOffset;
         private Quaternion _rotOffset;

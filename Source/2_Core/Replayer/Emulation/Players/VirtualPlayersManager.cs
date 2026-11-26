@@ -12,7 +12,12 @@ namespace BeatLeader.Replayer.Emulation {
         #region Injection
 
         [Inject] private readonly IVirtualPlayerBodySpawner _bodySpawner = null!;
+#if LEGATO_BEFORE_MULTIPLAYER
+        [Inject] private readonly PlayerController _playerController = null!;
+        [Inject] private readonly ReplayerExtraObjectsProvider _extraObjects = null!;
+#else
         [Inject] private readonly PlayerTransforms _playerTransforms = null!;
+#endif
         [Inject] private readonly VirtualPlayer.Pool _virtualPlayersPool = null!;
         [Inject] private readonly ReplayLaunchData _launchData = null!;
 
@@ -62,6 +67,12 @@ namespace BeatLeader.Replayer.Emulation {
             }
         }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private void OnDestroy() {
+            _poseApplicator?.Restore();
+        }
+#endif
+
         #endregion
 
         #region Spawn & Despawn
@@ -94,6 +105,33 @@ namespace BeatLeader.Replayer.Emulation {
         #region Dummies
 
         private class PoseApplicator : IVirtualPlayerPoseReceiver {
+#if LEGATO_BEFORE_MULTIPLAYER
+            private readonly PlayerController _player;
+            private readonly ReplayerExtraObjectsProvider _extraObjects;
+            private readonly bool _wasOverridden;
+            private readonly Vector3 _originalHeadPosition;
+            private readonly Quaternion _originalHeadRotation;
+
+            public PoseApplicator(PlayerController player, ReplayerExtraObjectsProvider extraObjects) {
+                _player = player;
+                _extraObjects = extraObjects;
+                _wasOverridden = player._overrideHeadPos;
+                _originalHeadPosition = player.headPos;
+                _originalHeadRotation = player.headRot;
+            }
+
+            public void ApplyPose(Pose headPose, Pose leftHandPose, Pose rightHandPose) =>
+                Legato.XR.ManualVrControl.ApplyReplayHead(_player, _extraObjects.ReplayPoseOrigin, headPose);
+
+            public void Restore() {
+                if (_player == null) return;
+                if (_wasOverridden) {
+                    _player.OverrideHeadPos(_originalHeadPosition);
+                    _player._headRot = _originalHeadRotation;
+                }
+                _player._overrideHeadPos = _wasOverridden;
+            }
+#else
             private readonly Transform _head;
             private readonly Transform _leftHand;
             private readonly Transform _rightHand;
@@ -109,23 +147,30 @@ namespace BeatLeader.Replayer.Emulation {
                 _leftHand.SetLocalPose(leftHandPose);
                 _rightHand.SetLocalPose(rightHandPose);
             }
+#endif
         }
 
         private PoseApplicator _poseApplicator = null!;
 
         private void LoadDummyControllers() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _poseApplicator = new(_playerController, _extraObjects);
+#else
             _playerTransforms._headTransform = CreateDummyController();
             _playerTransforms._leftHandTransform = CreateDummyController();
             _playerTransforms._rightHandTransform = CreateDummyController();
 
             _poseApplicator = new(_playerTransforms);
+#endif
         }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private static Transform CreateDummyController() {
             var go = new GameObject("DummyController");
             go.AddComponent<VRController>().enabled = false;
             return go.transform;
         }
+#endif
 
         #endregion
     }

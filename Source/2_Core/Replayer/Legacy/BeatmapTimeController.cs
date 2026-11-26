@@ -16,6 +16,8 @@ namespace BeatLeader.Replayer {
         [Inject] private readonly NoteCutSoundEffectManager _sounds = null!;
         [Inject] private readonly BeatmapObjectCallbackController _callbacks = null!;
         [Inject] private readonly BeatmapObjectSpawnController _spawner = null!;
+        [Inject] private readonly PlayerController _player = null!;
+        [Inject] private readonly ReplayerExtraObjectsProvider _extraObjects = null!;
         [Inject] private readonly DiContainer _container = null!;
 
         private static BeatmapTimeController? _active;
@@ -67,6 +69,8 @@ namespace BeatLeader.Replayer {
                 HeckRewindInterop.NotifyRewind(_container);
                 HeckInterop.ResetAnimationsForSeek();
                 ChromaInterop.ResetForReplaySeek();
+                if (TryGetHeadPose(target, out var pose))
+                    Legato.XR.ManualVrControl.ApplyReplayHead(_player, _extraObjects.ReplayPoseOrigin, pose);
                 LegacyReplayCallbacks.Seek(_callbacks, _spawner, target, ShouldRespawnNote);
                 ChromaInterop.FinishReplaySeek(target);
                 SongWasRewoundEvent?.Invoke(target);
@@ -94,6 +98,11 @@ namespace BeatLeader.Replayer {
         }
 
         protected virtual bool ShouldRespawnNote(NoteData note) => true;
+
+        protected virtual bool TryGetHeadPose(float time, out Pose pose) {
+            pose = default;
+            return false;
+        }
 
         private static IEnumerator ClearTrails() {
             for (var i = 0; i < 2; i++) {

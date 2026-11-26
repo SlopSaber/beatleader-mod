@@ -1,4 +1,5 @@
-﻿using BeatLeader.Utils;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Utils;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -29,3 +30,4 @@ namespace BeatLeader.Replayer.Tweaking
         }
     }
 }
+#endif

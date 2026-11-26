@@ -68,10 +68,16 @@ namespace BeatLeader.Replayer {
 
         #region Camera Instantiation
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        [FirstResource(Name = "SmoothCamera", RequireActiveInHierarchy = true)]
+#else
         [FirstResource(ParentName = "LocalPlayerGameCore", RequireActiveInHierarchy = true)]
+#endif
         private SmoothCamera _smoothCamera = null!;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private readonly MainCamera _fakeCamera = new();
+#endif
         private MainCamera _originalCamera = null!;
 
         private Camera CreateCamera() {
@@ -106,10 +112,14 @@ namespace BeatLeader.Replayer {
         }
 
         private void PatchSmoothCamera() {
+#if LEGATO_BEFORE_MULTIPLAYER
+            _smoothCamera._mainCamera = Camera.gameObject.AddComponent<MainCamera>();
+#else
             _fakeCamera._camera = Camera;
             _fakeCamera._transform = Camera.transform;
 
             _smoothCamera._mainCamera = _fakeCamera;
+#endif
             _smoothCamera.gameObject.SetActive(true);
         }
 

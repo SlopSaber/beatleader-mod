@@ -1,4 +1,5 @@
-﻿using BeatLeader.Utils;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Utils;
 using JetBrains.Annotations;
 
 namespace BeatLeader.Replayer.Tweaking {
@@ -24,3 +25,4 @@ namespace BeatLeader.Replayer.Tweaking {
         }
     }
 }
+#endif

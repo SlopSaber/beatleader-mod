@@ -116,7 +116,11 @@ namespace BeatLeader.Installers {
             HeckRewindInterop.BindReLoader(Container);
 
             //Controllers
+#if LEGATO_BEFORE_MULTIPLAYER
+            Container.Bind(typeof(VirtualPlayerGameSabers), typeof(IDisposable)).To<VirtualPlayerGameSabers>().AsSingle();
+#else
             Container.Bind<VirtualPlayerGameSabers>().AsSingle();
+#endif
             Container.BindMemoryPool<VirtualPlayerAvatarBody, VirtualPlayerAvatarBody.Pool>().WithInitialSize(replaysCount - 1);
             Container.BindMemoryPool<VirtualPlayerBattleRoyaleSabers, VirtualPlayerBattleRoyaleSabers.Pool>().WithInitialSize(replaysCount - 1);
             Container.Bind<MenuControllersManager>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();

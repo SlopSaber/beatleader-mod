@@ -1,4 +1,5 @@
-﻿using BeatLeader.Models;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using BeatLeader.Models;
 using Zenject;
 
 namespace BeatLeader.Replayer.Tweaking {
@@ -22,3 +23,4 @@ namespace BeatLeader.Replayer.Tweaking {
         }
     }
 }
+#endif

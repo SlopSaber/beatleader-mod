@@ -16,7 +16,12 @@ namespace BeatLeader.Replayer.Tweaking {
         private readonly SaberBurnMarkArea _burnMarkArea;
         
         [FirstResource] 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private readonly VRPointer _pointer;
+        private bool _pointerWasEnabled;
+#else
         private readonly VRLaserPointer _pointer;
+#endif
 
         private AudioListener[] _disabledAudioListeners = Array.Empty<AudioListener>();
         private AudioListener _replayAudioListener;
@@ -27,7 +32,14 @@ namespace BeatLeader.Replayer.Tweaking {
         public override void Initialize() {
             this.LoadResources();
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (_pointer != null) {
+                _pointerWasEnabled = _pointer.enabled;
+                _pointer.enabled = !InputUtils.UsesFPFC && _pointerWasEnabled;
+            }
+#else
             _pointer.gameObject.SetActive(!InputUtils.UsesFPFC);
+#endif
             _burnMarkArea.gameObject.SetActive(!InputUtils.UsesFPFC);
             _mainCamera.gameObject.SetActive(false);
 
@@ -67,7 +79,11 @@ namespace BeatLeader.Replayer.Tweaking {
             }
 
             if (_pointer != null)
+#if LEGATO_BEFORE_MULTIPLAYER
+                _pointer.enabled = _pointerWasEnabled;
+#else
                 _pointer.gameObject.SetActive(true);
+#endif
 
             if (_burnMarkArea != null)
                 _burnMarkArea.gameObject.SetActive(true);

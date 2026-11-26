@@ -25,11 +25,13 @@ namespace BeatLeader.Replayer {
             this.LoadResources();
 
             var menuHandsTransform = _pauseMenuManager.transform.Find("MenuControllers");
+#if !LEGATO_BEFORE_MULTIPLAYER
             menuHandsTransform.gameObject.GetComponent<DeactivateAnimatorOnInputFocusCapture>().TryDestroy();
+#endif
             LeftHand = Instantiate(menuHandsTransform.Find("ControllerLeft")).GetComponent<VRController>();
             RightHand = Instantiate(menuHandsTransform.Find("ControllerRight")).GetComponent<VRController>();
 
-#if !BEAT_SABER_1_29_0
+#if !BEAT_SABER_1_29_0 && !LEGATO_BEFORE_MULTIPLAYER
             _diContainer.Inject(LeftHand._transformOffset);
             _diContainer.Inject(RightHand._transformOffset);
 #endif

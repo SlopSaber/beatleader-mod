@@ -28,13 +28,19 @@ namespace BeatLeader.Replayer.Tweaking {
             new InputSystemTweak(),
             new GarbageDisablerTweak(),
             new InteropsLoaderTweak(),
+#if !LEGATO_BEFORE_MULTIPLAYER
             new MethodsSilencerTweak(),
+#endif
             new RaycastBlockerTweak(),
             new RoomOffsetsTweak(),
+#if !LEGATO_BEFORE_MULTIPLAYER
             new ReplayFailTweak(),
+#endif
             new ReplayFinishTweak(),
             new JumpDistanceTweak(),
+#if !LEGATO_BEFORE_MULTIPLAYER
             new ScoringTweak(),
+#endif
 #if !BSIPA_MODS
             new SiraFPFCTweak()
 #endif
