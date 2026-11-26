@@ -1,7 +1,9 @@
 using System;
+#if !LEGATO_BEFORE_MULTIPLAYER
 using System.Collections.Generic;
 using System.Reflection;
 using BeatLeader.Core.Managers.NoteEnhancer;
+#endif
 using BeatLeader.Core.Managers.ReplayEnhancer;
 using BeatLeader.Models;
 using BeatLeader.Models.Replay;
