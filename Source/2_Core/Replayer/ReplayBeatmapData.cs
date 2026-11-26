@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System.Linq;
+#endif
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
 using UnityEngine;
@@ -8,7 +11,11 @@ namespace BeatLeader.Replayer {
     internal class ReplayBeatmapData : IInitializable, IReplayBeatmapData {
         #region Injection
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        [Inject] private readonly BeatmapData _beatmapData = null!;
+#else
         [Inject] private readonly IReadonlyBeatmapData _beatmapData = null!;
+#endif
 
         #endregion
 
@@ -77,16 +84,27 @@ namespace BeatLeader.Replayer {
 
         public void Initialize() {
             if (_isInitialized) return;
+#if LEGATO_BEFORE_MULTIPLAYER
+            var notes = _beatmapData.beatmapLinesData
+                .SelectMany(line => line.beatmapObjectsData)
+                .OfType<NoteData>()
+                .OrderBy(note => note.time);
+            _generatedNoteDatas.AddRange(notes);
+#else
             var beatmapItems = _beatmapData.allBeatmapDataItems;
             var noteDataList = CreateSortedNoteDataList(beatmapItems);
             _generatedNoteDatas.AddRange(noteDataList);
+#endif
             _isInitialized = true;
         }
 
         #endregion
 
-        #region MoteData Handling
+        #region Note Data
 
+        private readonly List<NoteData> _generatedNoteDatas = new();
+
+#if !LEGATO_BEFORE_MULTIPLAYER
         private class BeatmapDataItemsComparer : IComparer<BeatmapDataItem> {
             public int Compare(BeatmapDataItem left, BeatmapDataItem right) {
                 return left.time > right.time ? 1 : left.time < right.time ? -1 : 0;
@@ -94,7 +112,6 @@ namespace BeatLeader.Replayer {
         }
 
         private static readonly BeatmapDataItemsComparer beatmapItemsComparer = new();
-        private readonly List<NoteData> _generatedNoteDatas = new();
 
         private static IEnumerable<NoteData> CreateSortedNoteDataList(IEnumerable<BeatmapDataItem> items) {
             var result = new List<NoteData>();
@@ -136,6 +153,7 @@ namespace BeatLeader.Replayer {
                 }
             }
         }
+#endif
 
         #endregion
     }

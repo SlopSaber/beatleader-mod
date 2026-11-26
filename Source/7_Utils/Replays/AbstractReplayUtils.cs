@@ -3,7 +3,9 @@ using System.Linq;
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
 using UnityEngine;
+#if !LEGATO_BEFORE_MULTIPLAYER
 using static NoteData;
+#endif
 
 namespace BeatLeader.Utils {
     internal static class AbstractReplayUtils {
@@ -18,6 +20,9 @@ namespace BeatLeader.Utils {
         #region Playback
 
         public static NoteCutInfo SaturateNoteCutInfo(this NoteCutInfo cutInfo, NoteData data) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            return cutInfo;
+#else
             return new NoteCutInfo(
                 data,
                 cutInfo.speedOK,
@@ -39,10 +44,12 @@ namespace BeatLeader.Utils {
                 cutInfo.notePosition,
                 cutInfo.saberMovementData
             );
+#endif
         }
 
         #endregion
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         #region Calculation
 
         public static int CalculateScoreForNote(NoteEvent note, ScoringType scoringType) {
@@ -87,5 +94,6 @@ namespace BeatLeader.Utils {
         }
 
         #endregion
+#endif
     }
 }

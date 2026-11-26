@@ -1,11 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System.Linq;
+using Legato.Gameplay;
+#endif
 using BeatLeader.Models;
 using BeatLeader.Models.AbstractReplay;
 using BeatLeader.Utils;
 using Zenject;
+#if !LEGATO_BEFORE_MULTIPLAYER
 using static ScoreMultiplierCounter;
 using static BeatLeader.Utils.AbstractReplayUtils;
+#endif
 
 namespace BeatLeader.Replayer.Emulation {
     internal class ReplayScoreEventsProcessor : TickablePoolItem, IReplayScoreEventsProcessor {
@@ -59,7 +65,9 @@ namespace BeatLeader.Replayer.Emulation {
 
         public void Init(IReplay replay) {
             var scoreEvents = CalculateScoreEvents(replay);
+#if !LEGATO_BEFORE_MULTIPLAYER
             _scoreEvents.AddRange(scoreEvents);
+#endif
             _eventsProcessor = new(scoreEvents, static x => x.time);
             _eventsProcessor.EventDequeuedEvent += HandleScoreEventDequeued;
             _eventsProcessor.EventQueueAdjustStartedEvent += HandleQueueAdjustStarted;
@@ -70,14 +78,52 @@ namespace BeatLeader.Replayer.Emulation {
 
         #region Score Handling
 
+#if !LEGATO_BEFORE_MULTIPLAYER
         private readonly ScoreMultiplierCounter _multiplierCounter = new();
         private readonly LinkedList<ScoreEvent> _scoreEvents = new();
+#endif
 
         public override void Tick() {
             var time = _beatmapTimeController.SongTime;
             _eventsProcessor!.Tick(time);
         }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        private IReadOnlyList<ScoreEvent> CalculateScoreEvents(IReplay replay) {
+            var walls = replay.WallEvents.OrderBy(wall => wall.time).ToArray();
+            var score = new LegacyReplayScoreCounter();
+            var events = new List<ScoreEvent>(replay.NoteEvents.Count);
+            var startIndex = 0;
+            var wallIndex = 0;
+
+            foreach (var note in replay.NoteEvents.OrderBy(note => note.CutTime)) {
+                var time = note.CutTime;
+                // The beatmap dispatcher processes notes before walls at the same time.
+                while (wallIndex < walls.Length && walls[wallIndex].time < time) {
+                    score.BreakCombo();
+                    wallIndex++;
+                }
+
+                startIndex = _replayBeatmapData.FindNoteDataForEvent(note, replay.NoteComparator, startIndex, out var noteData);
+                if (noteData == null) continue;
+                switch (note.eventType) {
+                    case NoteEvent.NoteEventType.GoodCut when note.noteCutInfo != null:
+                        score.ApplyCut(note.noteCutInfo);
+                        break;
+                    case NoteEvent.NoteEventType.BadCut:
+                    case NoteEvent.NoteEventType.BombCut:
+                    case NoteEvent.NoteEventType.Miss:
+                        score.BreakCombo();
+                        break;
+                    default:
+                        continue;
+                }
+                events.Add(new ScoreEvent(score.Score, time));
+            }
+
+            return events;
+        }
+#else
         private ScoreEvent[] CalculateScoreEvents(IReplay replay) {
             var noteEvents = replay.NoteEvents;
             var array = new ScoreEvent[noteEvents.Count];
@@ -104,6 +150,7 @@ namespace BeatLeader.Replayer.Emulation {
 
             return array;
         }
+#endif
 
         #endregion
 

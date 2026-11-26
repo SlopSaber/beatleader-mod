@@ -29,7 +29,13 @@ namespace BeatLeader.Models.AbstractReplay {
             this.noteCutInfo = noteCutInfo;
         }
 
+#if LEGATO_BEFORE_MULTIPLAYER
+        public float CutTime => noteCutInfo == null || eventType == NoteEventType.BombCut
+            ? eventTime
+            : spawnTime - noteCutInfo.timeDeviation;
+#else
         public float CutTime => spawnTime - noteCutInfo.timeDeviation;
+#endif
 
         public readonly int noteId;
         public readonly float eventTime;
@@ -42,6 +48,17 @@ namespace BeatLeader.Models.AbstractReplay {
         public NoteEvent MirrorX() {
             var nci = noteCutInfo;
 
+#if LEGATO_BEFORE_MULTIPLAYER
+            if (nci == null) return this;
+            var saberType = nci.saberType == SaberType.SaberA ? SaberType.SaberB : SaberType.SaberA;
+            var mirroredCutInfo = new NoteCutInfo(
+                nci.speedOK, nci.directionOK, nci.saberTypeOK, nci.wasCutTooSoon,
+                nci.saberSpeed, Legato.Geometry.VectorMirroring.MirrorX(nci.saberDir),
+                saberType, nci.timeDeviation, -nci.cutDirDeviation,
+                Legato.Geometry.VectorMirroring.MirrorX(nci.cutPoint),
+                Legato.Geometry.VectorMirroring.MirrorX(nci.cutNormal),
+                nci.swingRatingCounter, nci.cutDistanceToCenter);
+#else
             var cutPoint = Legato.Geometry.VectorMirroring.MirrorX(nci.cutPoint);
             var cutNormal = Legato.Geometry.VectorMirroring.MirrorX(nci.cutNormal);
             var notePosition = Legato.Geometry.VectorMirroring.MirrorX(nci.notePosition);
@@ -73,6 +90,7 @@ namespace BeatLeader.Models.AbstractReplay {
                 notePosition,
                 nci.saberMovementData
             );
+#endif
 
             return new NoteEvent(
                 noteId,
