@@ -12,7 +12,7 @@ using UnityEngine;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class BattleRoyaleGreetingsViewController : ViewController {
+    internal class BattleRoyaleGreetingsViewController : BeatLeaderViewBase {
         #region Injection
 
         [Inject] private readonly IBattleRoyaleHost _battleRoyaleHost = null!;
@@ -24,7 +24,17 @@ namespace BeatLeader.UI.Hub {
 
         #region Setup
 
-        private void Awake() {
+#if BEAT_SABER_1_11_1
+        public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+            if (firstActivation) {
+                BuildView();
+            }
+        }
+#else
+        private void Awake() => BuildView();
+#endif
+
+        private void BuildView() {
             Construct();
             _battleRoyaleHost.ReplayBeatmapChangedEvent += HandleHostBeatmapChanged;
             _battleRoyaleHost.CanLaunchBattleStateChangedEvent += HandleHostCanLaunchStateChanged;
