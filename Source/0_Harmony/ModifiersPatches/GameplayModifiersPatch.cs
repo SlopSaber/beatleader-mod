@@ -1,5 +1,7 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using JetBrains.Annotations;
+using System;
+using System.Linq;
 using UnityEngine;
 
 namespace BeatLeader {
@@ -70,8 +72,11 @@ namespace BeatLeader {
 #if !LEGATO_VARIABLE_MOVEMENT_DATA
     [HarmonyPatch]
     internal class NJSEventPatch {
+        private static bool Prepare() => TargetMethods().Any();
+
         private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods() {
-            var curve = AccessTools.TypeByName("SongCore.Hooks.V4RelativeNjs");
+            var songCore = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(assembly => assembly.GetName().Name == "SongCore");
+            var curve = songCore?.GetType("SongCore.Hooks.V4RelativeNjs");
             if (curve == null) yield break;
             foreach (var name in new[] { "At", "get_Minimum", "get_Maximum" }) {
                 if (AccessTools.DeclaredMethod(curve, name) is { } method) yield return method;
