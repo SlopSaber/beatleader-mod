@@ -7,7 +7,7 @@ using TMPro;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
-    internal class BeatLeaderSettingsViewController : ViewController {
+    internal class BeatLeaderSettingsViewController : BeatLeaderViewBase {
         #region Injection
 
         [Inject] private readonly MenuTransitionsHelper _menuTransitionsHelper = null!;
@@ -19,7 +19,23 @@ namespace BeatLeader.UI.Hub {
 
         #region Construct
 
-        private void Awake() {
+#if BEAT_SABER_1_11_1
+        public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+            if (firstActivation) {
+                CreateSettingsView();
+            } else {
+                _settingsView.Enabled = true;
+            }
+        }
+
+        public override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling) {
+            _settingsView.Enabled = false;
+        }
+#else
+        private void Awake() => CreateSettingsView();
+#endif
+
+        private void CreateSettingsView() {
             _settingsView = new BeatLeaderSettingsView();
             _settingsView.Use(transform);
             _settingsView.Setup(_hubTheme, _menuTransitionsHelper);
