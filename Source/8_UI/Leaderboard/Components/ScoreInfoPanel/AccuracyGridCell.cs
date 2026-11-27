@@ -75,7 +75,7 @@ namespace BeatLeader.Components {
         #region Background
 
         [UIComponent("background"), UsedImplicitly]
-        private ImageView _backgroundImage;
+        private BeatLeaderBsmlImage _backgroundImage;
 
         private SmoothHoverController _hoverController;
 

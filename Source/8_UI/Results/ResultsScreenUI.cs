@@ -203,7 +203,7 @@ namespace BeatLeader.ViewControllers {
         }
 
         [UIComponent("tombstone-image"), UsedImplicitly]
-        private HMUI.ImageView _tombstoneImage = null!;
+        private BeatLeaderBsmlImage _tombstoneImage = null!;
 
         private static Sprite? _tombstoneSprite;
 

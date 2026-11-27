@@ -6,6 +6,12 @@ global using BeatLeaderFlowBase = HMUI.FlowCoordinator;
 global using BeatLeaderViewBase = HMUI.ViewController;
 #endif
 
+#if BEAT_SABER_1_11_1
+global using BeatLeaderBsmlImage = UnityEngine.UI.Image;
+#else
+global using BeatLeaderBsmlImage = HMUI.ImageView;
+#endif
+
 using HMUI;
 
 namespace BeatLeader.UI.Hub;

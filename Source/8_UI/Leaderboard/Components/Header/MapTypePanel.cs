@@ -9,10 +9,10 @@ namespace BeatLeader.Components {
     internal class MapTypePanel : ReeUIComponentV2 {
 
         [UIComponent("background"), UsedImplicitly]
-        private ImageView _background = null!;
+        private BeatLeaderBsmlImage _background = null!;
 
         [UIComponent("icon"), UsedImplicitly]
-        private ImageView _icon = null!;
+        private BeatLeaderBsmlImage _icon = null!;
 
         private string _hoverHint = "";
 

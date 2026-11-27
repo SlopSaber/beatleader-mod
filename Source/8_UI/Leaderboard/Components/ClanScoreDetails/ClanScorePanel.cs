@@ -17,13 +17,13 @@ namespace BeatLeader.Components {
         #region Components
 
         [UIComponent("PaginationPanel"), UsedImplicitly]
-        private ImageView _paginationPanel = null!;
+        private BeatLeaderBsmlImage _paginationPanel = null!;
 
         [UIComponent("MiddlePanel"), UsedImplicitly]
-        private ImageView _middlePanel = null!;
+        private BeatLeaderBsmlImage _middlePanel = null!;
 
         [UIComponent("BottomPanel"), UsedImplicitly]
-        private ImageView _bottomPanel = null!;
+        private BeatLeaderBsmlImage _bottomPanel = null!;
 
         [UIComponent("TableContainer"), UsedImplicitly]
         private Transform _tableContainer = null!;

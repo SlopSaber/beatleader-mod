@@ -48,7 +48,7 @@ namespace BeatLeader.Components {
         #region Icon
 
         [UIComponent("divider-icon"), UsedImplicitly]
-        private ImageView _dividerIcon;
+        private BeatLeaderBsmlImage _dividerIcon;
 
         #endregion
     }

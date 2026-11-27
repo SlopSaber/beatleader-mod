@@ -11,7 +11,7 @@ namespace BeatLeader.Components {
         #region Components
 
         [UIComponent("background"), UsedImplicitly]
-        private ImageView _background = null!;
+        private BeatLeaderBsmlImage _background = null!;
 
         [UIComponent("status-text"), UsedImplicitly]
         private TextMeshProUGUI _statusText = null!;

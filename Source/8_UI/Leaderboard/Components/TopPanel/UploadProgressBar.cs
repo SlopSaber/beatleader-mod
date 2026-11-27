@@ -80,7 +80,7 @@ namespace BeatLeader.Components {
         #region Components
 
         [UIComponent("text-root"), UsedImplicitly]
-        private ImageView _textRoot;
+        private BeatLeaderBsmlImage _textRoot;
 
         [UIComponent("text-component"), UsedImplicitly]
         private TextMeshProUGUI _textComponent;

@@ -14,7 +14,7 @@ namespace BeatLeader.Components {
         private RectTransform _root;
 
         [UIComponent("root-component"), UsedImplicitly]
-        private ImageView _backgroundImage;
+        private BeatLeaderBsmlImage _backgroundImage;
 
         [UIComponent("text-component"), UsedImplicitly]
         private TextMeshProUGUI _textComponent;

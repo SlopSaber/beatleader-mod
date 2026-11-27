@@ -304,10 +304,10 @@ namespace BeatLeader.Components {
         private static readonly int ParamsPropertyId = Shader.PropertyToID("_Params");
 
         [UIComponent("left-buttons-root"), UsedImplicitly]
-        private ImageView _leftBackground;
+        private BeatLeaderBsmlImage _leftBackground;
 
         [UIComponent("right-buttons-root"), UsedImplicitly]
-        private ImageView _rightBackground;
+        private BeatLeaderBsmlImage _rightBackground;
 
         private Material _leftMaterial;
         private Material _rightMaterial;

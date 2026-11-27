@@ -178,7 +178,7 @@ namespace BeatLeader.Components {
         private RectTransform _graphContainer;
 
         [UIComponent("graph-container"), UsedImplicitly]
-        private ImageView _graphBackground;
+        private BeatLeaderBsmlImage _graphBackground;
 
         [UIComponent("cursor-hint"), UsedImplicitly]
         private RectTransform _hintTransform;

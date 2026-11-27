@@ -9,7 +9,7 @@ namespace BeatLeader.Components {
         #region Components
 
         [UIComponent("image-component"), UsedImplicitly]
-        private ImageView _triangleImage;
+        private BeatLeaderBsmlImage _triangleImage;
 
         [UIComponent("text-component-a"), UsedImplicitly]
         private TextMeshProUGUI _textComponentA;

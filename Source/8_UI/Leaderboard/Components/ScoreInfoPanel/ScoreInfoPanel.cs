@@ -43,10 +43,10 @@ namespace BeatLeader.Components {
         private GameObject _accuracyGraphContainer = null!;
 
         [UIComponent("middle-panel"), UsedImplicitly]
-        private ImageView _middlePanel = null!;
+        private BeatLeaderBsmlImage _middlePanel = null!;
 
         [UIComponent("bottom-panel"), UsedImplicitly]
-        private ImageView _bottomPanel = null!;
+        private BeatLeaderBsmlImage _bottomPanel = null!;
 
         private void Awake() {
             _miniProfile = Instantiate<MiniProfile>(transform);

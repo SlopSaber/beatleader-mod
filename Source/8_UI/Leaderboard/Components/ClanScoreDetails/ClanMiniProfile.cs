@@ -10,7 +10,7 @@ namespace BeatLeader.Components {
         #region Components
 
         [UIComponent("Background"), UsedImplicitly]
-        private ImageView _background = null!;
+        private BeatLeaderBsmlImage _background = null!;
 
         [UIComponent("Name"), UsedImplicitly]
         private TextMeshProUGUI _name = null!;

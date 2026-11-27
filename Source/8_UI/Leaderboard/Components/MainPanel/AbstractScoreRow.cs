@@ -87,7 +87,7 @@ namespace BeatLeader.Components {
         private protected ClickableImage _underline;
 
         [UIComponent("Background"), UsedImplicitly]
-        private protected ImageView _background;
+        private protected BeatLeaderBsmlImage _background;
 
         [UIComponent("CellsContainer"), UsedImplicitly]
         private protected RectTransform _animationRoot;
