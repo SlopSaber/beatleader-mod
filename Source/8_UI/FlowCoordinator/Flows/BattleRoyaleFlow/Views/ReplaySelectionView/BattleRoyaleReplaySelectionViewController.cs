@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Utils;
 using HMUI;
 using Reactive;
@@ -19,7 +19,18 @@ namespace BeatLeader.UI.Hub {
 
         private BeatmapReplayLaunchPanel _replayLaunchPanel = null!;
 
-        private void Awake() {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+        public override void DidActivate(bool firstActivation, ActivationType activationType) {
+            base.DidActivate(firstActivation, activationType);
+            if (firstActivation) {
+                BuildView();
+            }
+        }
+#else
+        private void Awake() => BuildView();
+#endif
+
+        private void BuildView() {
             new Layout {
                 Children = {
                     new ListFiltersPanel<IReplayHeader> {
