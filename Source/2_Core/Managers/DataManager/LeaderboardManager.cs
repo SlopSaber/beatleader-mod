@@ -94,7 +94,7 @@ namespace BeatLeader.DataManager {
 
         private void TryUpdateScores() {
             _updateRequired = true;
-            if (!LeaderboardState.IsVisible) return;
+            if (!LeaderboardState.IsVisible || !Legato.Beatmaps.NativeKeyValues.IsValid(_lastSelectedBeatmap)) return;
             UpdateScores();
         }
 

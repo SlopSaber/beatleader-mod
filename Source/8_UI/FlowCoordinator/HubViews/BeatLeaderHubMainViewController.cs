@@ -57,7 +57,18 @@ namespace BeatLeader.UI.Hub {
             ).AsFlexItem(size: 30f, position: position);
         }
 
-        private void Awake() {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+        public override void DidActivate(bool firstActivation, ActivationType activationType) {
+            base.DidActivate(firstActivation, activationType);
+            if (firstActivation) {
+                BuildHub();
+            }
+        }
+#else
+        private void Awake() => BuildHub();
+#endif
+
+        private void BuildHub() {
             var menuButtonsTheme = _beatLeaderHubTheme.MenuButtonsTheme;
 
             new Layout {
