@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Themes;
 using BeatSaberMarkupLanguage.Attributes;
 using HMUI;
@@ -190,7 +190,7 @@ namespace BeatLeader.Components {
         #region Image
 
         [UIComponent("image-component"), UsedImplicitly]
-        private ImageView _image = null!;
+        private UnityEngine.UI.Image _image = null!;
 
         public void SetAlpha(float value) {
             _image.color = new Color(1, 1, 1, value);

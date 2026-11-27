@@ -1,4 +1,4 @@
-﻿using BeatLeader.Models;
+using BeatLeader.Models;
 using BeatLeader.Replayer;
 using BeatLeader.Utils;
 using HarmonyLib;
@@ -38,7 +38,11 @@ namespace BeatLeader.UI.Hub {
             _replayPanel.ReplaysListPanel.QueueNavigation(header);
         }
 
-        private void Awake() {
+#if !LEGATO_HMUI_ACTIVATION_ENUMS
+        private void Awake() => BuildView();
+#endif
+
+        private void BuildView() {
             new Layout {
                 Children = {
                     new ListFiltersPanel<IReplayHeader> {
@@ -89,6 +93,9 @@ namespace BeatLeader.UI.Hub {
                 return;
             }
 
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+            BuildView();
+#endif
             ReplayManager.StartLoadingIfNeverLoaded();
         }
 
