@@ -11,7 +11,6 @@ using Zenject;
 namespace BeatLeader.Replayer {
     internal class BeatmapTimeController : MonoBehaviour, IBeatmapTimeController {
         [Inject] private readonly AudioTimeSyncController _audio = null!;
-        [Inject] private readonly AudioManager _audioManager = null!;
         [Inject] private readonly BeatmapObjectManager _objects = null!;
         [Inject] private readonly NoteCutSoundEffectManager _sounds = null!;
         [Inject] private readonly BeatmapObjectCallbackController _callbacks = null!;
@@ -90,7 +89,7 @@ namespace BeatLeader.Replayer {
                 LegacyReplayCallbacks.ClearCutSounds(_sounds);
                 _soundCursorNeedsReset = true;
                 LegacyReplayClock.SeekPaused(_audio, LegacyReplayClock.ClampTime(_audio, SongTime), speedMultiplier);
-                _audioManager.musicPitch = 1f / speedMultiplier;
+                _sounds._audioManager.musicPitch = 1f / speedMultiplier;
                 SongSpeedWasChangedEvent?.Invoke(speedMultiplier);
             } finally {
                 if (wasPlaying && resumeAfterSpeedChange) _audio.Resume();

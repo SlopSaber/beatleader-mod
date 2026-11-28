@@ -13,7 +13,7 @@ namespace BeatLeader.Replayer {
 #endif
     {
         [Inject] private readonly ReplayLaunchData _launchData = null!;
-        [Inject] private readonly IVirtualPlayersManager _playersManager = null!;
+        [Inject] private readonly LazyInject<IVirtualPlayersManager> _playersManager = null!;
 
         public float ReplayEndTime {
             get {
@@ -49,7 +49,7 @@ namespace BeatLeader.Replayer {
         }
 
         protected override bool ShouldRespawnNote(NoteData noteData) {
-            var replay = _playersManager.PrimaryPlayer.Replay;
+            var replay = _playersManager.Value.PrimaryPlayer.Replay;
             NoteEvent? match = null;
             var minTimeDifference = 0.2f;
             foreach (var noteEvent in replay.NoteEvents) {
@@ -62,7 +62,7 @@ namespace BeatLeader.Replayer {
         }
 
         protected override bool TryGetHeadPose(float time, out Pose pose) {
-            var frames = _playersManager.PrimaryPlayer.Replay.PlayerMovementFrames;
+            var frames = _playersManager.Value.PrimaryPlayer.Replay.PlayerMovementFrames;
             int low = 0, high = frames.Count;
             while (low < high) {
                 var middle = (low + high) / 2;
