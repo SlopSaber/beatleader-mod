@@ -189,7 +189,11 @@ namespace BeatLeader.WebRequests {
             using var timeoutTokenSource = GetTimeoutTokenSource(TimeSpan.FromSeconds(timeout), token);
             var linkedToken = timeoutTokenSource?.Token ?? token;
             try {
-                if (RequestParams.RetryCount == 0) {
+                if (RequestParams.RetryCount == 0
+#if BEAT_SABER_1_11_1
+                    && !CanRetryLegacyRead
+#endif
+                ) {
                     return await sendCallback(_requestMessage, linkedToken);
                 }
 
@@ -239,6 +243,10 @@ namespace BeatLeader.WebRequests {
 
         private Task<HttpResponseMessage?> _requestTask;
         private readonly HttpRequestMessage _requestMessage;
+#if BEAT_SABER_1_11_1
+        private bool CanRetryLegacyRead => _requestMessage.Content == null &&
+            (_requestMessage.Method == HttpMethod.Get || _requestMessage.Method == HttpMethod.Head);
+#endif
         private byte[]? _retryBody;
         private readonly SendRequestDelegate _sendCallback;
         private readonly Task _processTask;
@@ -273,6 +281,17 @@ namespace BeatLeader.WebRequests {
                 } else {
                     await ProcessFailure(result, null);
                 }
+#if BEAT_SABER_1_11_1
+            } catch (HttpRequestException ex) when (
+                CanRetryLegacyRead && RetryAttempt == 0 && !token.IsCancellationRequested &&
+                ex.InnerException is WebException {
+                    Status: WebExceptionStatus.SendFailure,
+                    InnerException: ObjectDisposedException
+                }
+            ) {
+                await Retry();
+                return;
+#endif
             } catch (Exception ex) {
                 await ProcessFailure(null, ex);
             } finally {

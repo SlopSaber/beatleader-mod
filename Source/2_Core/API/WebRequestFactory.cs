@@ -1,6 +1,5 @@
 ﻿using System;
 using BeatLeader.API;
-using BeatLeader.Utils;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -86,7 +85,7 @@ namespace BeatLeader.WebRequests {
                 var loggedIn = await Authentication.WaitLogin();
                 if (!loggedIn) return null;
                 return await httpClient.SendAsync(requestMessage, completionOption, token);
-            }).RunCatching();
+            });
         }
 
         private static void ApplyDefaultHeaders(HttpRequestMessage requestMessage) {
