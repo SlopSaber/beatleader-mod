@@ -44,8 +44,14 @@ namespace BeatLeader.UI.Hub {
         private TextDropdown<BeatmapKey> _difficulties = null!;
         private BsPrimaryButton _selectButton = null!;
 
-        private void Awake() {
-            new Layout {
+#if BEAT_SABER_1_11_1
+        private GameObject? _content;
+#else
+        private void Awake() => BuildView();
+#endif
+
+        private GameObject BuildView() {
+            return new Layout {
                 Children = {
                     new InputField {
                         Placeholder = "Search songs",
@@ -81,6 +87,10 @@ namespace BeatLeader.UI.Hub {
 
         public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
             base.DidActivate(firstActivation, addedToHierarchy, screenSystemEnabling);
+#if BEAT_SABER_1_11_1
+            _content ??= BuildView();
+            _content.SetActive(true);
+#endif
             _levels = (_levelsModel.allLoadedBeatmapLevelPackCollection?.beatmapLevelPacks ?? Array.Empty<IBeatmapLevelPack>())
                 .SelectMany(pack => pack.beatmapLevelCollection.beatmapLevels)
                 .GroupBy(level => level.levelID)
@@ -95,6 +105,11 @@ namespace BeatLeader.UI.Hub {
         public override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling) {
             _selectionLoad?.Cancel();
             base.DidDeactivate(removedFromHierarchy, screenSystemDisabling);
+#if BEAT_SABER_1_11_1
+            if (_content != null) {
+                _content.SetActive(false);
+            }
+#endif
         }
 
         private void RefreshSongs() {
