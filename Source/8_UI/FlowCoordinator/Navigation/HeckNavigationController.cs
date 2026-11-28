@@ -29,10 +29,6 @@ namespace BeatLeader {
         private bool _alternativeLoading;
 
         public async Task NavigateToReplayAsync(FlowCoordinator flowCoordinator, Replay replay, Player player, bool tryLoadSelectedMap) {
-            _pendingReplay = replay;
-            _pendingPlayer = player;
-            _alternativeLoading = tryLoadSelectedMap;
-
             // Loading beatmap data
             var info = replay.info;
             var level = await _replayerMenuLoader.LoadBeatmapAsync(
@@ -41,6 +37,11 @@ namespace BeatLeader {
                 info.difficulty,
                 CancellationToken.None
             );
+            if (_presentingHeck) return;
+            if (!level.HasValue) {
+                await _replayerViewNavigator.NavigateToReplayAsync(flowCoordinator, replay, player, tryLoadSelectedMap);
+                return;
+            }
 
             // Initializing
             var startData = HeckInterop.CreateStartData(
@@ -56,6 +57,9 @@ namespace BeatLeader {
                 _playerDataModel.playerData.playerSpecificSettings
             );
 
+            _pendingReplay = replay;
+            _pendingPlayer = player;
+            _alternativeLoading = tryLoadSelectedMap;
             HeckInitViewManager(flowCoordinator, startData);
         }
 
@@ -81,12 +85,14 @@ namespace BeatLeader {
 
         private HarmonyAutoPatch _playViewManagerStartPatch = null!;
         private HarmonyAutoPatch _playViewManagerDismissPatch = null!;
-        private HarmonyAutoPatch _playViewManagerActivatePatch = null!;
+        private HarmonyAutoPatch? _playViewManagerActivatePatch;
 
         private static HeckNavigationController? _heckNavigationController;
         private static object? _originalFlowCoordinator;
         private static object? _customFlowCoordinator;
         private object _playViewManager = null!;
+        private bool _initAcceptsFlowCoordinator;
+        private static bool _overrodeFlowCoordinator;
         private static bool _presentingHeck;
 
         public void Initialize() {
@@ -95,7 +101,10 @@ namespace BeatLeader {
             _playViewManagerStartMethod ??= type.GetMethodThrowable("StartStandard");
             _playViewManagerEarlyDismissMethod ??= type.GetMethodThrowable("EarlyDismiss");
             _playViewManagerInitMethod ??= type.GetMethodThrowable("Init");
-            _playViewManagerActivateMethod ??= type.GetMethodThrowable("Activate");
+            var initParameters = _playViewManagerInitMethod.GetParameters();
+            _initAcceptsFlowCoordinator = initParameters.Length == 3
+                && initParameters[1].ParameterType == typeof(FlowCoordinator)
+                && initParameters[2].ParameterType == typeof(bool);
             
             _playViewManagerFlowCoordinatorField ??= type.GetFieldThrowable("_flowCoordinator");
             _playViewManagerViewControllersField ??= type.GetFieldThrowable("_viewControllers");
@@ -112,10 +121,13 @@ namespace BeatLeader {
                 postfix: typeof(HeckNavigationController).GetMethodThrowable(nameof(HeckEarlyDismissPostfix))
             );
             
-            _playViewManagerActivatePatch = new HarmonyPatchDescriptor(
-                _playViewManagerActivateMethod,
-                prefix: typeof(HeckNavigationController).GetMethodThrowable(nameof(HeckActivatePrefix))
-            );
+            if (!_initAcceptsFlowCoordinator) {
+                _playViewManagerActivateMethod ??= type.GetMethodThrowable("Activate");
+                _playViewManagerActivatePatch = new HarmonyPatchDescriptor(
+                    _playViewManagerActivateMethod,
+                    prefix: typeof(HeckNavigationController).GetMethodThrowable(nameof(HeckActivatePrefix))
+                );
+            }
 
             _playViewManager = _container.Resolve(HeckInterop.PlayViewManagerType);
             _heckNavigationController = this;
@@ -124,6 +136,8 @@ namespace BeatLeader {
         public void Dispose() {
             _playViewManagerStartPatch.Dispose();
             _playViewManagerDismissPatch.Dispose();
+            _playViewManagerActivatePatch?.Dispose();
+            EndHeckPresentation(_playViewManager);
             _heckNavigationController = null;
         }
 
@@ -131,16 +145,23 @@ namespace BeatLeader {
             _presentingHeck = true;
             _customFlowCoordinator = flowCoordinator;
 
-            _playViewManagerInitMethod!.Invoke(_playViewManager, [data, false]);
+            try {
+                _playViewManagerInitMethod!.Invoke(_playViewManager,
+                    _initAcceptsFlowCoordinator ? [data, flowCoordinator, false] : [data, false]);
+            } catch {
+                EndHeckPresentation(_playViewManager);
+                throw;
+            }
         }
 
         private static void HeckActivatePrefix(object __instance) {
-            if (!_presentingHeck) {
+            if (!_presentingHeck || _overrodeFlowCoordinator) {
                 return;
             }
             
             _originalFlowCoordinator = _playViewManagerFlowCoordinatorField!.GetValue(__instance);
             _playViewManagerFlowCoordinatorField.SetValue(__instance, _customFlowCoordinator);
+            _overrodeFlowCoordinator = true;
         }
 
         private static bool HeckStartStandardPrefix(object __instance) {
@@ -148,8 +169,7 @@ namespace BeatLeader {
                 return true;
             }
             
-            _presentingHeck = false;
-            _playViewManagerFlowCoordinatorField!.SetValue(__instance, _originalFlowCoordinator);
+            EndHeckPresentation(__instance);
             
             var viewControllers = (object[])_playViewManagerViewControllersField!.GetValue(__instance);
 
@@ -162,9 +182,16 @@ namespace BeatLeader {
             return false;
         }
 
-        private static void HeckEarlyDismissPostfix(object __instance) {
+        private static void HeckEarlyDismissPostfix(object __instance) => EndHeckPresentation(__instance);
+
+        private static void EndHeckPresentation(object playViewManager) {
             _presentingHeck = false;
-            _playViewManagerFlowCoordinatorField!.SetValue(__instance, _originalFlowCoordinator);
+            if (_overrodeFlowCoordinator) {
+                _playViewManagerFlowCoordinatorField!.SetValue(playViewManager, _originalFlowCoordinator);
+                _overrodeFlowCoordinator = false;
+                _originalFlowCoordinator = null;
+            }
+            _customFlowCoordinator = null;
         }
 
         #endregion
