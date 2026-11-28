@@ -11,6 +11,10 @@ using BBillboard = BeatLeader.UI.Reactive.Components.Billboard;
 namespace BeatLeader.UI.MainMenu;
 
 internal class NewsViewPanel : ReactiveComponent {
+#if BEAT_SABER_1_11_1
+    internal const float NoticeboardWidth = 131f;
+    internal const float NoticeboardHeight = 70f;
+#endif
     #region Public API
 
     //TODO: Oh my god please forgive me for this
@@ -230,7 +234,11 @@ internal class NewsViewPanel : ReactiveComponent {
                 constrainHorizontal: false,
                 constrainVertical: false,
                 gap: 1f,
+#if BEAT_SABER_1_11_1
+                padding: default
+#else
                 padding: new() { left = 30f }
+#endif
             )
             .AsFlexItem()
             .Use();

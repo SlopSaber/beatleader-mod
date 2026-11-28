@@ -39,9 +39,11 @@ namespace BeatLeader.UI.MainMenu {
             UpdateScreen();
         }
 
+#if !BEAT_SABER_1_11_1
         private void OnDisable() {
             RevertScreenChanges();
         }
+#endif
 
         public override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling) {
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -80,6 +82,7 @@ namespace BeatLeader.UI.MainMenu {
 
         #region Screen Changes
 
+#if !BEAT_SABER_1_11_1
         private static Vector2 TargetScreenSize => new Vector2(186, 80);
 
         private RectTransform _screenTransform = null!;
@@ -94,16 +97,32 @@ namespace BeatLeader.UI.MainMenu {
             _initialized = true;
             return true;
         }
+#endif
 
         private void UpdateScreen() {
+#if BEAT_SABER_1_11_1
+            if (screen == null) return;
+            const float padding = 3f;
+            var bounds = ((RectTransform)screen.transform).rect;
+            if (bounds.width <= padding * 2 || bounds.height <= padding * 2) return;
+            float scale = Mathf.Min(
+                1f,
+                (bounds.width - padding * 2) / NewsViewPanel.NoticeboardWidth,
+                (bounds.height - padding * 2) / NewsViewPanel.NoticeboardHeight
+            );
+            _newsPanel.ContentTransform.localScale = Vector3.one * scale;
+#else
             if (!LazyInitializeScreen()) return;
             _screenTransform.sizeDelta = TargetScreenSize;
+#endif
         }
 
+#if !BEAT_SABER_1_11_1
         private void RevertScreenChanges() {
             if (!LazyInitializeScreen()) return;
             _screenTransform.sizeDelta = _originalScreenSize;
         }
+#endif
 
         #endregion
     }
