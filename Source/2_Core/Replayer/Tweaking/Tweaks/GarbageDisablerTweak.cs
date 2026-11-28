@@ -40,7 +40,7 @@ namespace BeatLeader.Replayer.Tweaking {
 #else
             _pointer.gameObject.SetActive(!InputUtils.UsesFPFC);
 #endif
-            _burnMarkArea.gameObject.SetActive(!InputUtils.UsesFPFC);
+            if (_burnMarkArea != null) _burnMarkArea.gameObject.SetActive(!InputUtils.UsesFPFC);
             _mainCamera.gameObject.SetActive(false);
 
             var replayCamera = _cameraController.Camera;

@@ -81,7 +81,16 @@ namespace BeatLeader.Replayer.Emulation {
         }
 #endif
 
-#if BEAT_SABER_1453
+#if BEAT_SABER_1_11_1
+        internal bool OwnsController(VRController controller) =>
+            controller != null && (_leftSaber._vrController == controller || _rightSaber._vrController == controller);
+
+        internal void RestoreReplayControl() {
+            Legato.XR.ManualVrControl.Prepare(_leftSaber);
+            Legato.XR.ManualVrControl.Prepare(_rightSaber);
+            if (_settings != null) ApplySettings(_settings);
+        }
+#elif BEAT_SABER_1453
         internal void RestoreReplayControl() {
 #if BEAT_SABER_1_29_0
             _vrControllersManager.DisableAllVRControllers();
