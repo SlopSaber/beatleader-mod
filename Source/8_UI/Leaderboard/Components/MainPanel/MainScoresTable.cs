@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using BeatLeader.API;
 using BeatLeader.DataManager;
@@ -61,16 +60,6 @@ namespace BeatLeader.Components {
         private readonly HashSet<IScoreRowContent> _selectedContents = new();
         private bool _battleRoyaleEnabled;
         
-        private void StartBattleRoyaleAnimation() {
-            IEnumerator Coroutine() {
-                yield return FadeOutCoroutine();
-                yield return new WaitForSeconds(0.05f);
-                yield return FadeInCoroutine(_content!);
-            }
-
-            StartCoroutine(Coroutine());
-        }
-        
         private void OnScoreClicked(Score score) {
             if (!_battleRoyaleEnabled) {
                 return;
@@ -93,7 +82,7 @@ namespace BeatLeader.Components {
             }
 
             RefreshCells();
-            StartBattleRoyaleAnimation();
+            StartAnimation(fadeOutFirst: true);
         }
         
         private void RefreshCells() {
@@ -133,7 +122,6 @@ namespace BeatLeader.Components {
         }
 
         private void OnLeaderboardVisibleChanged(bool isVisible) {
-            if (isVisible) return;
             StartAnimation();
         }
 

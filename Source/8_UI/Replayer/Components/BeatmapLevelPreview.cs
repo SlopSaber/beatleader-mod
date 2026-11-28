@@ -1,4 +1,6 @@
-using System.Linq;
+#if LEGATO_BEFORE_MULTIPLAYER
+using System;
+#endif
 using Reactive;
 using Reactive.BeatSaber.Components;
 using Reactive.Components;
@@ -13,6 +15,11 @@ namespace BeatLeader.UI.Replayer {
         private Image _songPreviewImage = null!;
         private Label _songNameLabel = null!;
         private Label _songAuthorLabel = null!;
+#if LEGATO_BEFORE_MULTIPLAYER
+        private const float CoverSize = 20f;
+        private Sprite? _ownedCover;
+        private int _coverRequest;
+#endif
 
         protected override GameObject Construct() {
             static ReactiveComponent CreateLabel(ref Label label) {
@@ -50,9 +57,17 @@ namespace BeatLeader.UI.Replayer {
             return new Layout {
                 Children = {
                     //song image
+#if LEGATO_BEFORE_MULTIPLAYER
+                    new Image {
+                        Sprite = BundleLoader.UnknownIcon,
+                        Material = GameResources.UINoGlowMaterial,
+                        PreserveAspect = true
+                    }.AsFlexItem(size: CoverSize, aspectRatio: 1f).Bind(ref _songPreviewImage),
+#else
                     new Image {
                         Material = BundleLoader.RoundTextureMaterial
                     }.AsFlexItem(aspectRatio: 1f).Bind(ref _songPreviewImage),
+#endif
                     //labels
                     new Layout {
                         Children = {
@@ -96,8 +111,39 @@ namespace BeatLeader.UI.Replayer {
         }
 
         private async void LoadAndAssignImage(BeatmapLevel level) {
+#if LEGATO_BEFORE_MULTIPLAYER
+            var request = ++_coverRequest;
+            _songPreviewImage.Sprite = BundleLoader.UnknownIcon;
+            UnityEngine.Object.Destroy(_ownedCover);
+            _ownedCover = null;
+
+            try {
+                var cover = await Legato.Beatmaps.LevelCover.Load(level);
+                if (request != _coverRequest || Content == null) {
+                    UnityEngine.Object.Destroy(cover);
+                    return;
+                }
+
+                if (cover != null) {
+                    _ownedCover = cover;
+                    _songPreviewImage.Sprite = cover;
+                }
+            } catch (Exception exception) {
+                if (request == _coverRequest && Content != null) {
+                    Plugin.Log.Warn($"Failed to load replay cover for {level.songName}: {exception.Message}");
+                }
+            }
+#else
             _songPreviewImage.Sprite = await Legato.Beatmaps.LevelCover.Load(level);
+#endif
         }
+
+#if LEGATO_BEFORE_MULTIPLAYER
+        protected override void OnDestroy() {
+            ++_coverRequest;
+            UnityEngine.Object.Destroy(_ownedCover);
+        }
+#endif
 
         #endregion
     }

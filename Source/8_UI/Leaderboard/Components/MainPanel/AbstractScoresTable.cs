@@ -138,10 +138,16 @@ namespace BeatLeader.Components {
 
         private ExtraRowState _lastExtraRowState = ExtraRowState.Hidden;
         private const float DelayPerRow = 0.016f;
+        private Coroutine? _rowsAnimation;
 
-        protected void StartAnimation() {
+        protected void StartAnimation(bool fadeOutFirst = false) {
+            if (_rowsAnimation != null) {
+                StopCoroutine(_rowsAnimation);
+                _rowsAnimation = null;
+            }
+
             if (gameObject.activeInHierarchy) {
-                StartCoroutine(_content == null ? FadeOutCoroutine() : FadeInCoroutine(_content));
+                _rowsAnimation = StartCoroutine(AnimateRows(_content, fadeOutFirst));
             } else {
                 if (_content == null) {
                     FadeOutInstant();
@@ -151,7 +157,18 @@ namespace BeatLeader.Components {
             }
         }
 
-        protected IEnumerator FadeOutCoroutine() {
+        private IEnumerator AnimateRows(ScoresTableContent? content, bool fadeOutFirst) {
+            if (content == null || fadeOutFirst) {
+                yield return FadeOutCoroutine();
+            }
+            if (content != null) {
+                if (fadeOutFirst) yield return new WaitForSeconds(0.05f);
+                yield return FadeInCoroutine(content);
+            }
+            _rowsAnimation = null;
+        }
+
+        private IEnumerator FadeOutCoroutine() {
             if (_lastExtraRowState == ExtraRowState.Top) {
                 _extraRow.FadeOut();
                 yield return new WaitForSeconds(DelayPerRow);
@@ -174,8 +191,11 @@ namespace BeatLeader.Components {
             _lastExtraRowState = ExtraRowState.Hidden;
         }
 
-        protected IEnumerator FadeInCoroutine(ScoresTableContent content) {
+        private IEnumerator FadeInCoroutine(ScoresTableContent content) {
             var extraRowState = UpdateExtraRowState(content);
+            _lastExtraRowState = extraRowState;
+            if (content.CurrentPage <= 1) _topRowDivider.FadeOut();
+            if (content.CurrentPage >= content.PagesCount) _bottomRowDivider.FadeOut();
 
             if (extraRowState == ExtraRowState.Top) {
                 _extraRow.FadeIn();
@@ -187,8 +207,7 @@ namespace BeatLeader.Components {
             }
 
             for (var i = 0; i < RowsCount; i++) {
-                var row = _mainRows[i];
-                if (i < content.MainRowContents.Count) row.FadeIn();
+                SetRowVisible(_mainRows[i], i < content.MainRowContents.Count);
                 yield return new WaitForSeconds(DelayPerRow);
             }
 
@@ -199,8 +218,6 @@ namespace BeatLeader.Components {
             if (extraRowState == ExtraRowState.Bottom) {
                 _extraRow.FadeIn();
             }
-
-            _lastExtraRowState = extraRowState;
         }
 
         private void FadeOutInstant() {
@@ -217,16 +234,22 @@ namespace BeatLeader.Components {
         private void FadeInInstant(ScoresTableContent content) {
             var extraRowState = UpdateExtraRowState(content);
 
-            _extraRow.FadeIn();
+            SetRowVisible(_extraRow, extraRowState != ExtraRowState.Hidden);
             if (content.CurrentPage > 1) _topRowDivider.FadeIn();
+            else _topRowDivider.FadeOut();
             if (content.CurrentPage < content.PagesCount) _bottomRowDivider.FadeIn();
+            else _bottomRowDivider.FadeOut();
 
             for (var i = 0; i < RowsCount; i++) {
-                var row = _mainRows[i];
-                if (i < content.MainRowContents.Count) row.FadeIn();
+                SetRowVisible(_mainRows[i], i < content.MainRowContents.Count);
             }
 
             _lastExtraRowState = extraRowState;
+        }
+
+        private static void SetRowVisible(T row, bool visible) {
+            if (visible) row.FadeIn();
+            else row.FadeOut();
         }
 
         #endregion
@@ -239,7 +262,8 @@ namespace BeatLeader.Components {
         private const int TopSiblingIndex = 0;
 
         private ExtraRowState UpdateExtraRowState(ScoresTableContent content) {
-            if (AllowExtraRow && content.ExtraRowContent != null && content.ExtraRowContent.ContainsValue(ScoreRowCellType.Rank)) {
+            if (AllowExtraRow && content.MainRowContents.Count > 0 &&
+                content.ExtraRowContent != null && content.ExtraRowContent.ContainsValue(ScoreRowCellType.Rank)) {
                 var extraRowRank = (int)(content.ExtraRowContent.GetValue(ScoreRowCellType.Rank) ?? 0);
 
                 var firstRowRank = (int)(content.MainRowContents.First()?.GetValue(ScoreRowCellType.Rank) ?? 0);
