@@ -9,7 +9,9 @@ namespace BeatLeader.Replayer {
         [Inject] private readonly ReplayerExtraObjectsProvider _extraObjects = null!;
         [Inject] private readonly PauseMenuManager _pauseMenuManager = null!;
         [Inject] private readonly DiContainer _diContainer = null!; 
+#if !BEAT_SABER_1_11_1
         [Inject] private readonly VRInputModule _vrInputModule = null!;
+#endif
 
         public Transform HandsContainer { get; private set; } = null!;
         public VRController LeftHand { get; private set; } = null!;
@@ -49,14 +51,26 @@ namespace BeatLeader.Replayer {
 
             LeftHand.transform.SetParent(HandsContainer, false);
             RightHand.transform.SetParent(HandsContainer, false);
+#if !BEAT_SABER_1_11_1
             SetInputControllers(LeftHand, RightHand);
+#endif
             ShowHands(!InputUtils.UsesFPFC);
         }
 
+#if BEAT_SABER_1_11_1
+        internal void SetInputControllers(VRPointer pointer) {
+            var activeController = pointer.GetField<VRController, VRPointer>("_vrController");
+            var rightController = pointer.GetField<VRController, VRPointer>("_rightVRController");
+            pointer.SetField("_leftVRController", LeftHand);
+            pointer.SetField("_rightVRController", RightHand);
+            pointer.SetField("_vrController", activeController == rightController ? RightHand : LeftHand);
+        }
+#else
         private void SetInputControllers(VRController left, VRController right) {
             var pointer = _vrInputModule.GetField<VRPointer, VRInputModule>("_vrPointer");
             pointer.SetField("_leftVRController", left);
             pointer.SetField("_rightVRController", right);
         }
+#endif
     }
 }

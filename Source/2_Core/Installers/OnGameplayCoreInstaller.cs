@@ -123,7 +123,13 @@ namespace BeatLeader.Installers {
 #endif
             Container.BindMemoryPool<VirtualPlayerAvatarBody, VirtualPlayerAvatarBody.Pool>().WithInitialSize(replaysCount - 1);
             Container.BindMemoryPool<VirtualPlayerBattleRoyaleSabers, VirtualPlayerBattleRoyaleSabers.Pool>().WithInitialSize(replaysCount - 1);
+#if BEAT_SABER_1_11_1
+            if (!InputUtils.UsesFPFC) {
+                Container.Bind<MenuControllersManager>().FromNewComponentOnNewGameObject().AsSingle();
+            }
+#else
             Container.Bind<MenuControllersManager>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
+#endif
 
             InitReplayerOverridable(launchData.ReplayerBindings);
 
