@@ -25,17 +25,23 @@ namespace BeatLeader.UI.Hub {
             private ViewController _mainViewController = null!;
             private Action? _returnAction;
             private string? _originalTitle;
+#if BEAT_SABER_1_11_1
+            private BeatLeaderMiniScreenSystem _miniScreenSystem = null!;
+#endif
 
             public void Setup(
                 FlowCoordinator parentFlowCoordinator,
                 FlowCoordinator dummyFlowCoordinator,
-                FlowCoordinator alternativeParentFlowCoordinator,
+                BeatLeaderMiniScreenSystem miniScreenSystem,
                 ViewController mainViewController,
                 ViewController? leftViewController,
                 ViewController? rightViewController
             ) {
                 _parentFlowCoordinator = parentFlowCoordinator;
-                _alternativeParentFlowCoordinator = alternativeParentFlowCoordinator;
+                _alternativeParentFlowCoordinator = miniScreenSystem.FlowCoordinator;
+#if BEAT_SABER_1_11_1
+                _miniScreenSystem = miniScreenSystem;
+#endif
                 _dummyFlowCoordinator = dummyFlowCoordinator;
                 _mainViewController = mainViewController;
                 ProvideInitialViewControllers(mainViewController, leftViewController, rightViewController);
@@ -48,6 +54,9 @@ namespace BeatLeader.UI.Hub {
             }
 
             public void Present() {
+#if BEAT_SABER_1_11_1
+                _miniScreenSystem.SetVisible(true);
+#endif
                 FlowPresentation.PresentVertical(_alternativeParentFlowCoordinator, this);
             }
 
@@ -60,6 +69,15 @@ namespace BeatLeader.UI.Hub {
                 showBackButton = true;
                 SetTitle("Battle Royale");
             }
+
+#if BEAT_SABER_1_11_1
+            public override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling) {
+                base.DidDeactivate(removedFromHierarchy, screenSystemDisabling);
+                if (removedFromHierarchy) {
+                    _miniScreenSystem.SetVisible(false);
+                }
+            }
+#endif
 
             public override void BackButtonWasPressed(ViewController viewController) {
                 if (_returnAction != null) {
@@ -124,7 +142,7 @@ namespace BeatLeader.UI.Hub {
                 _alternativeFlowCoordinator.Setup(
                     _parentFlowCoordinator,
                     this,
-                    _alternativeScreenSystem.FlowCoordinator,
+                    _alternativeScreenSystem,
                     _greetingsViewController,
                     _battleSetupViewController,
                     _opponentsViewController

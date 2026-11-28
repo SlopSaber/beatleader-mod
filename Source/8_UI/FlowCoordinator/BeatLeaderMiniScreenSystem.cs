@@ -104,7 +104,18 @@ namespace BeatLeader.UI.Hub {
 
         private void Start() {
             _hierarchyManager.StartWithFlowCoordinator(FlowCoordinator);
+#if BEAT_SABER_1_11_1
+            SetVisible(false);
+#endif
         }
+
+#if BEAT_SABER_1_11_1
+        internal void SetVisible(bool visible) {
+            if (_hierarchyManager != null) {
+                _hierarchyManager.gameObject.SetActive(visible);
+            }
+        }
+#endif
 
         private void SetupScreenSystem() {
             _hierarchyManager = Instantiate(_originalHierarchyManager, transform, false);

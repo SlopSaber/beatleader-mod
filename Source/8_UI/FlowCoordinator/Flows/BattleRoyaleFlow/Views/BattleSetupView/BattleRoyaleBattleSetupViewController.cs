@@ -3,6 +3,7 @@ using Reactive;
 using Reactive.BeatSaber.Components;
 using Reactive.Components;
 using Reactive.Yoga;
+using UnityEngine;
 using Zenject;
 
 namespace BeatLeader.UI.Hub {
@@ -15,8 +16,27 @@ namespace BeatLeader.UI.Hub {
 
         #region Setup
 
-        private void Awake() {
-            new Layout {
+#if BEAT_SABER_1_11_1
+        private GameObject? _content;
+
+        public override void DidActivate(bool firstActivation, ActivationType activationType) {
+            base.DidActivate(firstActivation, activationType);
+            _content ??= BuildView();
+            _content.SetActive(true);
+        }
+
+        public override void DidDeactivate(DeactivationType deactivationType) {
+            base.DidDeactivate(deactivationType);
+            if (_content != null) {
+                _content.SetActive(false);
+            }
+        }
+#else
+        private void Awake() => BuildView();
+#endif
+
+        private GameObject BuildView() {
+            return new Layout {
                 Children = {
                     //header
                     new BattleRoyaleViewHeader {
@@ -32,7 +52,11 @@ namespace BeatLeader.UI.Hub {
             }.AsFlexGroup(
                 direction: FlexDirection.Column,
                 justifyContent: Justify.SpaceAround
-            ).Use(transform);
+            )
+#if BEAT_SABER_1_11_1
+                .WithRectExpand()
+#endif
+                .Use(transform);
         }
 
         #endregion

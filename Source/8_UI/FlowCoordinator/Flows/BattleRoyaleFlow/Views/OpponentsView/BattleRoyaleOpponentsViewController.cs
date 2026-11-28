@@ -19,7 +19,26 @@ namespace BeatLeader.UI.Hub {
         private BattleRoyaleOpponentsList _opponentsList = null!;
         private CanvasGroup _localCanvasGroup = null!;
 
-        private void Awake() {
+#if BEAT_SABER_1_11_1
+        public override void DidActivate(bool firstActivation, ActivationType activationType) {
+            base.DidActivate(firstActivation, activationType);
+            if (_localCanvasGroup == null) {
+                BuildView();
+            }
+            _localCanvasGroup.gameObject.SetActive(true);
+        }
+
+        public override void DidDeactivate(DeactivationType deactivationType) {
+            base.DidDeactivate(deactivationType);
+            if (_localCanvasGroup != null) {
+                _localCanvasGroup.gameObject.SetActive(false);
+            }
+        }
+#else
+        private void Awake() => BuildView();
+#endif
+
+        private void BuildView() {
             new Layout {
                 Children = {
                     //header
@@ -39,11 +58,15 @@ namespace BeatLeader.UI.Hub {
 
             _alphaAnimator.SetProgress(0f);
             _alphaAnimator.SetTarget(0f);
+#if BEAT_SABER_1_11_1
+            _replaysCount = _battleRoyaleHost.PendingReplays.Count;
+            RefreshVisibility();
+#endif
         }
 
         public override void OnDestroy() {
             base.OnDestroy();
-            _opponentsList.Setup(null);
+            _opponentsList?.Setup(null);
             _battleRoyaleHost.ReplayAddedEvent -= HandleReplayAdded;
             _battleRoyaleHost.ReplayRemovedEvent -= HandleReplayRemoved;
         }
@@ -75,6 +98,9 @@ namespace BeatLeader.UI.Hub {
         }
 
         private void Update() {
+#if BEAT_SABER_1_11_1
+            if (_localCanvasGroup == null) return;
+#endif
             _alphaAnimator.Update();
             _localCanvasGroup.alpha = _alphaAnimator.Progress;
         }
