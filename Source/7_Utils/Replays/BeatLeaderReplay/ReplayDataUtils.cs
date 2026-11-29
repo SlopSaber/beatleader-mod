@@ -27,7 +27,11 @@ namespace BeatLeader.Utils {
                     || id == noteData.ComputeNoteId(false, true)
                     || id == noteData.ComputeNoteId(false, false, true);
 #if LEGATO_BEFORE_MULTIPLAYER
-                return matches;
+                // Arc endpoints and chain heads are ordinary notes in the projected chart.
+                // Chain links have no native note to match.
+                var scoringKind = id / 10000;
+                return matches || (scoringKind is 4 or 5 or 6 or 8 or 9 or 11 or 12 &&
+                    noteData.noteType != NoteType.Bomb && id % 10000 == noteData.ComputeNoteId(noScoring: true));
 #else
                 return matches || (acceptLegacyArcTail && MatchesLegacyChainHeadArcTail(id, noteData));
 #endif

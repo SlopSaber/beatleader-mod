@@ -30,49 +30,31 @@ namespace BeatLeader.Replayer {
 
         public int FindNoteDataForEvent(NoteEvent noteEvent, IReplayNoteComparator noteComparator, int startIndex, out NoteData? noteData) {
             Initialize();
-            var index = 0;
-            var lastNoteTime = 0f;
-            for (var i = startIndex; i < _generatedNoteDatas.Count; i++) {
+            const float timeTolerance = 1e-3f;
+            var earliest = noteEvent.spawnTime - timeTolerance;
+            var lo = 0;
+            var hi = _generatedNoteDatas.Count;
+            while (lo < hi) {
+                var mid = lo + (hi - lo) / 2;
+                if (_generatedNoteDatas[mid].time < earliest) lo = mid + 1;
+                else hi = mid;
+            }
+
+            var latest = noteEvent.spawnTime + timeTolerance;
+            for (var i = lo; i < _generatedNoteDatas.Count; i++) {
                 var data = _generatedNoteDatas[i];
-
-                //TODO: current algorithm does not work properly. rework
-                var notesDoMatchInTime = Mathf.Abs(lastNoteTime - data.time) < 1e-3;
-                if (notesDoMatchInTime) {
-                    lastNoteTime = data.time;
-                    index = i;
-                }
-
-                var timeDoesMatch = Mathf.Abs(noteEvent.spawnTime - data.time) < 1e-3;
-                if (!timeDoesMatch) continue;
-
-                var idDoesMatch = noteComparator.Compare(noteEvent, data);
-                if (!idDoesMatch) continue;
-
+                if (data.time > latest) break;
+                if (!(Mathf.Abs(noteEvent.spawnTime - data.time) < timeTolerance) || !noteComparator.Compare(noteEvent, data)) continue;
                 noteData = data;
-                return index;
+                return i;
             }
 
-            // Cut order can differ for simultaneous notes, so the cursor is only a search hint.
-            if (startIndex > 0) {
-                var prefixEnd = System.Math.Min(startIndex, _generatedNoteDatas.Count);
-                for (var i = 0; i < prefixEnd; i++) {
-                    var data = _generatedNoteDatas[i];
-                    var timeDoesMatch = Mathf.Abs(noteEvent.spawnTime - data.time) < 1e-3;
-                    if (!timeDoesMatch || !noteComparator.Compare(noteEvent, data)) continue;
-
-                    noteData = data;
-                    if (!_cursorRecoveryLogged) {
-                        _cursorRecoveryLogged = true;
-                        Plugin.Log.Debug($"[Replayer] Recovered NoteData with id: {noteEvent.noteId}; spawnTime: {noteEvent.spawnTime:R}; index: {i}; search cursor: {startIndex}");
-                    }
-                    return 0;
-                }
+            if (!_missingNoteLogged) {
+                _missingNoteLogged = true;
+                Plugin.Log.Warn($"[Replayer] Skipping unmatched replay notes. First missing note: {noteEvent.noteId} at {noteEvent.spawnTime:R}s.");
             }
-            Plugin.Log.Error($"[Replayer] Failed to acquire NoteData with id: {noteEvent.noteId}; spawnTime: {noteEvent.spawnTime:R}; search cursor: {startIndex}; beatmap notes: {_generatedNoteDatas.Count}");
-            Plugin.Log.Warn("[Replayer] The replay seems to be broken!");
-
             noteData = null;
-            return index;
+            return startIndex;
         }
 
         #endregion
@@ -80,7 +62,7 @@ namespace BeatLeader.Replayer {
         #region Setup
 
         private bool _isInitialized;
-        private bool _cursorRecoveryLogged;
+        private bool _missingNoteLogged;
 
         public void Initialize() {
             if (_isInitialized) return;

@@ -46,13 +46,16 @@ namespace BeatLeader.Replayer.Emulation {
 
         #region ProcessNote
 
+        private bool _missingControllerLogged;
+
         private void ProcessNote(NoteEvent noteEvent, IReplayNoteComparator noteComparator) {
 #if LEGATO_BEFORE_MULTIPLAYER
             if (noteEvent.eventType is NoteEvent.NoteEventType.Miss or NoteEvent.NoteEventType.Unknown) return;
 #endif
             if (!TryFindSpawnedNote(noteEvent, noteComparator, out var noteController)) {
-                if (!_beatmapEventsProcessor.QueueIsBeingAdjusted) {
-                    Plugin.Log.Error("[Replayer] Not found NoteController for id " + noteEvent.noteId);
+                if (!_missingControllerLogged && !_beatmapEventsProcessor.QueueIsBeingAdjusted) {
+                    _missingControllerLogged = true;
+                    Plugin.Log.Warn($"[Replayer] Skipping cuts without spawned notes. First missing note: {noteEvent.noteId} at {noteEvent.spawnTime:R}s.");
                 }
                 return;
             }
