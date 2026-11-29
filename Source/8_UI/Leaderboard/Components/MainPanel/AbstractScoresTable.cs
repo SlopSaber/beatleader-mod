@@ -194,6 +194,9 @@ namespace BeatLeader.Components {
         private IEnumerator FadeInCoroutine(ScoresTableContent content) {
             var extraRowState = UpdateExtraRowState(content);
             _lastExtraRowState = extraRowState;
+#if BEAT_SABER_1_11_1
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_root.transform.parent);
+#endif
             if (content.CurrentPage <= 1) _topRowDivider.FadeOut();
             if (content.CurrentPage >= content.PagesCount) _bottomRowDivider.FadeOut();
 

@@ -1,6 +1,6 @@
 <bg>
     <vertical anchor-min="0.5 0.5" anchor-max="0.5 0.5" pivot="0.5 0.5"
-              anchored-position="-52 0" size-delta="9 64" spacing="1" child-align="MiddleCenter"
+              anchored-position="-52 0" size-delta="9 64" horizontal-fit="Unconstrained" spacing="1" child-align="MiddleCenter"
               child-control-width="true" child-expand-height="false">
         <macro.as-host host="voting-button">
             <macro.reparent transform="ui-component"/>
@@ -16,7 +16,7 @@
         </macro.as-host>
     </vertical>
     <vertical anchor-min="0.5 0.5" anchor-max="0.5 0.5" pivot="0.5 0.5"
-              anchored-position="7 1" size-delta="94 62" child-align="UpperCenter"
+              anchored-position="7 1" size-delta="94 62" horizontal-fit="Unconstrained" child-align="UpperCenter"
               child-expand-height="false">
         <macro.as-host host="empty-board-message">
             <macro.reparent transform="ui-component"/>
