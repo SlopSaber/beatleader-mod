@@ -85,11 +85,7 @@ namespace BeatLeader.UI.Hub {
                 _screenTransform = _hierarchyManager.GetComponent<ScreenSystem>().mainScreen.transform;
                 if (_editAvatarButton == null) CreateEditButton();
                 _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
-                if (_presented) {
-                    ShowPreview();
-                } else {
-                    _avatarController.Hide();
-                }
+                if (_presented) ShowPreview();
                 await LoadAvatar();
             } finally {
                 _initializing = false;
