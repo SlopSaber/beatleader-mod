@@ -37,7 +37,12 @@ namespace BeatLeader.UI.MainMenu {
                     Children = {
                         new Image {
                                 Sprite = BundleLoader.UnknownIcon,
+#if LEGATO_BEFORE_MULTIPLAYER
+                                Material = GameResources.UINoGlowMaterial,
+                                PreserveAspect = true,
+#else
                                 Material = BundleLoader.RoundTextureMaterial,
+#endif
                                 Skew = UIStyle.Skew
                             }
                             .AsFlexItem(size: new() { x = 10, y = 10 })
