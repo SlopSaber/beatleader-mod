@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BeatLeader.DataManager;
 using BeatLeader.Manager;
@@ -20,8 +20,9 @@ namespace BeatLeader.Components {
     internal class LeaderboardInfoPanel : ReactiveComponent {
         #region Construct
 
-        private ReeWrapperV2<QualificationCheckbox> _criteriaCheckbox = null!;
-        private ReeWrapperV2<QualificationCheckbox> _approvalCheckbox = null!;
+        private ReeWrapperV2<QualificationCheckbox>? _criteriaCheckbox;
+        private ReeWrapperV2<QualificationCheckbox>? _approvalCheckbox;
+        private Layout _mapStatusLayout = null!;
         private CaptorClan _captorClan = null!;
         private MapStatus _mapStatus = null!;
 
@@ -30,9 +31,9 @@ namespace BeatLeader.Components {
         private MapTypePanel _mapTypePanel3 = null!;
         private List<MapTypePanel>? _mapTypePanels = null;
 
-        private DownloadScoresModal _downloadModal = null!;
-        private Label _replaysLabel = null!;
-        private BsButton _proceedButton = null!;
+        private DownloadScoresModal? _downloadModal;
+        private Label? _replaysLabel;
+        private BsButton? _proceedButton;
 
         private ImageButton _menuButton = null!;
         private PushContainer _container = null!;
@@ -49,10 +50,6 @@ namespace BeatLeader.Components {
         }
 
         protected override GameObject Construct() {
-            _downloadModal = new DownloadScoresModal {
-                DownloadingFinishedCallback = OnScoreDownloadingFinished
-            }.WithAlphaAnimation(() => Canvas!.gameObject).WithJumpAnimation();
-
             return new PushContainer {
                 OpenedView = new Layout {
                     Children = {
@@ -74,12 +71,8 @@ namespace BeatLeader.Components {
                                 new ReeWrapperV2<MapTypePanel>().BindRee(ref _mapTypePanel3),
 
                                 new ReeWrapperV2<CaptorClan>().BindRee(ref _captorClan),
-
-                                new ReeWrapperV2<QualificationCheckbox>().Bind(ref _criteriaCheckbox),
-
-                                new ReeWrapperV2<QualificationCheckbox>().Bind(ref _approvalCheckbox),
                             }
-                        }.With(
+                        }.Bind(ref _mapStatusLayout).With(
                             x => {
                                 var group = x.Content.AddComponent<HorizontalLayoutGroup>();
                                 group.childForceExpandWidth = false;
@@ -119,33 +112,6 @@ namespace BeatLeader.Components {
                     alignItems: Align.Center,
                     padding: new() { left = 1f, right = 2f },
                     gap: 1f
-                ).WithRectExpand(),
-
-                ClosedView = new Layout {
-                    Children = {
-                        new BsButton {
-                            Text = "Cancel",
-                            ShowUnderline = false,
-                            OnClick = () => SetBattleRoyaleEnabled(false)
-                        }.AsFlexItem(),
-
-                        new Label {
-                            FontSize = 5f
-                        }.AsFlexItem().Bind(ref _replaysLabel),
-
-                        new BsButton {
-                            Text = "Proceed",
-                            ShowUnderline = false,
-                            OnClick = () => {
-                                _downloadModal.SetData(_selectedScores);
-                                ModalSystem.PresentModal(_downloadModal, Canvas!.transform);
-                            }
-                        }.AsFlexItem().Bind(ref _proceedButton),
-                    }
-                }.AsFlexGroup(
-                    alignItems: Align.Center,
-                    padding: new() { left = 1f, right = 2f },
-                    justifyContent: Justify.SpaceBetween
                 ).WithRectExpand(),
 
                 Opened = true,
@@ -189,6 +155,9 @@ namespace BeatLeader.Components {
         private bool _battleRoyaleEnabled;
 
         private void SetBattleRoyaleEnabled(bool enabled) {
+            if (enabled && _container.ClosedView == null) {
+                _container.ClosedView = CreateBattleRoyaleView();
+            }
             _battleRoyaleEnabled = enabled;
             _container.Opened = !enabled;
             LeaderboardEvents.NotifyBattleRoyaleEnabled(enabled);
@@ -200,8 +169,44 @@ namespace BeatLeader.Components {
         }
 
         private void RefreshBattleRoyaleUI() {
+            if (_replaysLabel == null || _proceedButton == null) return;
+
             _replaysLabel.Text = $"{_selectedScores.Count} OPPONENTS";
             _proceedButton.Interactable = _selectedScores.Count > 1;
+        }
+
+        private Layout CreateBattleRoyaleView() {
+            _replaysLabel = new Label { FontSize = 5f }.AsFlexItem();
+            _proceedButton = new BsButton {
+                Text = "Proceed",
+                ShowUnderline = false,
+                OnClick = PresentReplayDownload
+            }.AsFlexItem();
+
+            return new Layout {
+                Enabled = false,
+                Children = {
+                    new BsButton {
+                        Text = "Cancel",
+                        ShowUnderline = false,
+                        OnClick = () => SetBattleRoyaleEnabled(false)
+                    }.AsFlexItem(),
+                    _replaysLabel,
+                    _proceedButton
+                }
+            }.AsFlexGroup(
+                alignItems: Align.Center,
+                padding: new() { left = 1f, right = 2f },
+                justifyContent: Justify.SpaceBetween
+            ).WithRectExpand();
+        }
+
+        private void PresentReplayDownload() {
+            _downloadModal ??= new DownloadScoresModal {
+                DownloadingFinishedCallback = OnScoreDownloadingFinished
+            }.WithAlphaAnimation(() => Canvas!.gameObject).WithJumpAnimation();
+            _downloadModal.SetData(_selectedScores);
+            ModalSystem.PresentModal(_downloadModal, Canvas!.transform);
         }
 
         private void OnScoreClicked(Score score) {
@@ -224,7 +229,7 @@ namespace BeatLeader.Components {
                 LeaderboardState.SelectedBeatmapKey
             );
 
-            _replayerNavigator?.NavigateToBattleRoyale(level, _downloadModal.Headers, false, true);
+            _replayerNavigator?.NavigateToBattleRoyale(level, _downloadModal!.Headers, false, true);
         }
 
         #endregion
@@ -295,6 +300,15 @@ namespace BeatLeader.Components {
         #region UpdateCheckboxes
 
         private void UpdateCheckboxes(QualificationInfo qualificationInfo) {
+            if (!ShowQualification) return;
+
+            if (_criteriaCheckbox == null) {
+                _criteriaCheckbox = new ReeWrapperV2<QualificationCheckbox>();
+                _approvalCheckbox = new ReeWrapperV2<QualificationCheckbox>();
+                _mapStatusLayout.Children.Add(_criteriaCheckbox);
+                _mapStatusLayout.Children.Add(_approvalCheckbox);
+            }
+
             string criteriaPostfix;
 
             if (qualificationInfo.criteriaCommentary == null || qualificationInfo.criteriaCommentary.IsEmpty()) {
@@ -304,7 +318,7 @@ namespace BeatLeader.Components {
             }
 
             var criteriaCheckbox = _criteriaCheckbox.ReeComponent;
-            var approvalCheckbox = _approvalCheckbox.ReeComponent;
+            var approvalCheckbox = _approvalCheckbox!.ReeComponent;
 
             switch (qualificationInfo.criteriaMet) {
                 case 1:
@@ -338,6 +352,8 @@ namespace BeatLeader.Components {
 
         #region UpdateVisuals
 
+        private bool ShowQualification => _rankedStatus is RankedStatus.Nominated or RankedStatus.Qualified or RankedStatus.Unrankable;
+
         private void UpdateVisuals() {
             _mapStatus.SetActive(_rankedStatus is not RankedStatus.Unknown);
             _mapStatus.SetValues(_rankedStatus, _difficultyInfo);
@@ -345,9 +361,10 @@ namespace BeatLeader.Components {
             UpdateMapTypes();
             _captorClan.SetActive(_displayCaptorClan && _rankedStatus is RankedStatus.Ranked);
 
-            var qualificationActive = _rankedStatus is RankedStatus.Nominated or RankedStatus.Qualified or RankedStatus.Unrankable;
-            _criteriaCheckbox.Enabled = qualificationActive;
-            _approvalCheckbox.Enabled = qualificationActive;
+            if (_criteriaCheckbox != null && _approvalCheckbox != null) {
+                _criteriaCheckbox.Enabled = ShowQualification;
+                _approvalCheckbox.Enabled = ShowQualification;
+            }
 
             _menuButton.Enabled = EnvironmentManagerPatch.EnvironmentType is not MenuEnvironmentManager.MenuEnvironmentType.Lobby;
         }

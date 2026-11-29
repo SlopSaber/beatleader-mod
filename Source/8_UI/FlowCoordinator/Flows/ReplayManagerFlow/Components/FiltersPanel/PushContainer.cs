@@ -21,6 +21,7 @@ namespace BeatLeader.UI.Hub {
                     }
                     _backgroundImage.Children.Add(_openedView);
                 }
+                _contentDirty = true;
             }
         }
 
@@ -37,6 +38,7 @@ namespace BeatLeader.UI.Hub {
                     }
                     _backgroundImage.Children.Add(_closedView);
                 }
+                _contentDirty = true;
             }
         }
 
@@ -46,6 +48,7 @@ namespace BeatLeader.UI.Hub {
                 if (_opened == value) return;
                 _opened = value;
                 _progress = 0f;
+                _contentDirty = true;
             }
         }
 
@@ -57,10 +60,7 @@ namespace BeatLeader.UI.Hub {
         private ILayoutItem? _openedView;
         private ILayoutItem? _closedView;
 
-        public void Push() {
-            _opened = !_opened;
-            _progress = 0f;
-        }
+        public void Push() => Opened = !_opened;
 
         #endregion
 
@@ -93,13 +93,19 @@ namespace BeatLeader.UI.Hub {
 
         private float _progress = 1.0f;
         private bool _opened;
+        private bool _contentDirty = true;
+        private bool _visualsApplied;
 
         protected override void OnUpdate() {
+            if (_progress == 1f && !_contentDirty && _visualsApplied) return;
+
             _progress = _progress > SnapBorder ? 1.0f : Mathf.Lerp(_progress, 1f, Time.deltaTime * LerpCoefficient);
             RefreshVisuals();
+            _visualsApplied = true;
         }
 
         private void RefreshContent() {
+            _contentDirty = false;
             _canvasGroup.blocksRaycasts = _opened;
             _canvasGroup.interactable = _opened;
 
@@ -117,7 +123,7 @@ namespace BeatLeader.UI.Hub {
         }
 
         private void RefreshVisuals() {
-            if (_progress > 0.5f) {
+            if (_progress > 0.5f && _contentDirty) {
                 RefreshContent();
             }
             var t = Mathf.Abs((_progress - 0.5f) * 2.0f);
