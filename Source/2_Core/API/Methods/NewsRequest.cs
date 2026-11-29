@@ -5,8 +5,15 @@ using BeatLeader.WebRequests;
 
 namespace BeatLeader.API {
     public class NewsRequest : PersistentSingletonWebRequestBase<NewsRequest, Paged<NewsPost>, JsonResponseParser<Paged<NewsPost>>> {
+        private static string Url => $"{BLConstants.BEATLEADER_API_URL}/mod/news";
+
         public static void SendRequest() {
-            SendRet($"{BLConstants.BEATLEADER_API_URL}/mod/news", HttpMethod.Get);
+            SendRet(Url, HttpMethod.Get);
         }
+
+        internal static IWebRequest<Paged<NewsPost>> Fetch() =>
+            WebRequestFactory.Send(
+                () => CreateAndValidateRequestMessage(Url, HttpMethod.Get),
+                new JsonResponseParser<Paged<NewsPost>>());
     }
 }

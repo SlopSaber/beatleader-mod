@@ -1,30 +1,23 @@
 ﻿using BeatLeader.API;
+using System.Threading.Tasks;
 using BeatLeader.Models;
+using BeatLeader.Utils;
 using Reactive;
 using Reactive.BeatSaber.Components;
 using UnityEngine;
 using Reactive.Yoga;
 
-#pragma warning disable CS0618
-
 namespace BeatLeader.UI.MainMenu {
     internal class TextNewsPanel : ReactiveComponent {
         #region Request
 
-        protected override void OnInitialize() {
-            NewsRequest.SendRequest();
-            NewsRequest.StateChangedEvent += OnRequestStateChanged;
-        }
+        protected override void OnInitialize() => LoadNews().RunCatching();
 
-        protected override void OnDestroy() {
-            NewsRequest.StateChangedEvent -= OnRequestStateChanged;
-        }
-
-        private void OnRequestStateChanged(WebRequests.IWebRequest<Paged<NewsPost>> instance, WebRequests.RequestState state, string? failReason) {
-            _newsPanel.UpdateFromRequest(
-                state,
-                state is WebRequests.RequestState.Finished ? instance.Result!.data : new()
-            );
+        private async Task LoadNews() {
+            var response = await NewsRequest.Fetch().Join();
+            if (!IsDestroyed) {
+                _newsPanel.UpdateFromRequest(response.RequestState, response.Result?.data);
+            }
         }
 
         #endregion
