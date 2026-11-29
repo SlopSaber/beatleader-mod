@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using BeatLeader.API;
 using BeatLeader.Manager;
 using BeatLeader.Models;
@@ -47,6 +48,7 @@ namespace BeatLeader.DataManager {
 
             _selectedScoreContext = PluginConfig.ScoresContext;
             _selectedScoreScope = LeaderboardState.ScoresScope;
+            if (_updateRequired) TryUpdateScores();
         }
 
         private void OnDestroy() {
@@ -91,14 +93,25 @@ namespace BeatLeader.DataManager {
         #region Scores Update
 
         private bool _updateRequired;
+        private Coroutine? _pendingUpdate;
 
         private void TryUpdateScores() {
             _updateRequired = true;
-            if (!LeaderboardState.IsVisible || !Legato.Beatmaps.NativeKeyValues.IsValid(_lastSelectedBeatmap)) return;
-            UpdateScores();
+            if (LeaderboardState.IsVisible && _pendingUpdate == null && isActiveAndEnabled) {
+                _pendingUpdate = StartCoroutine(UpdateWhenVisible());
+            }
+        }
+
+        private IEnumerator UpdateWhenVisible() {
+            yield return null;
+            _pendingUpdate = null;
+            if (LeaderboardState.IsVisible && _updateRequired && Legato.Beatmaps.NativeKeyValues.IsValid(_lastSelectedBeatmap)) {
+                UpdateScores();
+            }
         }
 
         private void UpdateScores() {
+            if (LeaderboardState.leaderboardType == LeaderboardType.SongDiffPlayerScores && !ProfileManager.HasProfile) return;
             _updateRequired = false;
 
             switch (LeaderboardState.leaderboardType) {
@@ -176,22 +189,23 @@ namespace BeatLeader.DataManager {
         #region UI Events
 
         private void OnIsVisibleChanged(bool isVisible) {
-            if (!isVisible || !_updateRequired) return;
-            UpdateScores();
+            if (isVisible && _updateRequired) TryUpdateScores();
         }
 
         public void OnLeaderboardSet(BeatmapKey beatmapKey) {
+            if (!Legato.Beatmaps.NativeKeyValues.IsValid(beatmapKey)) return;
+            bool sameChart = Legato.Beatmaps.NativeKeyValues.IsValid(_lastSelectedBeatmap) &&
+                LeaderboardKey.FromBeatmap(_lastSelectedBeatmap).Equals(LeaderboardKey.FromBeatmap(beatmapKey));
             var level = Legato.Beatmaps.NativeLevelAccess.Preview(_beatmapLevelsModel, Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey));
-            if (level == null) return;
+            if (level != null || !sameChart) LeaderboardState.SelectedBeatmapLevel = level;
+            if (sameChart) return;
 
             Plugin.Log.Debug($"OnLeaderboardSet: {Legato.Beatmaps.NativeKeyValues.LevelId(beatmapKey)}, diff: {beatmapKey.difficulty}");
             _lastSelectedBeatmap = beatmapKey;
             _lastSelectedPage = 1;
 
-            TryUpdateScores();
-
-            LeaderboardState.SelectedBeatmapLevel = level;
             LeaderboardState.SelectedBeatmapKey = beatmapKey;
+            TryUpdateScores();
         }
 
         private void OnScoresScopeWasSelected(ScoresScope scope) {

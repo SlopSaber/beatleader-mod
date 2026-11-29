@@ -9,7 +9,11 @@ using UnityEngine;
 using Zenject;
 
 namespace BeatLeader.ViewControllers {
+#if BEAT_SABER_1_11_1
+    [ViewDefinition(Plugin.ResourcesPath + ".BSML.Leaderboard.LeaderboardView.111.bsml")]
+#else
     [ViewDefinition(Plugin.ResourcesPath + ".BSML.Leaderboard.LeaderboardView.bsml")]
+#endif
     internal class LeaderboardView : BSMLAutomaticViewController {
         #region Injection
 

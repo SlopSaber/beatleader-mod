@@ -13,7 +13,12 @@ namespace BeatLeader.Components {
         #region Properties
 
         protected override int RowsCount => 10;
+#if BEAT_SABER_1_11_1
+        internal const float LegacyRowWidth = 94f;
+        protected override float RowWidth => LegacyRowWidth;
+#else
         protected override float RowWidth => 80;
+#endif
         protected override float Spacing => 1.3f;
         protected override ScoreRowCellType CellTypeMask => PluginConfig.LeaderboardTableMask;
 

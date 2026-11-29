@@ -441,6 +441,7 @@
     <LegatoEnableAppBindings>true</LegatoEnableAppBindings>
     <LegatoEnableLegacyViewLifecycle Condition="'$(LegatoTargetVersion)' == '1.11.1'">true</LegatoEnableLegacyViewLifecycle>
     <LegatoEnableGameModes Condition="'$(LegatoTargetVersion)' == '1.11.1'">true</LegatoEnableGameModes>
+    <DefineConstants Condition="'$(LegatoTargetVersion)' == '1.11.1'">$(DefineConstants);BEAT_SABER_1_11_1</DefineConstants>
     <LegatoPreferLoaderJson>true</LegatoPreferLoaderJson>
     <LegatoJsonLayoutTarget>BSIPA_ResolveLayoutReferences</LegatoJsonLayoutTarget>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>

@@ -1,4 +1,5 @@
 ﻿using BeatLeader.API;
+using BeatLeader.DataManager;
 using BeatLeader.Manager;
 using BeatLeader.Models;
 using BeatLeader.UI.Hub;
@@ -103,10 +104,14 @@ namespace BeatLeader.Components {
                 _sessionProgress = 0f;
             }
 
+#if BEAT_SABER_1_11_1
+            _legacyFill.anchorMax = new Vector2(Mathf.Clamp01(_expProgress + _sessionProgress), 1f);
+#else
             _materialInstance.SetFloat(GradientTPropertyId, _gradientT);
             _materialInstance.SetFloat(ExpProgressPropertyId, _expProgress);
             _materialInstance.SetFloat(SessionProgressPropertyId, _sessionProgress);
             _materialInstance.SetFloat(HighlightPropertyId, _highlight);
+#endif
         }
 
         #endregion
@@ -121,6 +126,7 @@ namespace BeatLeader.Components {
             if (ConfigFileData.Instance.ExperienceBarEnabled) {
                 UploadReplayRequest.StateChangedEvent += OnUploadStateChanged;
                 PrestigeRequest.StateChangedEvent += OnPrestigeRequestStateChanged;
+                if (ProfileManager.Profile is { } player) ApplyProfile(player);
             } else {
                 LevelText = "";
                 NextLevelText = "";
@@ -134,7 +140,11 @@ namespace BeatLeader.Components {
             UserRequest.StateChangedEvent -= OnProfileRequestStateChanged;
             UploadReplayRequest.StateChangedEvent -= OnUploadStateChanged;
             PrestigeRequest.StateChangedEvent -= OnPrestigeRequestStateChanged;
+#if BEAT_SABER_1_11_1
+            if (_legacyFill != null) Object.Destroy(_legacyFill.gameObject);
+#else
             if (_materialInstance != null) Object.Destroy(_materialInstance);
+#endif
         }
 
         #endregion
@@ -149,33 +159,34 @@ namespace BeatLeader.Components {
         private void OnExperienceBarConfigChanged(bool enabled) {
             _experienceBar.gameObject.SetActive(enabled);
             ResetExperienceBarData();
-            if (enabled && !_initialized) {
+            UploadReplayRequest.StateChangedEvent -= OnUploadStateChanged;
+            PrestigeRequest.StateChangedEvent -= OnPrestigeRequestStateChanged;
+            _initialized = false;
+            if (enabled) {
                 UploadReplayRequest.StateChangedEvent += OnUploadStateChanged;
                 PrestigeRequest.StateChangedEvent += OnPrestigeRequestStateChanged;
-                SetLevelText(_level);
-            } else if (!enabled && _initialized) {
-                UploadReplayRequest.StateChangedEvent -= OnUploadStateChanged;
-                PrestigeRequest.StateChangedEvent -= OnPrestigeRequestStateChanged;
+                if (ProfileManager.Profile is { } player) ApplyProfile(player);
+            } else {
                 LevelText = "";
                 NextLevelText = "";
                 HoverHint = "";
             }
-            _initialized = enabled;
         }
 
         private void OnProfileRequestStateChanged(IWebRequest<Player> instance, RequestState state, string? failReason) {
-            if (!_initialized && state is RequestState.Finished) {
-                Player player = instance.Result;
-                _level = player.level;
-                _currentExperience = player.experience;
-                _requiredExp = CalculateRequiredExperience(player.level, player.prestige);
-                _expProgress = player.experience / _requiredExp;
-                ResetExperienceBarData();
-                if (ConfigFileData.Instance.ExperienceBarEnabled) {
-                    SetLevelText(_level);
-                    _experienceBar.gameObject.SetActive(ConfigFileData.Instance.ExperienceBarEnabled);
-                    _initialized = true;
-                }
+            if (!_initialized && state is RequestState.Finished) ApplyProfile(instance.Result);
+        }
+
+        private void ApplyProfile(Player player) {
+            _level = player.level;
+            _currentExperience = player.experience;
+            _requiredExp = CalculateRequiredExperience(player.level, player.prestige);
+            _expProgress = player.experience / _requiredExp;
+            ResetExperienceBarData();
+            if (ConfigFileData.Instance.ExperienceBarEnabled) {
+                SetLevelText(_level);
+                _experienceBar.gameObject.SetActive(true);
+                _initialized = true;
             }
         }
 
@@ -261,13 +272,35 @@ namespace BeatLeader.Components {
         #region Image & Material
 
         [UIComponent("experience-bar"), UsedImplicitly]
-        private Image _experienceBar;
+        private BeatSaberMarkupLanguage.Components.ClickableImage _experienceBar;
 
+#if BEAT_SABER_1_11_1
+        private RectTransform _legacyFill;
+#else
         private Material _materialInstance;
+#endif
 
         private void SetMaterial() {
+#if BEAT_SABER_1_11_1
+            var layout = _experienceBar.GetComponent<LayoutElement>();
+            layout.minHeight = layout.preferredHeight = 3f;
+            _experienceBar.sprite = null;
+            _experienceBar.material = Graphic.defaultGraphicMaterial;
+            _experienceBar.DefaultColor = new Color(0.06f, 0.15f, 0.25f, 1f);
+            _experienceBar.HighlightColor = new Color(0.1f, 0.24f, 0.38f, 1f);
+            var fill = new GameObject("ExperienceFill", typeof(RectTransform), typeof(Image));
+            _legacyFill = (RectTransform)fill.transform;
+            _legacyFill.SetParent(_experienceBar.transform, false);
+            _legacyFill.anchorMin = Vector2.zero;
+            _legacyFill.anchorMax = Vector2.up;
+            _legacyFill.offsetMin = _legacyFill.offsetMax = Vector2.zero;
+            var image = fill.GetComponent<Image>();
+            image.color = new Color(0.13f, 0.73f, 1f, 1f);
+            image.raycastTarget = false;
+#else
             _materialInstance = Object.Instantiate(BundleLoader.ExperienceBarMaterial);
             _experienceBar.material = _materialInstance;
+#endif
         }
 
         #endregion

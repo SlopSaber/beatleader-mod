@@ -34,6 +34,12 @@ namespace BeatLeader.Components {
         protected override void OnInitialize() {
             base.OnInitialize();
 
+#if BEAT_SABER_1_11_1
+            Content.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = MainScoresTable.LegacyRowWidth;
+            _background.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = MainScoresTable.LegacyRowWidth;
+            _underline.GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = MainScoresTable.LegacyRowWidth;
+#endif
+
             _rankCell.Setup(o => FormatUtils.FormatRank((int)o, false));
             _usernameCell.Setup(o => FormatUtils.FormatUserName((string)o), TextAlignmentOptions.Left, TextOverflowModes.Ellipsis, 3.4f, false);
             _modifiersCell.Setup(o => FormatUtils.FormatModifiers((string)o), TextAlignmentOptions.Right, TextOverflowModes.Overflow, 2.4f);
