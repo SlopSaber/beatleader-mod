@@ -189,7 +189,11 @@ namespace BeatLeader.DataManager {
         #region UI Events
 
         private void OnIsVisibleChanged(bool isVisible) {
-            if (isVisible && _updateRequired) TryUpdateScores();
+            if (!isVisible) return;
+            var state = LeaderboardState.leaderboardType == LeaderboardType.SongDiffClanScores
+                ? ClanScoresRequest.RequestState : ScoresRequest.RequestState;
+            if (_updateRequired || state is not (RequestState.Started or RequestState.Finished))
+                TryUpdateScores();
         }
 
         public void OnLeaderboardSet(BeatmapKey beatmapKey) {

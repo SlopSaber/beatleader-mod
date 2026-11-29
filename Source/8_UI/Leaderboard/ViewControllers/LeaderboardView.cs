@@ -1,5 +1,8 @@
 ﻿using BeatLeader.Components;
 using BeatLeader.DataManager;
+#if BEAT_SABER_1_11_1
+using IPA.Utilities;
+#endif
 using BeatLeader.Manager;
 using BeatLeader.Models;
 using BeatSaberMarkupLanguage.Attributes;
@@ -19,6 +22,11 @@ namespace BeatLeader.ViewControllers {
 
         [Inject] private readonly IReplayerViewNavigator _replayerNavigator = null!;
         [Inject] private readonly SoloFreePlayFlowCoordinator _soloFlowCoordinator = null!;
+#if BEAT_SABER_1_11_1
+        [Inject] private readonly PlatformLeaderboardViewController _platformLeaderboard = null!;
+        [Inject] private readonly LeaderboardManager _leaderboardManager = null!;
+        private bool _hasActivated;
+#endif
 
         #endregion
 
@@ -98,8 +106,22 @@ namespace BeatLeader.ViewControllers {
             LeaderboardEvents.VotingWasPressedEvent += PresentVotingModal;
             LeaderboardEvents.ContextSelectorWasPressedAction += PresentContextsModal;
             LeaderboardEvents.BattleRoyaleEnabledEvent += HandleBattleRoyaleEnabled;
+#if BEAT_SABER_1_11_1
+            if (_hasActivated) LeaderboardState.IsVisible = true;
+#else
+            LeaderboardState.IsVisible = true;
+#endif
+        }
+
+#if BEAT_SABER_1_11_1
+        protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+            base.DidActivate(firstActivation, addedToHierarchy, screenSystemEnabling);
+            var chart = _platformLeaderboard.GetField<IDifficultyBeatmap, PlatformLeaderboardViewController>("_difficultyBeatmap");
+            _leaderboardManager.OnLeaderboardSet(chart);
+            _hasActivated = true;
             LeaderboardState.IsVisible = true;
         }
+#endif
 
         protected void OnDisable() {
             LeaderboardEvents.ScoreInfoButtonWasPressed -= PresentScoreInfoModal;
