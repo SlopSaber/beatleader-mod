@@ -38,42 +38,46 @@ namespace BeatLeader {
 #endif
         }
 
-        public static readonly Material UINoGlowRoundEdgeMaterial = Resources
-            .FindObjectsOfTypeAll<Material>()
-            .First(static x => x.name == "UINoGlowRoundEdge");
-        
-        public static readonly Material UINoGlowAdditiveMaterial = Resources
-            .FindObjectsOfTypeAll<Material>()
-            .First(static x => x.name == "UINoGlowAdditive");
+        public static Material UINoGlowRoundEdgeMaterial => Materials.NoGlowRoundEdge;
+        public static Material UINoGlowAdditiveMaterial => Materials.NoGlowAdditive;
+        public static Material UINoGlowMaterial => Materials.NoGlow;
+        public static Material UIFogBackgroundMaterial => Materials.FogBackground;
+        public static Material UIFontMaterial => Materials.Font;
 
-        public static readonly Material UINoGlowMaterial = Resources
-            .FindObjectsOfTypeAll<Material>()
-            .First(static x => x.name == "UINoGlow");
+        private static class Materials {
+            internal static readonly Material NoGlowRoundEdge;
+            internal static readonly Material NoGlowAdditive;
+            internal static readonly Material NoGlow;
+            internal static readonly Material FogBackground;
+            internal static readonly Material Font;
 
-        public static readonly Material UIFogBackgroundMaterial = Resources
-            .FindObjectsOfTypeAll<Material>()
-            .First(static x => x.name == "UIFogBG");
-
+            static Materials() {
+                var materials = Resources.FindObjectsOfTypeAll<Material>();
+                NoGlowRoundEdge = materials.First(static x => x.name == "UINoGlowRoundEdge");
+                NoGlowAdditive = materials.First(static x => x.name == "UINoGlowAdditive");
+                NoGlow = materials.First(static x => x.name == "UINoGlow");
+                FogBackground = materials.First(static x => x.name == "UIFogBG");
 #if LEGATO_BEFORE_MULTIPLAYER
-        public static readonly Material UIFontMaterial = GetResource<TMPro.TMP_FontAsset>("Teko-Medium SDF No Glow").material;
+                Font = GetResource<TMPro.TMP_FontAsset>("Teko-Medium SDF No Glow").material;
 #else
-        public static readonly Material UIFontMaterial = Resources
-            .FindObjectsOfTypeAll<Material>()
-            .Where(static x => x.name == "Teko-Medium SDF Curved Softer")
-            .First(static x => x.mainTexture.name == "Teko-Medium SDF Atlas");
+                Font = materials.First(static x => x.name == "Teko-Medium SDF Curved Softer"
+                    && x.mainTexture != null && x.mainTexture.name == "Teko-Medium SDF Atlas");
 #endif
+            }
+        }
 
-        public static readonly Signal ClickSignal = Resources
-            .FindObjectsOfTypeAll<Signal>()
-            .First(static x => x.name == "TableCellWasPressed");
+        private static readonly Lazy<Signal> TableClick = new(() => GetResource<Signal>("TableCellWasPressed"));
+        public static Signal ClickSignal => TableClick.Value;
 
-        [Obsolete("This field is obsolete, use Sprites.RoundRect instead")]
-        public static readonly Sprite RoundRectSprite =
+        private static readonly Lazy<Sprite> LegacyRoundRect = new(() => GetResource<Sprite>(
 #if LEGATO_BEFORE_MULTIPLAYER
-            GetResource<Sprite>("RoundRectNormal");
+            "RoundRectNormal"
 #else
-            GetResource<Sprite>("RoundRect10");
+            "RoundRect10"
 #endif
+        ));
+        [Obsolete("Use Sprites.RoundRect instead")]
+        public static Sprite RoundRectSprite => LegacyRoundRect.Value;
 
         private static T GetResource<T>(string name) where T : Object {
             return GetResource<T>(x => x.name == name);

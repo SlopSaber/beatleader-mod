@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using BeatLeader.WebRequests;
 using Reactive;
@@ -17,7 +18,65 @@ namespace BeatLeader.UI.MainMenu {
 
         public void UpdateFromRequest(RequestState state, IReadOnlyList<TItem>? items) {
             _requestState.Value = state;
-            _list.Value = items ?? new List<TItem>(0);
+            var nextItems = items ?? Array.Empty<TItem>();
+            if (state is Failed) {
+                _message.Text = "<color=#ff8888>Failed to load";
+                _message.Enabled = true;
+            } else if (state is Finished && nextItems.Count == 0) {
+                _message.Text = EmptyMessage;
+                _message.Enabled = true;
+            } else {
+                _message.Enabled = false;
+            }
+            if (ReferenceEquals(_items, nextItems)) return;
+
+            _items = nextItems;
+            _nextRow = 0;
+            _replaceRows = true;
+            ScheduleRows();
+        }
+
+        #endregion
+
+        #region Rows
+
+        private readonly ReactivePool<TCell> _cells = new() { DetachOnDespawn = true };
+        private IReadOnlyList<TItem> _items = Array.Empty<TItem>();
+        private IEnumerator? _renderRows;
+        private int _nextRow;
+        private bool _replaceRows;
+
+        protected override void OnEnable() => ScheduleRows();
+
+        protected override void OnDisable() {
+            if (_renderRows == null) return;
+            StopCoroutine(_renderRows);
+            _renderRows = null;
+        }
+
+        private void ScheduleRows() {
+            if (_renderRows != null || (!_replaceRows && _nextRow == _items.Count) ||
+                !ContentTransform.gameObject.activeInHierarchy) return;
+            _renderRows = RenderRows();
+            StartCoroutine(_renderRows);
+        }
+
+        private IEnumerator RenderRows() {
+            while (_replaceRows || _nextRow < _items.Count) {
+                yield return null;
+                if (_replaceRows) {
+                    _cells.DespawnAll();
+                    _replaceRows = false;
+                }
+                if (_nextRow >= _items.Count) continue;
+
+                var cell = _cells.Spawn(false);
+                cell.Init(_items[_nextRow++]);
+                cell.Enabled = true;
+                OnCellConstructed?.Invoke(cell);
+                _listView.Children.Add(cell);
+            }
+            _renderRows = null;
         }
 
         #endregion
@@ -36,12 +95,11 @@ namespace BeatLeader.UI.MainMenu {
         #region Construct
 
         private ObservableValue<RequestState> _requestState = null!;
-        private ObservableValue<IReadOnlyList<TItem>> _list = null!;
-        private ILayoutDriver _listView = null!;
+        private Label _message = null!;
+        private Layout _listView = null!;
 
         protected override GameObject Construct() {
             _requestState = Remember(Uninitialized);
-            _list = Remember<IReadOnlyList<TItem>>(new List<TItem>(0));
 
             var transitionAlpha = RememberAnimated(0f, 200.ms());
 
@@ -65,28 +123,8 @@ namespace BeatLeader.UI.MainMenu {
 
                     new Layout {
                             Children = {
-                                new Label { RichText = true }
-                                    .Animate(
-                                        _list,
-                                        (text, list) => {
-                                            switch (_requestState.Value) {
-                                                case Finished when list.Count == 0:
-                                                    text.Text = EmptyMessage;
-                                                    text.Enabled = true;
-                                                    break;
-
-                                                case Failed:
-                                                    text.Text = "<color=#ff8888>Failed to load";
-                                                    text.Enabled = true;
-                                                    break;
-
-                                                default:
-                                                    text.Enabled = false;
-                                                    break;
-                                            }
-                                        },
-                                        applyImmediately: true
-                                    )
+                                new Label { RichText = true, Enabled = false }
+                                    .Bind(ref _message)
                                     .AsFlexItem(
                                         alignSelf: Align.Center,
                                         positionType: PositionType.Absolute
@@ -94,10 +132,7 @@ namespace BeatLeader.UI.MainMenu {
 
                                 new ScrollArea {
                                         ScrollContent =
-                                            new ListView<TItem, TCell> {
-                                                    WhenCellConstructed = x => OnCellConstructed?.Invoke(x)
-                                                }
-                                                .Animate(_list, (table, items) => table.Items = items)
+                                            new Layout()
                                                 .AsFlexGroup(
                                                     direction: FlexDirection.Column,
                                                     constrainVertical: false

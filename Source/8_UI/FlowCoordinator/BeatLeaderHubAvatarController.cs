@@ -1,4 +1,5 @@
 ﻿using System.Threading;
+using System.Collections;
 using System.Threading.Tasks;
 using BeatLeader.API;
 using BeatLeader.DataManager;
@@ -52,8 +53,50 @@ namespace BeatLeader.UI.Hub {
         private Transform _screenTransform = null!;
 
         private AvatarData? _avatarData;
+        private bool _presented;
+        private bool _initializing;
 
-        private async void Awake() {
+        private void Awake() {
+            _hubFlowCoordinator.FlowCoordinatorPresentedEvent += Present;
+            _hubFlowCoordinator.FlowCoordinatorDismissedEvent += Dismiss;
+        }
+
+        private IEnumerator PrepareOnNextFrame() {
+            yield return null;
+            if (_presented) {
+                InitializeAvatar().RunCatching();
+            } else {
+                _initializing = false;
+            }
+        }
+
+        private async Task InitializeAvatar() {
+            try {
+                if (_editAvatarFlowCoordinator == null) {
+#if LEGATO_BEFORE_MULTIPLAYER
+                    _editAvatarFlowCoordinator = BeatSaberUI.CreateFlowCoordinator<LegacyAvatarEditorFlowCoordinator>();
+                    _editAvatarFlowCoordinator.transform.SetParent(transform, false);
+#else
+                    _editAvatarFlowCoordinator = await _beatAvatarLoader.CreateEditorFlowCoordinator();
+                    if (this == null) return;
+                    SetupEditAvatarFlowCoordinator();
+#endif
+                }
+                _screenTransform = _hierarchyManager.GetComponent<ScreenSystem>().mainScreen.transform;
+                if (_editAvatarButton == null) CreateEditButton();
+                _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
+                if (_presented) {
+                    ShowPreview();
+                } else {
+                    _avatarController.Hide();
+                }
+                await LoadAvatar();
+            } finally {
+                _initializing = false;
+            }
+        }
+
+        private void CreateEditButton() {
             _editAvatarButton = new EditAvatarFloatingButton {
                 ContentTransform = {
                     localPosition = new(0f, 1f, 0.15f),
@@ -66,23 +109,6 @@ namespace BeatLeader.UI.Hub {
             };
             _editAvatarButton.Setup(_hubTheme.MenuButtonsTheme);
             _editAvatarButton.Use(transform);
-            _hubFlowCoordinator.FlowCoordinatorPresentedEvent += Present;
-            _hubFlowCoordinator.FlowCoordinatorDismissedEvent += Dismiss;
-            //
-#if LEGATO_BEFORE_MULTIPLAYER
-            _editAvatarFlowCoordinator = BeatSaberUI.CreateFlowCoordinator<LegacyAvatarEditorFlowCoordinator>();
-            _editAvatarFlowCoordinator.transform.SetParent(transform, false);
-            _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
-#else
-            _editAvatarFlowCoordinator = await _beatAvatarLoader.CreateEditorFlowCoordinator();
-            _avatarController = _beatAvatarLoader.CreateMenuAvatar(transform);
-            SetupEditAvatarFlowCoordinator();
-#endif
-            //
-            var screenSystem = _hierarchyManager.GetComponent<ScreenSystem>();
-            _screenTransform = screenSystem.mainScreen.transform;
-            
-            await LoadAvatar().RunCatching();
         }
 
         private void OnDestroy() {
@@ -118,10 +144,12 @@ namespace BeatLeader.UI.Hub {
             _avatarController.SetLoading(true);
 
             await ProfileManager.WaitUntilProfileLoad();
+            if (this == null) return;
             var player = ProfileManager.Profile;
 
             if (player != null) {
                 await LoadAvatarFromPlayerAsync(player, false);
+                if (this == null) return;
                 _editAvatarButton.Interactable = true;
             }
 
@@ -130,6 +158,7 @@ namespace BeatLeader.UI.Hub {
 
         private async Task LoadAvatarFromPlayerAsync(IPlayer player, bool bypassCache) {
             _avatarData = await player.GetBeatAvatarAsync(bypassCache, CancellationToken.None);
+            if (this == null) return;
             _avatarController.SetVisuals(_avatarData, true);
         }
 
@@ -138,6 +167,16 @@ namespace BeatLeader.UI.Hub {
         #region Present & Dismiss
 
         private void Present() {
+            _presented = true;
+            if (_avatarController != null) {
+                ShowPreview();
+            } else if (!_initializing) {
+                _initializing = true;
+                StartCoroutine(PrepareOnNextFrame());
+            }
+        }
+
+        private void ShowPreview() {
             _avatarController.Present();
             var screenPos = _screenTransform.position;
             transform.position = new Vector3(screenPos.x - 2f, 0f, screenPos.z - 1f);
@@ -146,6 +185,8 @@ namespace BeatLeader.UI.Hub {
         }
 
         private void Dismiss() {
+            _presented = false;
+            if (_avatarController == null) return;
 #if LEGATO_BEFORE_MULTIPLAYER
             if (!_editingAvatar) {
                 _avatarController.Hide();
